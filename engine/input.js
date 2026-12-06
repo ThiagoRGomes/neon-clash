@@ -1,0 +1,84 @@
+const defaultBindings = [
+  {left:"KeyA",right:"KeyD",up:"KeyW",down:"KeyS",light:"KeyF",heavy:"KeyG",special:"KeyR",super:"KeyT",dash:"ShiftLeft"},
+  {left:"ArrowLeft",right:"ArrowRight",up:"ArrowUp",down:"ArrowDown",light:"KeyK",heavy:"KeyL",special:"KeyO",super:"KeyP",dash:"ShiftRight"}
+];
+const bindings=defaultBindings.map(map=>({...map}));
+const bindingsKey="neon-clash.keyboard.v1";
+function usableKey(code){
+ return typeof code==="string" && code!=="KeyH" && /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Space|Numpad([0-9]|Add|Subtract|Multiply|Divide|Decimal)|Bracket(Left|Right)|Comma|Period|Slash|Backslash|Semicolon|Quote|Minus|Equal|IntlBackslash)$/.test(code);
+}
+try{
+ const stored=JSON.parse(localStorage.getItem(bindingsKey));
+ const keys=defaultBindings.flatMap((map,i)=>Object.keys(map).map(action=>stored?.[i]?.[action]));
+ if(keys.every(usableKey) && new Set(keys).size===keys.length){
+   bindings.forEach((map,i)=>{for(const action of Object.keys(map))map[action]=stored[i][action];});
+ }
+}catch{}
+function saveBindings(){try{localStorage.setItem(bindingsKey,JSON.stringify(bindings));}catch{}}
+const held = new Set(), pressed = new Set();
+function readPad(index) {
+  const pad={};
+  for(const [action,key] of Object.entries(bindings[index])) {
+    const keys=["left","right","down"].includes(action)?held:pressed;
+    pad[action]=keys.has(key) || keys.has("pad"+index+action);
+  }
+  return pad;
+}
+function clearPad(){ held.clear(); pressed.clear(); }
+
+const padDefaults={left:14,right:15,up:12,down:13,light:2,heavy:0,special:3,super:1,dash:5};
+const padBindings=[{...padDefaults},{...padDefaults}];
+const padStorage="neon-clash.gamepads.v1";
+try{
+ const saved=JSON.parse(localStorage.getItem(padStorage));
+ padBindings.forEach((map,i)=>{
+   const values=Object.keys(map).map(k=>saved?.[i]?.[k]);
+   if(values.every(n=>Number.isInteger(n)&&n>=0&&n<64&&n!==9) && new Set(values).size===values.length)Object.assign(map,saved[i]);
+ });
+}catch{}
+function savePadBindings(){try{localStorage.setItem(padStorage,JSON.stringify(padBindings));}catch{}}
+const controllerSlots=[null,null],previousButtons=[new Set(),new Set()];
+const previousRaw=[new Set(),new Set()],previousMenu=[new Set(),new Set()];
+function pollControllers(){
+ let pads;
+ try{pads=Array.from(navigator.getGamepads?.()??[]).filter(p=>p?.connected && p.mapping==="standard");}
+ catch{return;}
+ for(let i=0;i<2;i++){
+   if(!pads.some(p=>p.index===controllerSlots[i])){
+     controllerSlots[i]=null;
+     for(const key of previousButtons[i])held.delete(key);
+     previousButtons[i].clear();previousRaw[i].clear();previousMenu[i].clear();
+   }
+ }
+ for(const p of pads){
+   let i=controllerSlots.indexOf(p.index);
+   if(i<0){i=controllerSlots.indexOf(null);if(i<0)continue;controllerSlots[i]=p.index;}
+   const raw=new Set(p.buttons.flatMap((b,n)=>b.pressed?[n]:[]));
+   const fresh=[...raw].filter(n=>!previousRaw[i].has(n));
+   previousRaw[i]=raw;
+   const axis={left:p.axes[0]<-.5,right:p.axes[0]>.5,up:p.axes[1]<-.5,down:p.axes[1]>.5};
+   const nav=new Set(Object.keys(axis).filter(k=>axis[k]||raw.has(padDefaults[k])));
+   const step=[...nav].find(k=>!previousMenu[i].has(k));previousMenu[i]=nav;
+   const fighting=scene==="fight" || scene==="intro";
+   for(const [action,n] of Object.entries(padBindings[i])){
+     const key="pad"+i+action,down=raw.has(n)||axis[action];
+     if(down){
+       if(fighting){held.add(key);if(!previousButtons[i].has(key))pressed.add(key);}
+       previousButtons[i].add(key);
+     }else{held.delete(key);previousButtons[i].delete(key);}
+   }
+   if(scene==="settings" && capture){
+     if(fresh.includes(9))cancelCapture();
+     else if(capture.device==="pad" && fresh.length)assignPadButton(fresh[0]);
+     continue;
+   }
+   if(fighting){if(fresh.includes(9))pause();continue;}
+   if(fresh.includes(1) || (scene==="pause" && fresh.includes(9)))menuBack();
+   else if(fresh.includes(0)||fresh.includes(9))menuConfirm();
+   else if(step)menuMove(step);
+ }
+ if(scene==="settings"){
+   const connected=controllerSlots.flatMap((n,i)=>n===null?[]:["P"+(i+1)]);
+   byId("padStatus").textContent=connected.length?"Controle conectado · "+connected.join(" e "):"Conecte um controle e pressione um botão.";
+ }
+}

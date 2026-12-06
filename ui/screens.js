@@ -1,0 +1,179 @@
+const byId=id=>document.getElementById(id);
+function titleArena(){
+  const arena=new Fight(roster[0],roster[1]);
+  arena.f[0].x=205;arena.f[1].x=755;
+  return arena;
+}
+let scene="title", debug=false, sound=false, audio, game=titleArena();
+let bot, wins=[0,0], round=1, countdown=0, ticks=0, pausedFrom, tower=null, towerWon=false;
+function tone(frequency,duration=.075){
+  if(!sound||!audio)return;
+  const osc=audio.createOscillator(), gain=audio.createGain(), now=audio.currentTime;
+  osc.type="triangle";osc.frequency.setValueAtTime(frequency,now);osc.frequency.exponentialRampToValueAtTime(frequency*.45,now+duration);
+  gain.gain.setValueAtTime(.12,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(now+duration);
+}
+byId("sound").onclick=()=>{
+  audio??=new AudioContext();audio.resume();sound=!sound;byId("sound").textContent=sound?"♪  SOM ON":"♪  SOM OFF";byId("sound").setAttribute("aria-pressed",sound);tone(440);
+};
+for(const stage of stages)byId("arenaPick").add(new Option(stage.name,stage.id));
+initRoster();
+for(const stage of stages){
+ const button=document.createElement("button"),label=document.createElement("span");
+ button.style.backgroundImage='url("assets/cenarios/'+stage.id+'.png")';label.textContent=stage.name;
+ button.dataset.stage=stage.id;button.append(label);
+ button.onclick=()=>{byId("arenaPick").value=stage.id;showStage(stage.id);};
+ byId("mapChoices").append(button);
+}
+const randomMap=document.createElement("button");randomMap.textContent="⚄  Sortear cenário";
+randomMap.onclick=()=>{
+ const stage=stages[Math.floor(Math.random()*stages.length)];
+ byId("arenaPick").value=stage.id;showStage(stage.id);
+ byId("mapChoices").querySelector('[aria-pressed="true"]').focus();
+};
+byId("mapChoices").append(randomMap);
+function showStage(id){
+  const stage=stages.find(item=>item.id===id)??stages[0];
+  game.stage=stage.id;
+  for(const button of byId("mapChoices").children)button.setAttribute("aria-pressed",button.dataset.stage===stage.id);
+  byId("arenaName").textContent=stage.name.toLocaleUpperCase("pt-BR");
+  spriteImage("assets/cenarios/"+stage.id+".png");
+}
+byId("arenaPick").onchange=()=>showStage(byId("arenaPick").value);
+function updateMode(){
+ const mode=byId("mode").value, network=mode==="online";
+ const locked=onlineRoom.busy || !!onlineRoom.session;
+ byId("pickMap").textContent=mode==="tower"?"Iniciar torre":"Escolher cenário";
+ byId("levelLabel").hidden=mode!=="cpu";byId("opponent").hidden=network || mode==="tower";
+ byId("lobby").hidden=!network;byId("leaveRoom").hidden=!onlineRoom.session;
+ for(const id of ["mode","p1","roomCode","arenaPick"])byId(id).disabled=locked;
+ byId("backFighters").disabled=locked;
+ for(const button of byId("mapChoices").children)button.disabled=locked;
+ const offline=location.protocol==="file:";
+ byId("fightBtn").textContent=network?"CRIAR SALA":mode==="training"?"INICIAR TREINO":"COMEÇAR LUTA";
+ byId("fightBtn").disabled=network && (offline || locked);byId("joinRoom").disabled=offline || locked;
+ byId("serverLink").hidden=!network || !offline;
+ if(network && offline)byId("roomStatus").textContent="Para jogar online, inicie o servidor com node server.cjs e abra a versão de rede.";
+}
+
+byId("joinRoom").onclick=()=>onlineRoom.enter(true);
+byId("leaveRoom").onclick=()=>onlineRoom.exit();
+initControls();
+function toggleDebug(){debug=!debug;byId("debugState").textContent=debug?"ON":"OFF";byId("debug").setAttribute("aria-pressed",debug);}
+byId("debug").onclick=toggleDebug;
+function screen(name){
+ scene=name;document.body.dataset.scene=name;clearPad();
+ const actionHost=byId(name==="round" || name==="victory"?"resultActions":"message");
+ if(byId("messageActions").parentElement!==actionHost)actionHost.append(byId("messageActions"));
+ byId("restart").hidden=name!=="pause";byId("mainMenu").hidden=name!=="pause";
+ byId("title").hidden=name!=="title";for(const id of ["modes","select","maps","settings"])byId(id).hidden=name!==id;
+ byId("hud").hidden=!["intro","fight","round","victory","pause"].includes(name);
+ byId("message").hidden=!["intro","round","victory","pause"].includes(name);
+ byId("status").textContent=({title:"AGUARDANDO JOGADORES",modes:"MODO DE JOGO",settings:"CONFIGURAÇÃO DE CONTROLES",select:"SELEÇÃO DE LUTADORES",maps:"SELEÇÃO DE CENÁRIO",intro:"PREPARANDO ROUND",fight:"EM COMBATE",round:"ROUND ENCERRADO",victory:"FIM DE PARTIDA",pause:"PAUSADO"})[name];
+ if(name==="fight" && game.training)byId("status").textContent="TREINO · P2 REGENERA VIDA · ESPECIAL INFINITO";
+}
+function mapMenu(){screen("maps");showStage(byId("arenaPick").value);updateMode();byId("mapChoices").querySelector('[aria-pressed="true"]').focus();}
+function selection(){tower=null;screen("select");showStage(byId("arenaPick").value);updateMode();setPicker(1);focusPick();}
+function message(caption,headline,quote,button,change=false){
+ byId("next").disabled=false;
+ byId("caption").textContent=caption;byId("headline").textContent=headline;byId("quote").textContent=quote;byId("next").hidden=!button;byId("next").textContent=button||"";byId("change").hidden=!change;
+ if(button)byId("next").focus();
+}
+function newRound(){
+ const configs=["p1","p2"].map(id=>roster[Number(byId(id).value)]);
+ if(tower)configs[1]=tower.opponent;
+ game=new Fight(...configs,{training:byId("mode").value==="training"});bot=tower?tower.createBot():byId("mode").value==="cpu"?new Bot(byId("level").selectedIndex):null;
+ showStage(tower?tower.stage:byId("arenaPick").value);
+ particles=[];shake=0;
+ if(game.training){screen("fight");hud();tone(320);return;}
+ countdown=64;screen("intro");message(tower?tower.label:"MELHOR DE TRÊS","ROUND "+round,tower?"Contra "+tower.opponent.name:"Prepare-se!");hud();tone(320);
+}
+function match(){wins=[0,0];round=1;newRound();}
+function hud(){
+ game.f.forEach((f,i)=>{
+   const el=byId(i?"rightHud":"leftHud");el.style.setProperty("--accent",i?"#ff85b9":"#70efdc");
+   if(!el.firstChild)el.innerHTML="<span></span><div class='hp'><b class='damage-trail' aria-hidden='true'></b><i></i></div><div class='meter'><i></i></div><small></small><strong class='hit-counter' hidden></strong>";
+   el.children[0].textContent=(i?(bot?"CPU":"P2"):"P1")+" · "+f.cfg.name+(game.training?"":" "+("●".repeat(wins[i])+"○".repeat(2-wins[i])));
+   const bar=el.children[1], fill=bar.lastChild, trail=bar.firstChild, health=f.hp/f.cfg.hp;
+   if(fill.dataset.health!==String(health)){
+     trail.classList.toggle("losing-life",health<Number(fill.dataset.health));
+     trail.style.transform="scaleX("+health+")";
+     fill.style.transform="scaleX("+health+")";fill.dataset.health=String(health);
+   }
+   el.children[2].firstChild.style.width=f.energy+"%";
+   el.children[2].classList.toggle("ready",f.energy>=100);
+   const counter=el.lastChild;
+   counter.hidden=!(game.tick<f.countUntil);
+   if(!counter.hidden)counter.textContent=f.hitCount+" "+f.hitLabel;
+   el.children[3].textContent="Poder · "+f.cfg.specialName+(f.cd?" ("+(f.cd/60).toFixed(1)+"s)":" ✓")+" | Especial · "+f.cfg.superName+" "+(f.energy===100?"PRONTO":f.energy+"%");
+ });byId("clock").textContent=game.training?"∞":String(Math.max(0,Math.ceil(game.time/60))).padStart(2,"0");
+}
+function finish(w){
+ if(w>=0)wins[w]++;hud();
+ const victory=w>=0 && wins[w]===2;
+ screen(victory?"victory":"round");
+ let button=victory?"REVANCHE":"PRÓXIMO ROUND";
+ if(w>=0)round++;
+ if(tower && victory){
+   towerWon=w===0;
+   byId("status").textContent=towerWon?(tower.last?"TORRE CONCLUÍDA":"ANDAR VENCIDO"):"FIM DA TORRE";
+   button=towerWon&&!tower.last?"SUBIR ANDAR":"JOGAR TORRE NOVAMENTE";
+ }
+ resultMessage(w,button,victory);
+}
+function resultMessage(winner,button,change=false){
+ message("",winner<0?"Empate":game.f[winner].cfg.name,"",button,change);
+}
+function pause(){if(!onlineRoom.session && (scene==="fight"||scene==="intro")){pausedFrom=scene;screen("pause");message("PAUSA","Jogo pausado","","CONTINUAR",game.training);}}
+function proceed(){
+ if(onlineRoom.session){
+   if(scene==="victory")onlineRoom.request("rematch").catch(()=>onlineRoom.exit("A sala terminou."));
+   return;
+ }
+ if(scene==="victory" && tower){
+   if(towerWon && !tower.last)tower.floor++;
+   else tower=new Tower(roster[Number(byId("p1").value)]);
+   match();return;
+ }
+ if(scene==="victory")match();else if(scene==="round")newRound();else if(scene==="pause"){screen(pausedFrom);if(scene==="intro")message("MELHOR DE TRÊS","ROUND "+round,"Prepare-se!");}
+}
+byId("start").onclick=()=>modeMenu();
+
+byId("backModes").onclick=()=>modeMenu(isDuel());byId("pickMap").onclick=()=>{
+ if(byId("mode").value==="tower"){tower=new Tower(roster[Number(byId("p1").value)]);match();}
+ else mapMenu();
+};byId("backFighters").onclick=selection;
+byId("next").onclick=proceed;byId("change").onclick=selection;
+byId("fightBtn").onclick=()=>{
+ const mode=byId("mode").value;
+ if(mode==="online"){onlineRoom.enter(false);return;}
+ tower=null;match();
+};
+byId("restart").onclick=match;
+byId("mainMenu").onclick=mainMenu;
+function mainMenu(){
+  game=titleArena();tower=null;particles=[];shake=0;
+  screen("title");byId("arenaName").textContent="SÃO PAULO";byId("start").focus();
+};
+window.addEventListener("blur",()=>{clearPad();pause();});
+window.addEventListener("keydown",e=>{
+ if(scene==="settings" && captureBinding(e))return;
+ if(e.code==="KeyH"&&!e.repeat){toggleDebug();return;}
+ if(e.code==="Enter" && scene==="title" && (document.activeElement===document.body||document.activeElement===byId("start"))){e.preventDefault();modeMenu();return;}
+ if(!["fight","intro"].includes(scene))return;
+ if(e.code==="Escape"){pause();return;}
+ if(!bindings.some(map=>Object.values(map).includes(e.code)))return;
+ e.preventDefault();if(!e.repeat){held.add(e.code);pressed.add(e.code);}
+});
+window.addEventListener("keyup",e=>held.delete(e.code));
+runLoop(()=>{
+ pollControllers();
+ if(onlineRoom.session){if(!game.focusMask){ticks++;ageEffects();}if(scene==="fight")onlineRoom.input();return;}
+ if(scene==="pause")return;
+ if(!game.focusMask){ticks++;ageEffects();}
+ if(scene==="intro" && --countdown<=0){screen("fight");if(tower)byId("status").textContent=tower.label;tone(620);}
+ if(scene!=="fight")return;
+ const pads=[readPad(0),bot?bot.read(game.f[1],game.f[0]):readPad(1)];
+ if(!game.stop)pressed.clear();
+ game.step(pads);game.impacts.forEach(hit=>{spark(hit);tone(hit.blocked?190:hit.heavy?115:280);});hud();
+ const result=game.result();if(result!==null)finish(result);
+},()=>drawArena(game,debug,ticks));

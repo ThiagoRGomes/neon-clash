@@ -1,0 +1,6 @@
+# Fontes de arte antigas e personagens descartados
+/arquivo/
+node_modules/
+.env
+.env.*
+

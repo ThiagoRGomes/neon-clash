@@ -1,0 +1,23 @@
+const roster = [];
+const PIXELS_PER_CM=.58;
+const moves = {
+  light: { startup: 4, active: 3, recovery: 9, reach: 38, damage: 6, push: 3 },
+  airPunch: { pose:"airPunch", airborne:true, startup:3, active:5, recovery:12, reach:35, damage:8, push:4, boxTop:.27, boxHeight:.26 },
+  heavy: { pose:"kick", startup: 9, active: 5, recovery: 18, reach: 61, damage: 13, push: 7, boxTop:.31, boxHeight:.24 },
+  lowKick: { pose:"lowKick", startup:6, active:4, recovery:15, reach:53, damage:8, push:4, boxTop:.68, boxHeight:.26 },
+  flyingKick: { pose:"flyingKick", airborne:true, startup:4, active:9, recovery:14, reach:54, damage:11, push:6, advance:3.4, boxTop:.53, boxHeight:.29 },
+  uppercut: { pose:"uppercut", startup:8, active:7, recovery:19, reach:23, slashReach:18, damage:14, push:2, launch:9.4 }
+};
+// Distâncias em pixels lógicos, tempos em passos de 1/60 s.
+function character(config) {
+  const height=config.heightCm ? config.heightCm*PIXELS_PER_CM : config.height??72;
+  const basicMoves={...moves,...config.moves};
+  if(config.recoveryOffset){
+    for(const key of ["light","heavy","lowKick","airPunch","flyingKick"]){
+      const move=basicMoves[key];
+      basicMoves[key]={...move,recovery:Math.max(1,move.recovery+config.recoveryOffset)};
+    }
+  }
+  roster.push({ hp: 100, speed: 3, width: 30, jump: 12.45, airSpeed: config.speed ?? 3, power: 1,
+    cooldown: 120, ...config, moves:basicMoves, height });
+}

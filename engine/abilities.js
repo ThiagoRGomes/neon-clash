@@ -1,0 +1,104 @@
+function invulnerable(f){
+  return prone(f) || (f.move?.effect==="rush" && active(f));
+}
+function stoppingTime(f){
+  return f.move?.effect==="hookah" && f.frame<=f.move.startup;
+}
+function gustGeometry(f){
+  const h=f.cfg.height, art=f.cfg.sprite?.abilitySheet;
+  return {start:(art?.noseX??.2)*h, end:f.cfg.width*.36+f.move.reach,
+    noseY:-(art?.noseHeight??.8)*h,drop:.16*h,spread:.18*h};
+}
+// These normalized landmarks refer to the uncropped pose, measured from its top-left.
+function poseGeometry(f){
+  const art=f.cfg.sprite.abilitySheet, rect=art.power;
+  const h=f.cfg.height*(art.powerHeight??1), w=h*rect[2]/rect[3], pivot=art.pivot??.5;
+  const [u,v]=art.outlet??[.75,.48];
+  return {h,w,pivot,x:f.x+f.face*w*(u-pivot),y:f.y-h*(1-v)};
+}
+function caravelGeometry(f){
+  const h=f.cfg.height*2.05,w=h*626/621,x=f.x-f.face*w*.53;
+  return {x,y:f.y,w,h,muzzleX:x+f.face*w*.34,muzzleY:f.y-h*.35};
+}
+function abilityBox(f){
+  const m=f.move, h=f.cfg.height, face=f.face, hand=f.x+face*f.cfg.width*.36;
+  if(m.effect==="shine" || m.effect==="belly"){
+    const radius=m.effect==="belly" && f.y<FLOOR?46:m.reach;
+    return {x:f.x-radius,y:f.y-h,w:radius*2,h:h+4};
+  }
+  if(m.effect==="gust"){
+    const g=gustGeometry(f),top=g.noseY+g.drop-g.spread-3;
+    return {x:f.x+(face>0?g.start:-g.end),y:f.y+top,w:g.end-g.start,h:2*g.spread+6};
+  }
+  if(m.effect==="cone"){
+    const mouth=poseGeometry(f), half=h*.25;
+    return {x:face>0?mouth.x:mouth.x-m.reach,y:mouth.y-half,w:m.reach,h:half*2};
+  }
+  const top={bellyDash:.65,guitar:.82,cone:.94,cat:.58,rush:.88}[m.effect]??.8;
+  const height={bellyDash:.36,guitar:.68,cone:.58,cat:.18,rush:.8}[m.effect]??.6;
+  return {x:face>0?hand:hand-m.reach,y:f.y-h*top,w:m.reach,h:h*height};
+}
+function abilityTouches(f,t){
+  const box=abilityBox(f), hurt=body(t);
+  if(!overlaps(box,hurt))return false;
+  if(f.move.effect==="gust"){
+    const g=gustGeometry(f);
+    const depth=clamp(((t.x-f.x)*f.face+hurt.w/2-g.start)/box.w,0,1);
+    const center=f.y+g.noseY+g.drop*depth, half=3+g.spread*depth;
+    return hurt.y<center+half && hurt.y+hurt.h>center-half;
+  }
+  if(f.move.effect==="shine"){
+    const cx=box.x+box.w/2,cy=box.y+box.h/2;
+    const dx=(clamp(cx,hurt.x,hurt.x+hurt.w)-cx)/(box.w/2);
+    const dy=(clamp(cy,hurt.y,hurt.y+hurt.h)-cy)/(box.h/2);
+    return dx*dx+dy*dy<=1;
+  }
+  if(f.move.effect==="cone"){
+    const depth=clamp(((t.x-f.x)*f.face+t.cfg.width/2)/box.w,0,1);
+    const middle=box.y+box.h/2, half=3+depth*box.h*.5;
+    return hurt.y<middle+half && hurt.y+hurt.h>middle-half;
+  }
+  return true;
+}
+function advanceAbility(f,shots){
+  const m=f.move, age=f.frame-m.startup;
+  if(m.effect==="belly" && age>0){
+    if(age===1)f.vy=-16.4;
+    if(age===1 || (f.y<FLOOR && !f.hit))f.x+=f.face*4.8;
+    if(f.hit && f.vy>=0 && f.y<FLOOR)f.vy=Math.max(5,f.vy+.7);
+  }
+  if(!m.projectile || age<1)return;
+  const first=m.effect==="guitar"?6:1, since=age-first;
+  if(since<0 || (m.interval?since%m.interval!==0:since!==0))return;
+  const index=m.interval?since/m.interval:0;
+  if(index>=m.count)return;
+  const sizes={crowd:[35,72],guitar:[22,24],diaper:[34,42],hookah:[38,45],basket:[23,23],mirror:[24,28],cannon:[29,29]};
+  const [w,h]=sizes[m.effect], face=f.face;
+  let x=f.x+face*f.cfg.width*.5-(face<0?w:0), y=f.y-f.cfg.height*.5-h/2;
+  if(["diaper","basket","mirror","guitar"].includes(m.effect)){
+    const origin=poseGeometry(f);x=origin.x-w/2;y=origin.y-h/2;
+  }
+  if(m.effect==="hookah"){x=f.x+face*f.cfg.height*.21-w/2;y=f.y-f.cfg.height*.80-h/2;}
+  if(m.effect==="crowd"){x=face>0?-w:WORLD;y=FLOOR-h;}
+  if(m.effect==="cannon"){const ship=caravelGeometry(f);x=ship.muzzleX-w/2;y=ship.muzzleY-h/2+index%2*4;}
+  const last=index===m.count-1;
+  shots.push({owner:f,x,y,w,h,age:0,v:face*m.projectile,vy:m.effect==="cannon"?-1:0,kind:f.state,art:m.effect,
+    m:{...m,swingId:f.swingId,damage:m.effect==="guitar"?7:m.damage,knockdown:f.state==="super" && last,
+       hitstop:m.count>1?2:4,stagger:m.count>1?6:10}});
+}
+function abilityContact(f,t,hits){
+  const m=f.move, age=f.frame-m.startup, effect=m.effect;
+  if(!active(f) || invulnerable(t))return;
+  if(m.projectile && effect!=="guitar")return;
+  const add=(changes={},block=t.guard,dir=f.face)=>hits.push([f,t,{...m,...changes},f.state,dir,block]);
+  if(!abilityTouches(f,t))return;
+  if(effect==="belly"){
+    if(f.y<FLOOR && f.vy<0 && !f.hit){add({knockdown:false,push:1,stagger:12});f.hit=true;f.vy=-7.6;}
+    if(f.y===FLOOR && age===m.active && !f.landedHit){add({damage:18,knockdown:true});f.landedHit=true;}
+  }else if(effect==="cat"){
+    if((age-1)%m.interval===0)add({knockdown:age+m.interval>m.active,hitstop:1,stagger:5});
+  }else if(!f.hit){
+    add();f.hit=true;
+    if(effect==="bellyDash")f.frame=m.startup+m.active;
+  }
+}
