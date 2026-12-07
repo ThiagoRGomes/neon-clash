@@ -6,19 +6,27 @@ function stoppingTime(f){
 }
 function gustGeometry(f){
   const h=f.cfg.height, art=f.cfg.sprite?.abilitySheet;
-  return {start:(art?.noseX??.2)*h, end:f.cfg.width*.36+f.move.reach,
-    noseY:-(art?.noseHeight??.8)*h,drop:.16*h,spread:.18*h};
+  const nose=f.airCast && art?.airUltimate?poseGeometry(f):null;
+  return {start:nose?(nose.x-f.x)*f.face:(art?.noseX??.2)*h, end:f.cfg.width*.36+f.move.reach,
+    noseY:nose?nose.y-f.y:-(art?.noseHeight??.8)*h,drop:.16*h,spread:.18*h};
+}
+function airCastPose(f){
+  if(!f.airCast)return null;
+  const art=f.cfg.sprite?.abilitySheet;
+  if(f.state!=="super")return art?.airPower;
+  if(art?.airRelease && f.frame>f.move.startup)return art.airRelease;
+  return art?.airUltimate;
 }
 // These normalized landmarks refer to the uncropped pose, measured from its top-left.
 function poseGeometry(f){
-  const art=f.cfg.sprite.abilitySheet, rect=art.power;
-  const h=f.cfg.height*(art.powerHeight??1), w=h*rect[2]/rect[3], pivot=art.pivot??.5;
-  const [u,v]=art.outlet??[.75,.48];
+  const art=f.cfg.sprite.abilitySheet, air=airCastPose(f), rect=air?.rect??art.power;
+  const h=f.cfg.height*(air?.height??art.powerHeight??1), w=h*rect[2]/rect[3], pivot=air?.pivot??art.pivot??.5;
+  const [u,v]=air?.outlet??art.outlet??[.75,.48];
   return {h,w,pivot,x:f.x+f.face*w*(u-pivot),y:f.y-h*(1-v)};
 }
 function caravelGeometry(f){
   const h=f.cfg.height*2.05,w=h*626/621,x=f.x-f.face*w*.53;
-  return {x,y:f.y,w,h,muzzleX:x+f.face*w*.34,muzzleY:f.y-h*.35};
+  return {x,y:FLOOR,w,h,muzzleX:x+f.face*w*.34,muzzleY:FLOOR-h*.35};
 }
 function abilityBox(f){
   const m=f.move, h=f.cfg.height, face=f.face, hand=f.x+face*f.cfg.width*.36;
@@ -33,6 +41,10 @@ function abilityBox(f){
   if(m.effect==="cone"){
     const mouth=poseGeometry(f), half=h*.25;
     return {x:face>0?mouth.x:mouth.x-m.reach,y:mouth.y-half,w:m.reach,h:half*2};
+  }
+  if(m.effect==="cat" && f.airCast){
+    const origin=poseGeometry(f),height=h*.18;
+    return {x:face>0?origin.x:origin.x-m.reach,y:origin.y-height/2,w:m.reach,h:height};
   }
   const top={bellyDash:.65,guitar:.82,cone:.94,cat:.58,rush:.88}[m.effect]??.8;
   const height={bellyDash:.36,guitar:.68,cone:.58,cat:.18,rush:.8}[m.effect]??.6;
@@ -61,10 +73,11 @@ function abilityTouches(f,t){
   return true;
 }
 function advanceAbility(f,shots){
+  if(f.airCast && f.move.effect==="belly" && f.frame===2)f.frame=f.move.startup+1;
   const m=f.move, age=f.frame-m.startup;
   if(m.effect==="belly" && age>0){
-    if(age===1)f.vy=-16.4;
-    if(age===1 || (f.y<FLOOR && !f.hit))f.x+=f.face*4.8;
+    if(age===1)f.vy=f.airCast?8:-16.4;
+    if(!f.airCast && (age===1 || (f.y<FLOOR && !f.hit)))f.x+=f.face*4.8;
     if(f.hit && f.vy>=0 && f.y<FLOOR)f.vy=Math.max(5,f.vy+.7);
   }
   if(!m.projectile || age<1)return;
@@ -72,17 +85,22 @@ function advanceAbility(f,shots){
   if(since<0 || (m.interval?since%m.interval!==0:since!==0))return;
   const index=m.interval?since/m.interval:0;
   if(index>=m.count)return;
-  const sizes={crowd:[35,72],guitar:[22,24],diaper:[34,42],hookah:[38,45],basket:[23,23],mirror:[24,28],cannon:[29,29]};
+  const sizes={crowd:[38,76],guitar:[27,29],diaper:[25,30],hookah:[40,47],basket:[27,27],mirror:[28,32],cannon:[32,32]};
   const [w,h]=sizes[m.effect], face=f.face;
   let x=f.x+face*f.cfg.width*.5-(face<0?w:0), y=f.y-f.cfg.height*.5-h/2;
   if(["diaper","basket","mirror","guitar"].includes(m.effect)){
     const origin=poseGeometry(f);x=origin.x-w/2;y=origin.y-h/2;
   }
-  if(m.effect==="hookah"){x=f.x+face*f.cfg.height*.21-w/2;y=f.y-f.cfg.height*.80-h/2;}
+  if(m.effect==="hookah"){
+    const mouth=f.airCast?poseGeometry(f):{x:f.x+face*f.cfg.height*.21,y:f.y-f.cfg.height*.80};
+    x=mouth.x-w/2;y=mouth.y-h/2;
+  }
   if(m.effect==="crowd"){x=face>0?-w:WORLD;y=FLOOR-h;}
   if(m.effect==="cannon"){const ship=caravelGeometry(f);x=ship.muzzleX-w/2;y=ship.muzzleY-h/2+index%2*4;}
   const last=index===m.count-1;
-  shots.push({owner:f,x,y,w,h,age:0,v:face*m.projectile,vy:m.effect==="cannon"?-1:0,kind:f.state,art:m.effect,
+  const diagonal=f.airCast && m.effect!=="crowd" && m.effect!=="cannon";
+  const speed=diagonal?m.projectile*Math.SQRT1_2:m.projectile;
+  shots.push({owner:f,x,y,w,h,age:0,v:face*speed,vy:diagonal?speed:m.effect==="cannon"?-1:0,kind:f.state,art:m.effect,
     m:{...m,swingId:f.swingId,damage:m.effect==="guitar"?7:m.damage,knockdown:f.state==="super" && last,
        hitstop:m.count>1?2:4,stagger:m.count>1?6:10}});
 }

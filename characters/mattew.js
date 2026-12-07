@@ -1,7 +1,9 @@
 character({ id:"mattew", name:"Mattew “Hi”", type:"Equilibrado", color:"#afd5ec", shade:"#5d7888",
-  heightCm:178, width:34, hp:102, speed:3.18, jump:12.55, airSpeed:3.38, power:1,
+  heightCm:178, width:34, hp:102, speed:3.18, jump:12.55, airSpeed:3.38, power:1, cooldown:138,
   sprite:{src:"assets/lutadores/mattew/01-base.png", stand:[0,0,206,387], punch:[210,0,362,368], crouch:[576,0,186,300],
-    abilitySheet:{mirrorSrc:"assets/lutadores/mattew/09b-espelho.png", mirror:[0,0,401,709], src:"assets/lutadores/mattew/09-habilidades.png", power:[34,50,654,653], ultimate:[779,50,582,652], prop:[1515,28,626,621]},
+    abilitySheet:{
+      airUltimate:{src:"assets/lutadores/mattew/10c-especial-aereo.png",rect:[0,0,496,572],height:0.87,pivot:0.4,outlet:[0.98,0.2]},
+      airPower:{src:"assets/lutadores/mattew/09c-poder-aereo.png",rect:[0,0,451,526],height:0.84,pivot:0.39,outlet:[0.96,0.44]}, mirrorSrc:"assets/lutadores/mattew/09b-espelho.png", mirror:[0,0,401,709], src:"assets/lutadores/mattew/09-habilidades.png", power:[34,50,654,653], ultimate:[779,50,582,652], prop:[1515,28,626,621]},
     upperSheet:{src:"assets/lutadores/mattew/06-uppercut.png", frames:[{"rect":[0,0,215,400],"foot":167,"fist":[177,121]},{"rect":[219,0,237,456],"foot":183,"fist":[216,84]},{"rect":[460,0,229,497],"foot":152,"fist":[167,15]}]},
     airSheet:{src:"assets/lutadores/mattew/07-soco-aereo.png", airPunch:[0,0,562,582], referenceHeight:728},
     reactions:{src:"assets/lutadores/mattew/08-reacoes.png", fall:[0,0,344,308], down:[348,0,348,144], defeat:[700,0,348,132], win:[1052,0,204,356]},
@@ -13,5 +15,5 @@ character({ id:"mattew", name:"Mattew “Hi”", type:"Equilibrado", color:"#afd
       jump:[[650,0,211,420],[865,0,166,279],[1035,0,159,399]]}},
   quote:"Vale a revanche?",
   specialName:"Toma Espelho", superName:"Salva da Caravela",
-  special:{"effect":"mirror","speech":"toma espelho índio","startup":8,"active":1,"recovery":16,"reach":28,"damage":11,"push":5,"projectile":7,"interval":0,"count":1},
+  special:{"effect":"mirror","speech":"toma espelho índio","startup":11,"active":1,"recovery":16,"reach":28,"damage":9,"push":5,"projectile":7,"interval":0,"count":1},
   super:{"effect":"cannon","startup":16,"active":31,"recovery":16,"reach":17,"damage":9,"push":2,"projectile":10,"interval":14,"count":3} });

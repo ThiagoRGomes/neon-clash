@@ -1,7 +1,7 @@
 character({ id:"bruno", name:"Bruno", type:"Pressão", color:"#76b7ff", shade:"#385689",
-  heightCm:170, width:36, hp:103, speed:3.08, jump:12.55, airSpeed:3.32, power:1.05, cooldown:125,
+  heightCm:170, width:36, hp:103, speed:3.08, jump:12.55, airSpeed:3.32, power:1.05, basicDamageBonus:2, startupScale:1.06, recoveryOffset:1, cooldown:125,
   sprite:{src:"assets/lutadores/bruno/01-base.png", stand:[210,15,319,694], punch:[767,34,642,674], crouch:[1617,205,335,502],
-    abilitySheet:{actionSrc:"assets/lutadores/bruno/10b-freada.png", brake:{rect:[0,0,677,563],reference:647}, motionSrc:"assets/lutadores/bruno/10a-corrida.png", motion:[[31,58,609,616],[894,57,349,622],[1490,59,636,613]], pivot:.42, outlet:[.82,.16], trim:.85, src:"assets/lutadores/bruno/09-habilidades.png", power:[29,62,681,631], ultimate:[801,61,629,587], prop:[1710,176,261,322]},
+    abilitySheet:{airPower:{src:"assets/lutadores/bruno/09c-poder-aereo.png",rect:[0,0,434,486],height:0.83,pivot:0.33,outlet:[0.95,0.39]}, actionSrc:"assets/lutadores/bruno/10b-freada.png", brake:{rect:[0,0,677,563],reference:647}, motionSrc:"assets/lutadores/bruno/10a-corrida.png", motion:[[31,58,609,616],[894,57,349,622],[1490,59,636,613]], pivot:.42, outlet:[.82,.16], trim:.85, src:"assets/lutadores/bruno/09-habilidades.png", power:[29,62,681,631], ultimate:[801,61,629,587], prop:[1710,176,261,322]},
     upperSheet:{src:"assets/lutadores/bruno/06-uppercut.png", frames:[{"rect":[0,0,233,395],"foot":183,"fist":[183,124]},{"rect":[237,0,232,449],"foot":182,"fist":[190,75]},{"rect":[473,0,223,500],"foot":171,"fist":[151,22]}]},
     airSheet:{src:"assets/lutadores/bruno/07-soco-aereo.png", airPunch:[0,0,598,585], referenceHeight:731},
     reactions:{src:"assets/lutadores/bruno/08-reacoes.png", fall:[0,0,356,300], down:[360,0,348,136], defeat:[712,0,348,132], win:[1064,0,204,356]},
@@ -13,4 +13,4 @@ character({ id:"bruno", name:"Bruno", type:"Pressão", color:"#76b7ff", shade:"#
       jump:[[121,522,264,488],[659,518,200,354],[1146,530,261,457]]}},
   specialName:"Fralda Voadora", superName:"Já Vou, Isabela!", quote:"Ainda tinha mais uma série.",
   special:{"effect":"diaper","startup":8,"active":1,"recovery":18,"reach":23,"damage":11,"push":5,"projectile":6,"interval":0,"count":1},
-  super:{"effect":"rush","speech":"JÁ VOU ISABELA","startup":12,"active":66,"recovery":16,"reach":32,"damage":28,"push":0,"launch":10,"advance":9} });
+  super:{"effect":"rush","groundOnly":true,"speech":"JÁ VOU ISABELA","startup":12,"active":66,"recovery":16,"reach":32,"damage":28,"push":0,"launch":10,"advance":9} });

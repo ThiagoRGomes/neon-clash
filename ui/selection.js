@@ -60,6 +60,29 @@ function refreshPicks(){
  });
 }
 function setPicker(n){picker=n;refreshPicks();}
+let stopSelectionRoll=null;
+function rollSelection(buttons,preview,confirm){
+ if(stopSelectionRoll || !buttons.length)return;
+ const panel=byId(scene),count=buttons.length,winner=Math.floor(Math.random()*count);
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const steps=reduced?1:count+3;
+ let timer,marked,step=0;
+ panel.inert=true;
+ stopSelectionRoll=()=>{
+   clearTimeout(timer);marked?.classList.remove("roll-focus");panel.inert=false;stopSelectionRoll=null;
+ };
+ function advance(){
+   const remaining=(steps-1-step)%count;
+   const index=(winner+count-remaining)%count;
+   marked?.classList.remove("roll-focus");
+   marked=buttons[index];marked.classList.add("roll-focus");preview(index);
+   marked.scrollIntoView({block:"nearest",inline:"nearest"});
+   step++;
+   if(step<steps){timer=setTimeout(advance,55+step*7);return;}
+   timer=setTimeout(()=>{stopSelectionRoll();confirm();},reduced?0:260);
+ }
+ advance();
+}
 function initRoster(){
  const grid=byId("rosterGrid");
  roster.forEach((cfg,i)=>{
@@ -76,7 +99,12 @@ function initRoster(){
  });
  const random=document.createElement("button");random.className="random-fighter";random.style.setProperty("--fighter","#ffdc75");
  random.innerHTML="<b aria-hidden='true'>?</b><span>Aleatório</span><small></small>";
- random.onclick=()=>grid.children[Math.floor(Math.random()*roster.length)].click();
+ random.onclick=()=>rollSelection([...grid.children].slice(0,roster.length),i=>{
+   byId("p"+picker).value=i;refreshPicks();
+ },()=>{
+   if(picker===1 && !byId("opponent").hidden){setPicker(2);focusPick();}
+   else byId("pickMap").click();
+ });
  random.onkeydown=e=>{
    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.code];
    if(step){e.preventDefault();grid.children[(roster.length+step+grid.children.length)%grid.children.length].focus();}

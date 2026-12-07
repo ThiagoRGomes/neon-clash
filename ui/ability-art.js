@@ -13,6 +13,11 @@ function abilitySprite(c,cfg,key,x,y,w,h,face=1){
 function drawAbilityFighter(c,f){
   const m=f.move, art=f.cfg.sprite?.abilitySheet;
   if(!m?.effect || !art)return false;
+  const air=airCastPose(f);
+  if(air){
+    const g=poseGeometry(f);
+    return blit(c,air.src,air.rect,f.x+f.face*g.w*(.5-g.pivot),f.y,g.w,g.h,f.face);
+  }
   let index=-1,reference;
   let pose;
   if(m.effect==="rush" && f.frame>m.startup+m.active)pose=art.brake;
@@ -23,7 +28,8 @@ function drawAbilityFighter(c,f){
     else pose=Math.floor((age-1)/4)%2?art.charge:art.stride;
   }
   if(m.effect==="belly"){
-    if(f.frame<=m.startup)pose=art.brace;
+    if(f.airCast && f.y<FLOOR)pose=art.dive;
+    else if(f.frame<=m.startup)pose=art.brace;
     else if(f.y<FLOOR){
       if(f.vy>2)pose=art.dive;
       else pose=f.vy < -4?art.takeoff:art.apex;
@@ -59,7 +65,7 @@ function glint(c,x,y,r,color){
   c.closePath();c.fill();
 }
 function scalpLight(c,f,age){
-  const g=poseGeometry(f),x=(.40-g.pivot)*g.w,y=-g.h*.975,r=21+4*Math.sin(age*.32);
+  const g=poseGeometry(f),x=f.airCast?(g.x-f.x)*f.face:(.40-g.pivot)*g.w,y=f.airCast?g.y-f.y:-g.h*.975,r=21+4*Math.sin(age*.32);
   const glow=c.createRadialGradient(x,y,1,x,y,r*2);
   glow.addColorStop(0,"#fffee9");glow.addColorStop(.24,"#fff09aaf");glow.addColorStop(1,"#ffc44800");
   c.fillStyle=glow;c.fillRect(x-2*r,y-2*r,4*r,4*r);
@@ -115,10 +121,10 @@ function drawAbilityEffects(c,f,camera,tick){
         blit(c,art.src,art.puff,origin+length*t,g.y-f.y+3+Math.sin(i*2+age*.15)*t*11,w,w*art.puff[3]/art.puff[2]);
       }
     }else if(m.effect==="cat"){
-      const box=abilityBox(f);c.fillStyle="#ffd54a";
+      const box=abilityBox(f),origin=((f.face>0?box.x:box.x+box.w)-f.x)*f.face;c.fillStyle="#ffd54a";
       for(let i=0;i<24;i++){
         const t=(i/24+age*.04)%1;c.beginPath();
-        c.ellipse(f.cfg.width*.36+t*m.reach,box.y+box.h/2-f.y+Math.sin(i*2.4+age*.2)*2,7,1.6,0,0,Math.PI*2);c.fill();
+        c.ellipse(origin+t*m.reach,box.y+box.h/2-f.y+Math.sin(i*2.4+age*.2)*2,7,1.6,0,0,Math.PI*2);c.fill();
       }
     }else if(m.effect==="shine"){
       scalpLight(c,f,age);

@@ -8,6 +8,8 @@ Um jogo de luta 2D para navegador em que os sete lutadores são amigos. Escolha 
 
 **No mesmo computador**, abra `index.html` no navegador. Conecte o controle e aperte um botão para o navegador reconhecê-lo. Dois jogadores também podem dividir o teclado.
 
+Em **Duelo → Dois jogadores locais**, a seleção de lutadores mostra **Entrada P1** e **Entrada P2**. Por padrão, o primeiro controle comanda P1 e P2 usa o teclado. Para inverter, selecione o controle em **Entrada P2**. Para jogar com dois controles, atribua um dispositivo a cada jogador. O navegador salva a escolha.
+
 **Para jogar pela rede**, instale o Node.js 20 ou superior e execute na pasta do projeto:
 
 ```sh

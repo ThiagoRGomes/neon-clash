@@ -1,7 +1,9 @@
 character({ id:"nicolas", name:"Nicolas", type:"Longilíneo", color:"#b4d38c", shade:"#556f49",
-  heightCm:184, width:25, hp:96, speed:3.55, jump:12.75, airSpeed:3.9, power:.94, recoveryOffset:-1,
+  heightCm:184, width:25, hp:96, speed:3.55, jump:12.75, airSpeed:3.9, power:.94, recoveryOffset:-1, cooldown:138,
   sprite:{src:"assets/lutadores/nicolas/01-base.png", stand:[0,0,197,387], punch:[201,0,371,365], crouch:[576,0,179,284],
-    abilitySheet:{pivot:.40, outlet:[.92,.12], powerHeight:.94, src:"assets/lutadores/nicolas/09-habilidades.png", power:[76,42,519,651], prop:[1804,253,170,174],
+    abilitySheet:{
+      airUltimate:{src:"assets/lutadores/nicolas/10c-especial-aereo.png",rect:[0,0,413,525],height:0.86,pivot:0.57,outlet:[0.956,0.19]},
+      airPower:{src:"assets/lutadores/nicolas/09c-poder-aereo.png",rect:[0,0,417,524],height:0.86,pivot:0.35,outlet:[0.94,0.3]}, pivot:.40, outlet:[.92,.12], powerHeight:.94, src:"assets/lutadores/nicolas/09-habilidades.png", power:[76,42,519,651], prop:[1804,253,170,174],
       ultimateSrc:"assets/lutadores/nicolas/10-especial.png", ultimate:[214,28,715,1236], noseX:.256, noseHeight:.86},
     upperSheet:{src:"assets/lutadores/nicolas/06-uppercut.png", frames:[{"rect":[0,0,218,401],"foot":166,"fist":[176,116]},{"rect":[222,0,237,457],"foot":181,"fist":[216,80]},{"rect":[463,0,220,498],"foot":137,"fist":[155,17]}]},
     airSheet:{src:"assets/lutadores/nicolas/07-soco-aereo.png", airPunch:[0,0,573,581], referenceHeight:726},
@@ -15,5 +17,5 @@ character({ id:"nicolas", name:"Nicolas", type:"Longilíneo", color:"#b4d38c", s
   quote:"Bora mais uma?",
   specialName:"Arremesso", superName:"Rajada de Ar",
   moves:{light:{...moves.light, reach:45}, heavy:{...moves.heavy, reach:68}, lowKick:{...moves.lowKick, reach:60}},
-  special:{"effect":"basket","startup":7,"active":1,"recovery":17,"reach":24,"damage":10,"push":5,"projectile":7,"interval":0,"count":1},
+  special:{"effect":"basket","startup":10,"active":1,"recovery":17,"reach":24,"damage":8,"push":5,"projectile":7,"interval":0,"count":1},
   super:{"effect":"gust","startup":14,"active":15,"recovery":22,"reach":335,"damage":27,"push":16} });

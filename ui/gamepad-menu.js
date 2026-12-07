@@ -1,4 +1,5 @@
 function menuItems(){
+ if(stopSelectionRoll)return [];
  const root=byId(({pause:"message",round:"resultActions",victory:"resultActions"})[scene]||scene);
  if(!root)return [];
  const nodes=[...root.querySelectorAll("button,select,input:not([type=hidden]),summary,a[href]")];

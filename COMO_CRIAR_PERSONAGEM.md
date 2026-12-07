@@ -21,7 +21,7 @@ character({
 
 ## Ajustar a ficha
 
-Para balancear o porte, configure `hp` (vida), `speed` (pixels por passo ao andar) e `power` (multiplicador de dano, inclusive de poderes e especiais). A opção `recoveryOffset` soma passos à recuperação dos socos e chutes comuns. Por exemplo, `-2` libera o próximo comando dois passos mais cedo. O valor padrão é zero. O uppercut, os poderes e os especiais têm tempos próprios.
+Para balancear o porte, configure `hp` (vida), `speed` (pixels por passo ao andar) e `power` (multiplicador de dano, inclusive de poderes e especiais). Use `basicDamageBonus` para somar dano base aos socos e chutes, incluindo o uppercut, antes de aplicar `power`. O bônus padrão é zero. Use `startupScale` para multiplicar a preparação dos golpes básicos (1 por padrão) e `recoveryOffset` para somar passos à recuperação (0 por padrão). Ambos se aplicam aos ataques aéreos. O uppercut mantém os tempos próprios da técnica. A preparação é arredondada ao passo inteiro mais próximo. Os poderes e os especiais têm tempos próprios.
 
 `characters/base.js` contém os valores padrão e os golpes comuns. Cada personagem fornece a identidade, as duas cores, a fala de vitória e as definições de poder e especial. A simulação em `engine/loop.js` executa 60 passos por segundo. A arena mede 960 × 360 pixels lógicos.
 

@@ -191,7 +191,7 @@ test("treino mantém especiais cheios, regenera o P2 após uma pausa e continua 
   assert.equal(practice.result(),null);
 });
 
-test("a barrigada avança, derruba uma vez e respeita a defesa dos dois lados",()=>{
+test("a barrigada avança, quebra a guarda, reduz o dano bloqueado e derruba uma vez dos dois lados",()=>{
   const cfg=roster.find(c=>c.id==="thiago");
   for(const face of [-1,1])for(const blocked of [false,true]){
     const game=new Fight(cfg,cfg),[f,t]=game.f;f.x=480;t.x=f.x+face*128;
@@ -201,7 +201,7 @@ test("a barrigada avança, derruba uma vez e respeita a defesa dos dois lados",(
       game.step([n===0?{special:true}:{},guard]);
       impacts+=game.impacts.length;fall ||= t.state==="fall";
     }
-    assert((f.x-480)*face>45);assert.equal(impacts,1);assert.equal(fall,!blocked);
+    assert((f.x-480)*face>45);assert.equal(impacts,1);assert.equal(fall,true);assert.equal(cfg.hp-t.hp,blocked?3:17);
     assert((t.x-f.x)*face>0);
   }
 });
@@ -315,4 +315,42 @@ test("os sete lutadores saltam sobre um adversário que fecha o canto",()=>{
     assert.equal(jumper.y,302);
     assert((jumper.x-blocker.x)*dir>0,cfg.id+" vs "+rival.id);
   }
+});
+
+test("disparos aéreos saem em diagonal, seguram a altura e depois liberam a queda",()=>{
+  for(const id of ["bruno","felipe","nicolas","mattew","junior"])for(const face of [-1,1]){
+    const cfg=roster.find(c=>c.id===id),g=new Fight(cfg,cfg),[f,t]=g.f;
+    f.x=480;t.x=f.x+face*260;f.y=210;f.vy=-4;f.energy=100;
+    const key=id==="junior"?"super":"special";
+    g.step([{[key]:true},{}]);assert.equal(f.y,210);
+    let first;
+    for(let i=0;i<210 && f.move;i++){
+      const oldX=f.x;g.step([{left:true},{}]);assert.equal(f.x,oldX);
+      if(f.move)assert.equal(f.y,210);
+      const shot=g.shots[0];
+      if(shot && !first){first={shot,x:shot.x,y:shot.y};assert(shot.v*face>0);}
+      else if(shot && first.shot===shot && shot.x!==first.x){
+        assert(Math.abs((shot.x-first.x)*face-(shot.y-first.y))<1e-7);
+      }
+    }
+    assert(first);assert.equal(f.move,null);g.step([{},{}]);assert(f.y>210);
+  }
+});
+
+test("especiais aéreos respeitam o chão da caravela, a corrida e o mergulho",()=>{
+  const make=id=>{const c=roster.find(r=>r.id===id),g=new Fight(c,c);g.f[0].energy=100;return g;};
+  const bruno=make("bruno");bruno.f[0].y-=70;bruno.step([{super:true},{}]);
+  assert.equal(bruno.f[0].move,null);assert.equal(bruno.f[0].energy,100);
+  const hiShots=[];
+  for(const height of [0,90]){
+    const hi=make("mattew");hi.f[0].y-=height;hi.step([{super:true},{}]);
+    for(let n=0;n<110 && !hi.shots.length;n++)hi.step([{},{}]);
+    assert(hi.shots.length);hiShots.push(hi.shots[0].y);
+  }
+  assert.equal(hiShots[0],hiShots[1]);
+  const thiago=make("thiago"),[f]=thiago.f;f.y-=105;f.vy=-7;thiago.step([{super:true},{}]);
+  for(let n=0;n<110 && f.crackAt==null;n++){
+    const last=f.y;thiago.step([{},{}]);assert(f.y>=last);
+  }
+  assert(f.crackAt>0);assert.equal(f.y,302);
 });

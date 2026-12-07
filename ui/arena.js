@@ -170,6 +170,9 @@ for(const character of roster){
   if(character.sprite?.reactions)spriteImage(character.sprite.reactions.src);
   if(character.sprite?.upperSheet)spriteImage(character.sprite.upperSheet.src);
   if(character.sprite?.abilitySheet)spriteImage(character.sprite.abilitySheet.src);
+  for(const key of ["airPower","airUltimate","airRelease"]){
+    const pose=character.sprite?.abilitySheet?.[key];if(pose)spriteImage(pose.src);
+  }
   for(const key of ["ultimateSrc","motionSrc","propSrc","mirrorSrc","actionSrc","groundSrc"]){
     const src=character.sprite?.abilitySheet?.[key];if(src)spriteImage(src);
   }
@@ -249,7 +252,7 @@ function drawArena(fight,debug,t){
   const camera=specialCamera(fight);
   ctx.translate(-camera.x*camera.zoom,camera.floorY-FLOOR*camera.zoom);
   ctx.scale(camera.zoom,camera.zoom);
-  drawFightBackdrop(ctx,loaded?background:scenery);
+  drawFightBackdrop(ctx,loaded?background:scenery,camera,viewHeight,fight.stage);
   if(fight.f.some(stoppingTime)){ctx.fillStyle="#39446e88";ctx.fillRect(0,0,WORLD,360);}
   superFocus(ctx,fight,camera);
   for(const f of fight.f)groundCracks(ctx,f,fight.tick);

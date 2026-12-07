@@ -22,7 +22,7 @@ function specialCamera(fight){
 }
 // Tone the scenery once. Characters, impacts and HUD retain their own palette.
 const mutedBackdrops=new WeakMap();
-function drawFightBackdrop(context,image){
+function drawFightBackdrop(context,image,camera,viewHeight,stage){
   let muted=mutedBackdrops.get(image);
   if(!muted){
     muted=document.createElement("canvas");
@@ -31,5 +31,15 @@ function drawFightBackdrop(context,image){
     paint.filter="saturate(0.62) brightness(0.87)";
     paint.drawImage(image,0,0);mutedBackdrops.set(image,muted);
   }
-  context.drawImage(muted,-4,-4,WORLD+8,368);
+  // Frame the background separately so distant furniture stays in scale with the fighters.
+  const viewW=WORLD/camera.zoom,viewH=viewHeight/camera.zoom;
+  const top=FLOOR-(camera.floorY+viewHeight-360)/camera.zoom;
+  const depth=stage==="laje"?1:stage==="bar"?1.03:1.10;
+  const aspect=muted.width/muted.height;
+  const h=Math.max(viewHeight,WORLD/aspect)*depth*(1+.25*(camera.zoom-1.5))/camera.zoom+8;
+  const w=h*aspect;
+  const pan=clamp(camera.x/(WORLD-viewW),0,1);
+  const x=camera.x-4-(w-viewW-8)*pan;
+  const y=clamp(FLOOR-.84*h,top+viewH+4-h,top-4);
+  context.drawImage(muted,x,y,w,h);
 }

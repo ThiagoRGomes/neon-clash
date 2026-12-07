@@ -7,7 +7,8 @@ function fighter(cfg,x,face){
 function threatensGuard(defender, attacker, shots){
   const target=body(defender);
   if(shots.some(s=>!s.spent && s.owner===attacker && overlaps(target,{
-    x:s.x+Math.min(0,s.v*4), y:s.y, w:s.w+Math.abs(s.v*4), h:s.h
+    x:s.x+Math.min(0,s.v*4), y:s.y+Math.min(0,(s.vy??0)*4),
+    w:s.w+Math.abs(s.v*4), h:s.h+Math.abs((s.vy??0)*4)
   }))) return true;
   const m=attacker.move;
   if(!m || (m.projectile && m.effect!=="guitar") || (attacker.hit && m.effect!=="belly") || attacker.frame>=m.startup+m.active) return false;
@@ -65,6 +66,8 @@ function advanceFighter(f,enemy,pad,shots,threat=threatensGuard(f,enemy,shots)){
       }
       f.swingId++;
       f.move=f.cfg.moves[moveKey]||f.cfg[moveKey]; f.state=moveKey; f.frame=0; f.hit=false; f.guard=false;
+      f.airCast=!grounded && !!f.move.effect;
+      if(f.airCast){f.vx=0;f.vy=0;}
       f.rushEnd=null;f.landedHit=false;if(f.move.effect)f.crouch=false;
       if(f.move.pose==="kick") f.crouch=false;
       if(action==="super") f.energy=0;
@@ -96,6 +99,7 @@ function advanceFighter(f,enemy,pad,shots,threat=threatensGuard(f,enemy,shots)){
     if(f.frame>=m.startup+m.active+m.recovery){ f.move=null; f.state="idle"; }
   }
   f.x=clamp(f.x+f.vx,28,WORLD-28); f.vx*=.76;
+  if(f.airCast && f.move && (f.move.effect!=="belly" || f.frame===1))return;
   f.vy+=.55; f.y=Math.min(FLOOR,f.y+f.vy);
   if(f.y===FLOOR){
     f.vy=0;
@@ -145,7 +149,7 @@ class Fight{
     });
     const crossing=this.f.some(f=>
       (f.move?.effect==="rush" && f.rushEnd!=null && active(f)) ||
-      (f.move?.effect==="belly" && f.hit && f.y<FLOOR));
+      (f.move?.effect==="belly" && (f.hit || f.airCast) && f.y<FLOOR));
     if(!crossing)separate(a,b,oldA,oldB);
     limitRetreat(a,b,oldA,oldB);
     for(const [f,previousX] of [[a,oldA],[b,oldB]]){
@@ -166,7 +170,9 @@ class Fight{
     });
     this.shots=this.shots.filter(s=>{
       if(timeStopped)return true;
-      const lastX=s.x;if(s.age!==0)s.x+=s.v;s.age=(s.age??0)+1; const t=s.owner===a?b:a;
+      const lastX=s.x;
+      if(s.age!==0){s.x+=s.v;if(s.art!=="cannon")s.y+=s.vy??0;}
+      s.age=(s.age??0)+1; const t=s.owner===a?b:a;
       if(s.art==="cannon"){s.y+=s.vy;s.vy+=.045;}
       if(!s.spent && !invulnerable(t)&&overlaps({...s,x:Math.min(lastX,s.x),w:s.w+Math.abs(lastX-s.x)},body(t))){
         hits.push([s.owner,t,s.m,s.kind,Math.sign(s.v),t.guard]);
@@ -193,7 +199,7 @@ class Fight{
       if(this.training && t===b)this.regenDelay=60;
       t.move=null; t.dash=0; t.stun=blocked?5:(m.stagger??(kind==="light"?9:14)); t.flash=blocked?3:7;
       t.blockRecoil=blocked;
-      if(!t.hp || (!blocked && (m.knockdown??["heavy","uppercut","super"].includes(kind)))){
+      if(!t.hp || (blocked && m.knockdownOnBlock) || (!blocked && (m.knockdown??["heavy","uppercut","super"].includes(kind)))){
         launchFighter(t,m.launch??(kind==="super"?8:5.5));
         if(m.effect==="rush" && !blocked){
           const gap=(f.cfg.width+t.cfg.width)/2+10;

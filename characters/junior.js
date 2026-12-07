@@ -1,7 +1,11 @@
 character({ id:"junior", name:"Junior", type:"Potência", color:"#ffe294", shade:"#92763b",
-  heightCm:182, width:40, hp:109, speed:2.90, jump:12.45, airSpeed:3.1, power:1.13, recoveryOffset:1, cooldown:128,
+  heightCm:182, width:40, hp:109, speed:2.90, jump:12.45, airSpeed:3.1, power:1.13, basicDamageBonus:1, startupScale:1.06, recoveryOffset:2, cooldown:128,
   sprite:{src:"assets/lutadores/junior/01-base.png", stand:[0,0,185,406], punch:[189,0,378,387], crouch:[571,0,211,297],
-    abilitySheet:{motionSrc:"assets/lutadores/junior/10a-sopro.png", motion:[[144,38,394,656],[837,72,448,622]], puff:[1483,248,640,210], src:"assets/lutadores/junior/09-habilidades.png", power:[166,45,468,648], ultimate:[864,40,442,653], prop:[1489,254,632,192]},
+    abilitySheet:{
+      airPower:{src:"assets/lutadores/junior/09c-poder-aereo.png",rect:[0,0,484,517],height:0.82,pivot:0.45,outlet:[0.5,0.025]},
+      airUltimate:{src:"assets/lutadores/junior/10c-tragada-aerea.png",rect:[0,0,414,572],height:0.86,pivot:0.52,outlet:[0.735,0.17]},
+      airRelease:{src:"assets/lutadores/junior/10d-sopro-aereo.png",rect:[0,0,415,589],height:0.886,pivot:0.52,outlet:[0.93,0.17]},
+      motionSrc:"assets/lutadores/junior/10a-sopro.png", motion:[[144,38,394,656],[837,72,448,622]], puff:[1483,248,640,210], src:"assets/lutadores/junior/09-habilidades.png", power:[166,45,468,648], ultimate:[864,40,442,653], prop:[1489,254,632,192]},
     upperSheet:{src:"assets/lutadores/junior/06-uppercut.png", frames:[{"rect":[0,0,238,388],"foot":191,"fist":[191,118]},{"rect":[242,0,232,439],"foot":182,"fist":[190,72]},{"rect":[478,0,225,491],"foot":174,"fist":[156,17]}]},
     airSheet:{src:"assets/lutadores/junior/07-soco-aereo.png", airPunch:[0,0,514,489], referenceHeight:611},
     reactions:{src:"assets/lutadores/junior/08-reacoes.png", fall:[0,0,428,348], down:[432,0,440,176], defeat:[876,0,436,172], win:[1316,0,248,432]},

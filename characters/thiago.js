@@ -1,5 +1,5 @@
 character({ id:"thiago", name:"Thiago", type:"Resistente", color:"#61efed", shade:"#2488ac",
-  heightCm:183, width:47, hp:114, speed:2.75, jump:12.4, airSpeed:2.95, power:1.09, recoveryOffset:2,
+  heightCm:183, width:47, hp:114, speed:2.75, jump:12.4, airSpeed:2.95, power:1.09, basicDamageBonus:2, startupScale:1.06, recoveryOffset:3,
   sprite: {src:"assets/lutadores/thiago/01-base.png", widthScale:1.13, stand:[197,13,325,700], punch:[718,32,676,679], crouch:[1609,172,380,541],
     abilitySheet:{actionSrc:"assets/lutadores/thiago/10b-salto.png",
       groundSrc:"assets/lutadores/thiago/09b-arranque.png",
@@ -17,5 +17,5 @@ character({ id:"thiago", name:"Thiago", type:"Resistente", color:"#61efed", shad
       walk:[[65,15,392,473],[658,14,240,476],[1110,24,336,462]],
       jump:[[111,520,286,495],[637,521,240,363],[1141,543,246,441]]}},
   specialName:"Barrigada de Arranque", superName:"Barrigada Sísmica", quote:"O ritmo da arena é meu.",
-  special:{"effect":"bellyDash","startup":7,"active":15,"recovery":17,"reach":13,"advance":8.5,"knockdown":true,"launch":5.5,"damage":16,"push":8,"groundOnly":true},
-  super:{"effect":"belly","startup":8,"active":65,"recovery":17,"reach":95,"damage":15,"push":3,"groundOnly":true} });
+  special:{"effect":"bellyDash","startup":7,"active":15,"recovery":17,"reach":13,"advance":8.5,"knockdown":true,"knockdownOnBlock":true,"launch":5.5,"damage":16,"push":8,"groundOnly":true},
+  super:{"effect":"belly","startup":8,"active":65,"recovery":17,"reach":95,"damage":15,"push":3} });

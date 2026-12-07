@@ -22,14 +22,15 @@ for(const stage of stages){
  button.style.backgroundImage='url("assets/cenarios/'+stage.id+'.png")';label.textContent=stage.name;
  button.dataset.stage=stage.id;button.append(label);
  button.onclick=()=>{byId("arenaPick").value=stage.id;showStage(stage.id);};
+ button.onfocus=button.onclick;
+ button.onpointerenter=e=>{if(e.pointerType==="mouse" && !button.disabled)button.onclick();};
  byId("mapChoices").append(button);
 }
 const randomMap=document.createElement("button");randomMap.textContent="⚄  Sortear cenário";
-randomMap.onclick=()=>{
- const stage=stages[Math.floor(Math.random()*stages.length)];
+randomMap.onclick=()=>rollSelection([...byId("mapChoices").querySelectorAll("[data-stage]")],i=>{
+ const stage=stages[i];
  byId("arenaPick").value=stage.id;showStage(stage.id);
- byId("mapChoices").querySelector('[aria-pressed="true"]').focus();
-};
+},()=>byId("fightBtn").click());
 byId("mapChoices").append(randomMap);
 function showStage(id){
   const stage=stages.find(item=>item.id===id)??stages[0];
@@ -42,6 +43,8 @@ byId("arenaPick").onchange=()=>showStage(byId("arenaPick").value);
 function updateMode(){
  const mode=byId("mode").value, network=mode==="online";
  const locked=onlineRoom.busy || !!onlineRoom.session;
+ const inputs=byId("localInputs");
+ inputs.hidden=inputs.disabled=mode!=="local" || scene!=="select";
  byId("pickMap").textContent=mode==="tower"?"Iniciar torre":"Escolher cenário";
  byId("levelLabel").hidden=mode!=="cpu";byId("opponent").hidden=network || mode==="tower";
  byId("lobby").hidden=!network;byId("leaveRoom").hidden=!onlineRoom.session;
@@ -61,6 +64,9 @@ initControls();
 function toggleDebug(){debug=!debug;byId("debugState").textContent=debug?"ON":"OFF";byId("debug").setAttribute("aria-pressed",debug);}
 byId("debug").onclick=toggleDebug;
 function screen(name){
+ stopSelectionRoll?.();
+ const signal=byId("fightSignal");
+ signal.hidden=!(scene==="intro" && name==="fight");
  scene=name;document.body.dataset.scene=name;clearPad();
  const actionHost=byId(name==="round" || name==="victory"?"resultActions":"message");
  if(byId("messageActions").parentElement!==actionHost)actionHost.append(byId("messageActions"));
@@ -71,6 +77,7 @@ function screen(name){
  byId("status").textContent=({title:"AGUARDANDO JOGADORES",modes:"MODO DE JOGO",settings:"CONFIGURAÇÃO DE CONTROLES",select:"SELEÇÃO DE LUTADORES",maps:"SELEÇÃO DE CENÁRIO",intro:"PREPARANDO ROUND",fight:"EM COMBATE",round:"ROUND ENCERRADO",victory:"FIM DE PARTIDA",pause:"PAUSADO"})[name];
  if(name==="fight" && game.training)byId("status").textContent="TREINO · P2 REGENERA VIDA · ESPECIAL INFINITO";
 }
+byId("fightSignal").addEventListener("animationend",()=>{byId("fightSignal").hidden=true;});
 function mapMenu(){screen("maps");showStage(byId("arenaPick").value);updateMode();byId("mapChoices").querySelector('[aria-pressed="true"]').focus();}
 function selection(){tower=null;screen("select");showStage(byId("arenaPick").value);updateMode();setPicker(1);focusPick();}
 function message(caption,headline,quote,button,change=false){
@@ -84,15 +91,16 @@ function newRound(){
  game=new Fight(...configs,{training:byId("mode").value==="training"});bot=tower?tower.createBot():byId("mode").value==="cpu"?new Bot(byId("level").selectedIndex):null;
  showStage(tower?tower.stage:byId("arenaPick").value);
  particles=[];shake=0;
- if(game.training){screen("fight");hud();tone(320);return;}
- countdown=64;screen("intro");message(tower?tower.label:"MELHOR DE TRÊS","ROUND "+round,tower?"Contra "+tower.opponent.name:"Prepare-se!");hud();tone(320);
+ countdown=75;screen("intro");message(tower?tower.label:game.training?"TREINO":"MELHOR DE TRÊS","ROUND "+round,tower?"Contra "+tower.opponent.name:"");hud();tone(320);
 }
 function match(){wins=[0,0];round=1;newRound();}
 function hud(){
  game.f.forEach((f,i)=>{
    const el=byId(i?"rightHud":"leftHud");el.style.setProperty("--accent",i?"#ff85b9":"#70efdc");
-   if(!el.firstChild)el.innerHTML="<span></span><div class='hp'><b class='damage-trail' aria-hidden='true'></b><i></i></div><div class='meter'><i></i></div><small></small><strong class='hit-counter' hidden></strong>";
-   el.children[0].textContent=(i?(bot?"CPU":"P2"):"P1")+" · "+f.cfg.name+(game.training?"":" "+("●".repeat(wins[i])+"○".repeat(2-wins[i])));
+   if(!el.firstChild)el.innerHTML="<div class='fighter-heading'><b class='player-tag'></b><span class='fighter-name'></span><span class='round-pips'></span></div><div class='hp'><b class='damage-trail' aria-hidden='true'></b><i></i></div><div class='meter' role='meter' aria-valuemin='0' aria-valuemax='100'><i></i></div><strong class='hit-counter' hidden></strong>";
+   const [tag,name,pips]=el.firstChild.children;
+   tag.textContent=i?(bot?"CPU":"P2"):"P1";name.textContent=f.cfg.name;
+   pips.textContent=game.training?"":"●".repeat(wins[i])+"○".repeat(2-wins[i]);
    const bar=el.children[1], fill=bar.lastChild, trail=bar.firstChild, health=f.hp/f.cfg.hp;
    if(fill.dataset.health!==String(health)){
      trail.classList.toggle("losing-life",health<Number(fill.dataset.health));
@@ -101,10 +109,11 @@ function hud(){
    }
    el.children[2].firstChild.style.width=f.energy+"%";
    el.children[2].classList.toggle("ready",f.energy>=100);
+   el.children[2].setAttribute("aria-label","Especial de "+f.cfg.name);
+   el.children[2].setAttribute("aria-valuenow",Math.round(f.energy));
    const counter=el.lastChild;
    counter.hidden=!(game.tick<f.countUntil);
    if(!counter.hidden)counter.textContent=f.hitCount+" "+f.hitLabel;
-   el.children[3].textContent="Poder · "+f.cfg.specialName+(f.cd?" ("+(f.cd/60).toFixed(1)+"s)":" ✓")+" | Especial · "+f.cfg.superName+" "+(f.energy===100?"PRONTO":f.energy+"%");
  });byId("clock").textContent=game.training?"∞":String(Math.max(0,Math.ceil(game.time/60))).padStart(2,"0");
 }
 function finish(w){
@@ -170,7 +179,7 @@ runLoop(()=>{
  if(onlineRoom.session){if(!game.focusMask){ticks++;ageEffects();}if(scene==="fight")onlineRoom.input();return;}
  if(scene==="pause")return;
  if(!game.focusMask){ticks++;ageEffects();}
- if(scene==="intro" && --countdown<=0){screen("fight");if(tower)byId("status").textContent=tower.label;tone(620);}
+ if(scene==="intro" && --countdown<=0){screen("fight");if(tower)byId("status").textContent=tower.label;tone(620);return;}
  if(scene!=="fight")return;
  const pads=[readPad(0),bot?bot.read(game.f[1],game.f[0]):readPad(1)];
  if(!game.stop)pressed.clear();

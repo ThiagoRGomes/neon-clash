@@ -16,11 +16,26 @@ try{
 }catch{}
 function saveBindings(){try{localStorage.setItem(bindingsKey,JSON.stringify(bindings));}catch{}}
 const held = new Set(), pressed = new Set();
+const localSources=["auto","keyboard"];
+const sourceStorage="neon-clash.local-inputs.v1";
+try{
+ const saved=JSON.parse(localStorage.getItem(sourceStorage));
+ if(Array.isArray(saved) && saved.length===2 && saved.every(s=>typeof s==="string" && (s==="auto"||s==="keyboard"||s.startsWith("pad:"))))localSources.splice(0,2,...saved);
+}catch{}
+const deviceKey=p=>"pad:"+p.index+":"+p.id;
+let detectedPads=[];
+function localDevice(i){
+ const source=localSources[i];
+ if(source==="auto")return detectedPads.find(p=>deviceKey(p)!==localSources[1-i]);
+ return detectedPads.find(p=>deviceKey(p)===source);
+}
 function readPad(index) {
   const pad={};
+  const local=byId("mode").value==="local";
+  const keyboard=!local || localSources[index]==="keyboard" || (localSources[index]==="auto" && !localDevice(index));
   for(const [action,key] of Object.entries(bindings[index])) {
     const keys=["left","right","down"].includes(action)?held:pressed;
-    pad[action]=keys.has(key) || keys.has("pad"+index+action);
+    pad[action]=(keyboard && keys.has(key)) || keys.has("pad"+index+action);
   }
   return pad;
 }
@@ -43,16 +58,23 @@ function pollControllers(){
  let pads;
  try{pads=Array.from(navigator.getGamepads?.()??[]).filter(p=>p?.connected && p.mapping==="standard");}
  catch{return;}
+ const changed=pads.length!==detectedPads.length || pads.some((p,n)=>deviceKey(p)!==deviceKey(detectedPads[n]));
+ detectedPads=pads;
+ if(changed)refreshLocalSources();
+ const localFight=byId("mode").value==="local" && (scene==="fight" || scene==="intro");
+ const assigned=localFight?[localDevice(0),localDevice(1)]:pads.slice(0,2);
  for(let i=0;i<2;i++){
-   if(!pads.some(p=>p.index===controllerSlots[i])){
+   if(controllerSlots[i]!==null && assigned[i]?.index!==controllerSlots[i]){
      controllerSlots[i]=null;
-     for(const key of previousButtons[i])held.delete(key);
+     for(const action of Object.keys(padDefaults)){const key="pad"+i+action;held.delete(key);pressed.delete(key);}
      previousButtons[i].clear();previousRaw[i].clear();previousMenu[i].clear();
    }
  }
- for(const p of pads){
-   let i=controllerSlots.indexOf(p.index);
-   if(i<0){i=controllerSlots.indexOf(null);if(i<0)continue;controllerSlots[i]=p.index;}
+ for(const [i,p] of assigned.entries()){
+   if(!p)continue;
+   if(controllerSlots[i]===null){controllerSlots[i]=p.index;
+     if(scene==="title" && document.activeElement===document.body)byId("start").focus();
+   }
    const raw=new Set(p.buttons.flatMap((b,n)=>b.pressed?[n]:[]));
    const fresh=[...raw].filter(n=>!previousRaw[i].has(n));
    previousRaw[i]=raw;
@@ -69,7 +91,7 @@ function pollControllers(){
    }
    if(scene==="settings" && capture){
      if(fresh.includes(9))cancelCapture();
-     else if(capture.device==="pad" && fresh.length)assignPadButton(fresh[0]);
+     else if(capture.device==="pad" && fresh.length && p.index===(localDevice(capture.i)?.index??controllerSlots[capture.i]??(pads.length===1?p.index:null)))assignPadButton(fresh[0]);
      continue;
    }
    if(fighting){if(fresh.includes(9))pause();continue;}
@@ -78,7 +100,7 @@ function pollControllers(){
    else if(step)menuMove(step);
  }
  if(scene==="settings"){
-   const connected=controllerSlots.flatMap((n,i)=>n===null?[]:["P"+(i+1)]);
+   const connected=detectedPads.map(p=>(p.index+1)+" · "+p.id);
    byId("padStatus").textContent=connected.length?"Controle conectado · "+connected.join(" e "):"Conecte um controle e pressione um botão.";
  }
 }

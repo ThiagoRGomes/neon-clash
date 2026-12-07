@@ -12,10 +12,17 @@ const moves = {
 function character(config) {
   const height=config.heightCm ? config.heightCm*PIXELS_PER_CM : config.height??72;
   const basicMoves={...moves,...config.moves};
-  if(config.recoveryOffset){
+  if(config.basicDamageBonus){
+    for(const [key,move] of Object.entries(basicMoves)){
+      basicMoves[key]={...move,damage:move.damage+config.basicDamageBonus};
+    }
+  }
+  if(config.startupScale || config.recoveryOffset){
     for(const key of ["light","heavy","lowKick","airPunch","flyingKick"]){
       const move=basicMoves[key];
-      basicMoves[key]={...move,recovery:Math.max(1,move.recovery+config.recoveryOffset)};
+      basicMoves[key]={...move,
+        startup:Math.max(1,Math.round(move.startup*(config.startupScale??1))),
+        recovery:Math.max(1,move.recovery+(config.recoveryOffset??0))};
     }
   }
   roster.push({ hp: 100, speed: 3, width: 30, jump: 12.45, airSpeed: config.speed ?? 3, power: 1,

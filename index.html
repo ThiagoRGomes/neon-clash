@@ -20,22 +20,27 @@
     <button class="showcase" id="opponent"><canvas id="portrait2" width="190" height="250"></canvas><span id="opponentLabel">P2</span><strong id="name2"></strong></button>
   </div>
   <input type="hidden" id="p1" value="0"><input type="hidden" id="p2" value="1">
-  <div class="actions"><button id="backModes">Voltar</button><label id="levelLabel">CPU<select id="level"><option>Fácil</option><option selected>Normal</option><option>Difícil</option></select></label><button class="primary" id="pickMap">Escolher cenário</button></div>
+  <fieldset id="localInputs" aria-label="Controles do duelo local" hidden disabled>
+    <label><span>P1</span><select id="sourceP1" aria-label="Dispositivo do jogador 1"></select></label>
+    <label><span>P2</span><select id="sourceP2" aria-label="Dispositivo do jogador 2"></select></label>
+  </fieldset>
+  <div class="actions"><label id="levelLabel">CPU<select id="level"><option>Fácil</option><option selected>Normal</option><option>Difícil</option></select></label><button class="primary" id="pickMap">Escolher cenário</button><button id="backModes">Voltar</button></div>
 </section>
 <section class="overlay panel setup" id="maps" hidden>
-  <h1>Seleção de cenário</h1>
+  <div class="map-dock"><h1>Seleção de cenário</h1>
   <div class="map-choices" id="mapChoices" role="group" aria-label="Cenários"></div>
   <select aria-label="Cenário selecionado" id="arenaPick" hidden></select>
   <div id="lobby" hidden><small>Ao entrar com código, vale o cenário escolhido pelo anfitrião.</small><label>CÓDIGO DA SALA<input id="roomCode" maxlength="6" placeholder="ABC123" autocomplete="off"></label><button id="joinRoom">Entrar na sala</button><p id="roomStatus" aria-live="polite"></p><a id="serverLink" href="http://localhost:8080/" hidden>Abrir versão de rede</a></div>
-  <div class="actions"><button id="backFighters">Voltar</button><button class="primary" id="fightBtn">COMEÇAR LUTA</button></div>
+  <div class="actions"><button class="primary" id="fightBtn">COMEÇAR LUTA</button><button id="backFighters">Voltar</button></div></div>
 </section>
 <section id="hud" hidden><div class="gauge" id="leftHud"></div><div id="clock"></div><div class="gauge right" id="rightHud"></div></section>
+<div id="fightSignal" role="status" hidden>FIGHT!!</div>
 <section class="overlay panel" id="message" hidden><small id="caption"></small><h1 id="headline"></h1><p id="quote"></p>
 <div class="actions" id="messageActions">
   <button class="primary" id="next"></button>
   <button id="restart" hidden>Reiniciar luta</button>
-  <button id="mainMenu" hidden>Voltar ao menu</button>
   <button id="change" hidden>Trocar lutadores</button>
+  <button id="mainMenu" hidden>Voltar ao menu</button>
 </div></section>
 </div><div class="rail bottom"><span><i></i> <span id="status">AGUARDANDO JOGADORES</span></span><button id="leaveRoom" hidden>Sair da sala</button><button id="debug" aria-pressed="false"><kbd>H</kbd> HITBOXES <span id="debugState">OFF</span></button></div></div>
 

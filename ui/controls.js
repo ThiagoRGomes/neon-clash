@@ -48,12 +48,32 @@ function captureBinding(e){
 function openControls(){capture=null;screen("settings");bindingButtons();byId("bindingPrompt").textContent="Escolha o dispositivo, o jogador e o comando.";byId("bindingPlayer").focus();}
 function initControls(){
  updateLegend();
+ refreshLocalSources();
+ ["sourceP1","sourceP2"].forEach((id,i)=>{
+   byId(id).onchange=()=>{
+     const source=byId(id).value;
+     if(source.startsWith("pad:") && (source===localSources[1-i] || localSources[1-i]==="auto"))localSources[1-i]="keyboard";
+     localSources[i]=source;
+     try{localStorage.setItem(sourceStorage,JSON.stringify(localSources));}catch{}
+     clearPad();refreshLocalSources();
+   };
+ });
  byId("closeSettings").onclick=()=>{capture=null;modeMenu();};
  byId("bindingDevice").onchange=byId("bindingPlayer").onchange=()=>{capture=null;bindingButtons();byId("bindingPrompt").textContent="Selecione um comando para remapear.";};
  byId("resetBindings").onclick=()=>{
    capture=null;bindings.forEach((map,i)=>Object.assign(map,defaultBindings[i]));saveBindings();padBindings.forEach(map=>Object.assign(map,padDefaults));savePadBindings();
    bindingButtons();updateLegend();byId("bindingPrompt").textContent="Mapeamentos de P1 e P2 restaurados.";
  };
+}
+function refreshLocalSources(){
+ ["sourceP1","sourceP2"].forEach((id,i)=>{
+   const select=byId(id),value=localSources[i];
+   const options=[new Option("Teclado P"+(i+1),"keyboard")];
+   if(i===0)options.unshift(new Option("Automático · "+(localDevice(0)?.id||"teclado P1"),"auto"));
+   for(const p of detectedPads)options.push(new Option((p.index+1)+" · "+p.id,deviceKey(p)));
+   if(!options.some(o=>o.value===value))options.push(new Option("Controle desconectado",value));
+   select.replaceChildren(...options);select.value=value;
+ });
 }
 
 function cancelCapture(){capture=null;byId("bindingPrompt").textContent="Alteração cancelada.";}
