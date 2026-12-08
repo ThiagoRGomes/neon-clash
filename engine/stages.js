@@ -4,5 +4,10 @@ const stages = [
   {id:"laje", name:"Laje da Quebrada"},
   {id:"liberdade", name:"Liberdade à Noite"},
   {id:"caravela", name:"Caravela em Alto-Mar"},
-  {id:"roda", name:"Roda do Show"}
+  {id:"roda", name:"Roda do Show"},
+  {id:"comida", name:"Rua dos Sabores"},
+  {id:"lounge", name:"Lounge da Brasa"},
+  {id:"street", name:"Quadra Street"},
+  {id:"uemg", name:"UEMG · Frutal"},
+  {id:"capoeira", name:"Roda de Capoeira"}
 ];

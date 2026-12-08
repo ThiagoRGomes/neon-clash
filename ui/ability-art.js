@@ -10,9 +10,57 @@ function abilitySprite(c,cfg,key,x,y,w,h,face=1){
   const scale=Math.min(w/rect[2],h/rect[3]);
   return blit(c,art[key+"Src"]||art.src,rect,x,y,rect[2]*scale,rect[3]*scale,face);
 }
+function actionPose(f){
+  const m=f.move,age=f.frame-m.startup,windup=f.frame/m.startup;
+  switch(m.effect){
+    case "lawBook":
+    case "scales":{
+      const phase=age<=0?(windup<.5?0:1):age<=m.active+3?2:age<m.active+m.recovery*.7?1:0;
+      return (f.airCast?"air_":"")+m.effect+phase;
+    }
+    case "protest":return f.airCast?(age<=0?"air_protestPrep":"air_protest"):age<=0?null:"protest";
+    case "crescent":return age<=1?"crescent0":age<=m.active*.55?"crescent1":age<=m.active+4?"crescent2":"crescent0";
+    case "diveCrescent":{
+      if(f.y>=FLOOR)return null;
+      if(age<=0)return "airChamber";
+      if(age<=m.active*.3)return "airHeel";
+      return age<=m.active*.65?"airExtend":"airDive";
+    }
+    case "kickChain":{
+      if(f.chainStart===null){
+        if(age<=0)return f.y>=FLOOR?null:"airCoil";
+        return age<=m.active?"flying":null;
+      }
+      const elapsed=f.frame-f.chainStart;
+      const finish=(m.chainHits-1)*m.chainInterval;
+      if(elapsed>=finish)return elapsed<=finish+4?"kickHigh":"kickChamber";
+      if(elapsed<2)return "flying";
+      const chamber=elapsed%m.chainInterval===m.chainInterval-1;
+      if(f.y<FLOOR-8)return chamber?"airCoil":"airExtend";
+      return chamber?"kickChamber":Math.floor(elapsed/m.chainInterval)%2?"kickMid":"kickHigh";
+    }
+    default:return m.effect;
+  }
+}
+
 function drawAbilityFighter(c,f){
   const m=f.move, art=f.cfg.sprite?.abilitySheet;
   if(!m?.effect || !art)return false;
+  if(art.poses){
+    const key=actionPose(f);
+    const pose=art.poses[key];
+    if(!pose)return false;
+    if(m.effect==="kickChain" && f.chainStart!==null && f.frame-f.chainStart>=m.chainInterval && f.frame-f.chainStart<(m.chainHits-1)*m.chainInterval){
+      const trail=art.poses[f.y<FLOOR-8?"airSweep":key==="kickHigh"?"kickMid":"kickHigh"];
+      const scale=f.cfg.height*trail.height/trail.rect[3],w=trail.rect[2]*scale,h=trail.rect[3]*scale;
+      c.save();c.translate(f.x,f.y);c.scale(f.face,1);
+      c.beginPath();c.rect(f.cfg.height*.28,-h,w,h);c.clip();c.globalAlpha*=.27;
+      blit(c,trail.src||art.src,trail.rect,w*(.5-trail.pivot),0,w,h);
+      c.restore();
+    }
+    const [x,y,w,h]=pose.rect,scale=f.cfg.height*pose.height/h;
+    return blit(c,pose.src||art.src,[x,y,w,h],f.x+f.face*w*scale*(.5-pose.pivot),f.y,w*scale,h*scale,f.face);
+  }
   const air=airCastPose(f);
   if(air){
     const g=poseGeometry(f);
@@ -97,6 +145,19 @@ function superFocus(c,fight,camera){
   }c.restore();
 }
 function speech(c,f,text,camera){
+  if(text==="Protesto!"){
+    c.save();
+    const x=clamp(f.x+f.face*15,camera.x+40,camera.x+WORLD/camera.zoom-40);
+    c.translate(x,f.y-f.cfg.height-11);c.rotate(-.055);
+    c.beginPath();
+    for(let i=0;i<28;i++){
+      const a=i*Math.PI/14,r=i%2?.79:1;
+      c.lineTo(Math.cos(a)*38*r,Math.sin(a)*13*r);
+    }
+    c.closePath();c.fillStyle="#fff3d7";c.fill();c.lineWidth=1.3;c.strokeStyle="#462236";c.stroke();
+    c.font="italic 900 12px system-ui";c.textAlign="center";c.textBaseline="middle";
+    c.fillStyle="#ad203d";c.fillText("PROTESTO!",0,-.4);c.restore();return;
+  }
   c.save();c.font="bold 10px Consolas, monospace";
   const w=c.measureText(text).width+14;
   const x=clamp(f.x-w/2,camera.x+4,camera.x+WORLD/camera.zoom-w-4);
@@ -106,11 +167,67 @@ function speech(c,f,text,camera){
   c.beginPath();const tail=clamp(f.x,x+5,x+w-6);c.moveTo(tail-4,y+17);c.lineTo(tail,y+23);c.lineTo(tail+4,y+17);c.fill();
   c.fillStyle="#27182d";c.fillText(text,x+7,y+12);c.restore();
 }
+// Uma única fita acompanha o calcanhar; a cauda afina enquanto o pé sobe.
+function kickTrail(c,h,reach,p,air){
+  c.save();
+  c.translate(0,-h*(air?.42:.51));
+  c.scale(reach*(air?1.13:.96),h*(air?.43:.60));
+  const tip=air?-1.37+2.16*p:.92-2.04*Math.min(1,p*1.35);
+  const direction=air?-1:1, arc=(air?1.48:2.70)*Math.min(1,p*3);
+  c.globalAlpha=Math.min(1,p*6,(1.08-p)*5);
+  for(const [radius,width,color] of [[1,.22,"#f48c38"],[.98,.18,"#ffe6a6"],[.956,.133,"#fffdf2"]]){
+    c.beginPath();
+    for(let j=0;j<=24;j++){
+      const t=j/24,a=tip+direction*t*arc;
+      c.lineTo(Math.cos(a)*radius,Math.sin(a)*radius);
+    }
+    for(let j=24;j>=0;j--){
+      const t=j/24,a=tip+direction*t*arc,r=radius-width*Math.sin(Math.PI*t)**.65;
+      c.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+    }
+    c.fillStyle=color;c.fill();
+  }
+  for(const offset of [.048,.10]){
+    c.beginPath();
+    for(let j=0;j<=14;j++){
+      const a=tip+direction*(.1+j/19)*arc;
+      c.lineTo(Math.cos(a)*(1+offset),Math.sin(a)*(1+offset));
+    }
+    c.lineWidth=.012;c.strokeStyle="#ffeecb";c.stroke();
+  }
+  c.restore();
+}
+function protestBurst(c,h,reach,age,duration){
+  const t=Math.min(1,age/duration),spread=.45+.55*Math.min(1,age/4);
+  c.save();c.translate(0,-h*.49);
+  c.scale(reach*spread,h*.5*spread);
+  c.globalAlpha=(1-t)**.8;
+  const glow=c.createRadialGradient(0,0,.05,0,0,1.03);
+  glow.addColorStop(0,"#fff4e533");glow.addColorStop(.64,"#da497d16");
+  glow.addColorStop(.86,"#ff73697b");glow.addColorStop(1,"#ffb8a900");
+  c.fillStyle=glow;c.fillRect(-1.03,-1.03,2.06,2.06);
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI/12, end=.87+.12*Math.sin(i*5.8+1.3),start=.38+t*.47+(i%3)*.06;
+    c.save();c.rotate(a);
+    c.beginPath();c.moveTo(start,.015);c.lineTo(end,-.035);c.lineTo(end+.06,-.014);
+    c.lineTo(start+.04,.038);c.closePath();
+    c.fillStyle=i%3?"#ffd1b1":"#fff9ea";c.fill();c.restore();
+  }
+  c.restore();
+}
 function drawAbilityEffects(c,f,camera,tick){
   if(tick<f.speechUntil)speech(c,f,f.speech,camera);
+  if(f.haste){
+    c.save();c.translate(f.x,f.y);c.fillStyle="#ffdf78";c.globalAlpha=.65;
+    for(let i=0;i<3;i++){const step=(tick+i*14)%42;glint(c,(i-1)*f.cfg.width*.5,-step*1.6,2.4,"#ffdf78");}c.restore();
+  }
   const m=f.move;if(!m?.effect)return;
   const age=f.frame-m.startup,h=f.cfg.height;
   c.save();c.translate(f.x,f.y);c.scale(f.face,1);
+  if(m.effect==="protest" && age>0)protestBurst(c,h,m.reach,age,m.active+m.recovery);
+  if((m.effect==="crescent" || m.effect==="diveCrescent") && active(f)){
+    kickTrail(c,h,m.reach,age/m.active,m.effect==="diveCrescent");
+  }
   if(active(f)){
     if(m.effect==="cone"){
       const art=f.cfg.sprite.abilitySheet,g=poseGeometry(f);

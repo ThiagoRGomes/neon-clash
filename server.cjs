@@ -6,8 +6,8 @@ const {randomBytes} = require("node:crypto");
 const root = __dirname;
 const html = fs.readFileSync(path.join(root,"index.html"),"utf8");
 const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-const core = scripts.filter(p=>p.startsWith("characters/") || ["engine/stages.js","engine/physics.js","engine/abilities.js","engine/fight.js"].includes(p));
-const {Fight, roster, stages} = vm.runInNewContext(core.map(p=>fs.readFileSync(path.join(root,p),"utf8")).join("\n")+"\n;({Fight,roster,stages})");
+const core = scripts.filter(p=>p.startsWith("characters/") || ["engine/score.js","engine/stages.js","engine/physics.js","engine/abilities.js","engine/fight.js"].includes(p));
+const {Fight, roster, stages, matchPoints} = vm.runInNewContext(core.map(p=>fs.readFileSync(path.join(root,p),"utf8")).join("\n")+"\n;({Fight,roster,stages,matchPoints})");
 function publicPngs(directory) {
   const files = [];
   for (const entry of fs.readdirSync(path.join(root, directory), {withFileTypes: true})) {
@@ -34,10 +34,10 @@ function startRound(room){
   room.phase="intro";room.delay=75;room.impacts=[];
   room.players.forEach(p=>{p.pad={};p.edges={};});
 }
-function startMatch(room){room.wins=[0,0];room.round=1;room.winner=null;room.players.forEach(p=>p.ready=false);startRound(room);}
+function startMatch(room){room.points??=[0,0];room.wins=[0,0];room.round=1;room.winner=null;room.players.forEach(p=>p.ready=false);startRound(room);}
 function state(room){
   const game=room.game;
-  return {phase:room.phase,round:room.round,wins:room.wins,winner:room.winner,ready:room.players.map(p=>p.ready),
+  return {phase:room.phase,round:room.round,points:room.points.map((p,i)=>p+(room.phase==="fight"?game.arcadePoints[i]:0)),wins:room.wins,winner:room.winner,ready:room.players.map(p=>p.ready),
     stage:room.stage,time:game.time,tick:game.tick,stop:game.stop,focusMask:game.focusMask,impacts:room.impacts,
     fighters:game.f.map(f=>({...f,cfg:f.cfg.id})),shots:game.shots.map(s=>({...s,owner:game.f.indexOf(s.owner)}))};
 }
@@ -56,8 +56,10 @@ function advance(room,now){
     const winner=room.game.result();
     if(winner!==null){
       room.winner=winner;
+      room.points=room.points.map((p,i)=>p+room.game.arcadePoints[i]);
       if(winner>=0)room.wins[winner]++;
       room.phase=room.wins.includes(2)?"victory":"round";room.delay=120;
+      if(room.phase==="victory")for(const side of [0,1])room.points[side]+=matchPoints(room.wins[side],room.wins[1-side]);
     }
   }else if(room.phase==="intro" && --room.delay<=0){room.phase="fight";}
   else if(room.phase==="round" && --room.delay<=0){if(room.winner>=0)room.round++;startRound(room);}

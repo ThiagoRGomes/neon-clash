@@ -1,6 +1,5 @@
 function fightCamera(a,b){
-  const spread=clamp((Math.abs(a.x-b.x)-430)/(MAX_FIGHTER_GAP-430),0,1);
-  const zoom=1.70-.20*spread*spread*(3-2*spread);
+  const zoom=1.70;
   const width=WORLD/zoom;
   return {zoom,x:clamp((a.x+b.x-width)/2,0,WORLD-width),floorY:342};
 }

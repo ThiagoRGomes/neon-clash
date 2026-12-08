@@ -2,7 +2,7 @@
 
 ![Thiago e seus rivais na arte de abertura de Neon Clash](assets/menu/rivais.png)
 
-Um jogo de luta 2D para navegador em que os sete lutadores são amigos. Escolha um deles, entre numa roda de show ou num bar de rock em São Paulo e dispute uma melhor de três. Tem guitarra, fumaça de narguilé e até uma caravela portuguesa entre os especiais.
+Um jogo de luta 2D para navegador em que os nove lutadores são amigos. Escolha um deles, entre numa roda de show ou num bar de rock em São Paulo e dispute uma melhor de três. Tem guitarra, fumaça de narguilé e até uma caravela portuguesa entre os especiais.
 
 ## Comece a jogar
 
@@ -22,11 +22,31 @@ Abra [o jogo no servidor local](http://localhost:8080). Para duelar, os dois jog
 
 | Modo | Como funciona |
 | --- | --- |
-| Torre | Enfrente os outros seis lutadores. A CPU fica mais rápida a cada andar, e os seis cenários entram em ordem aleatória. |
+| Torre | Enfrente os outros oito lutadores. A CPU fica mais rápida a cada andar, e cada adversário luta em seu próprio cenário. |
 | Duelo | Desafie a CPU, jogue com alguém ao lado ou crie uma sala online. |
 | Treino | Experimente combos com regeneração de vida do adversário e especial sempre cheio. |
 
 Na seleção, **Aleatório** sorteia o lutador do lado ativo. Em duelos e no treino, escolha a arena ou use **Sortear cenário**.
+
+### Arenas dos lutadores
+
+Na torre, cada rival recebe o jogador em sua arena. Nos duelos e no treino é possível escolher qualquer uma das onze arenas, incluindo Bar de Rock e Liberdade à Noite.
+
+| Lutador | Arena |
+| --- | --- |
+| Thiago | Rua dos Sabores |
+| João | Rua Augusta |
+| Felipe | Roda do Show |
+| Bruno | Laje da Quebrada |
+| Junior | Lounge da Brasa |
+| Mattew “Hi” | Caravela em Alto-Mar |
+| Nicolas | Quadra Street |
+| André | UEMG · Frutal |
+| Jhonny | Roda de Capoeira |
+
+**André** sorteia um de três poderes a cada uso. A balança levanta o rival e o protesto atinge quem estiver perto; ambos ficam disponíveis assim que termina a recuperação do golpe. O Vade Mecum derruba até na defesa e tem recarga de dois segundos. O energético acelera o deslocamento e encurta a preparação e a recuperação dos ataques por seis segundos de combate.
+
+**Jhonny** usa a meia-lua em pé ou mergulha em diagonal ao ativá-la no ar. Seu especial começa com uma voadora. Um acerto limpo abre a sequência de quatro chutes adicionais.
 
 ## Controles padrão
 
@@ -49,10 +69,16 @@ O cliente usa JavaScript e Canvas 2D, sem etapa de build. O servidor Node.js cui
 | Pasta | Conteúdo |
 | --- | --- |
 | `engine/` | Física, combate, leitura de entradas e loop |
-| `characters/` | Configurações e golpes dos sete lutadores |
+| `characters/` | Configurações e golpes dos nove lutadores |
 | `ai/` | CPU e progressão da torre |
 | `ui/` | Menus, navegação, HUD e desenho da luta |
 | `assets/` | Sprites, cenários e arte do menu |
 
 Para adicionar alguém ao elenco, siga o [guia de criação de personagens](COMO_CRIAR_PERSONAGEM.md). Para rodar os testes, execute `node --test`.
 
+
+## Pontuação arcade
+
+O HUD mostra os pontos de cada lado e o HI-SCORE salvo neste navegador para o modo atual. Golpes limpos rendem 10 pontos por ponto de vida retirado. Quem ganha o round recebe 50 pontos por segundo restante, até 1.000 pela porcentagem de vida conservada e mais 3.000 por PERFECT. Perder vida na defesa também cancela o PERFECT. Ao fechar a melhor de três, cada lado recebe 100 pontos por round vencido; o vencedor ganha mais 500, com 200 extras por 2 × 0.
+
+A torre acumula os andares e o duelo online acumula as revanches da sala. No duelo local os dois jogadores disputam o recorde; contra a CPU conta o lado humano e, no online, o jogador deste navegador. O treino fica fora do placar.

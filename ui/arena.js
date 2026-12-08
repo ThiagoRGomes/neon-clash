@@ -94,6 +94,20 @@ function drawIllustration(c,f,t){
       return true;
     }
   }
+  if(f.stun>0 && !f.blockRecoil && art.hurt){
+    const sheet=spriteImage(art.hurt.src);
+    if(sheet.complete && sheet.naturalWidth){
+      const w=sheet.naturalWidth/art.hurt.frames,h=sheet.naturalHeight;
+      const frame=((f.receivedHits||1)-1)%art.hurt.frames;
+      const scale=f.cfg.height/art.hurt.referenceHeight;
+      c.save();
+      c.translate(f.x-f.face*3*f.flash/7,f.y);
+      c.scale(f.face*scale,scale);
+      if(f.flash)c.filter="brightness(1.12)";
+      c.drawImage(sheet,frame*w,0,w,h,-w/2,-h,w,h);
+      c.restore();return true;
+    }
+  }
   const striking=f.move && f.frame>f.move.startup && f.frame<=f.move.startup+f.move.active+3;
   const attack=striking && f.move.pose;
   const blocking=f.guard || (f.blockRecoil && (f.stun>0 || f.state==="stun"));
@@ -168,8 +182,12 @@ for(const character of roster){
     if(character.sprite.motion.walkSrc)spriteImage(character.sprite.motion.walkSrc);
   }
   if(character.sprite?.reactions)spriteImage(character.sprite.reactions.src);
+  if(character.sprite?.hurt)spriteImage(character.sprite.hurt.src);
   if(character.sprite?.upperSheet)spriteImage(character.sprite.upperSheet.src);
   if(character.sprite?.abilitySheet)spriteImage(character.sprite.abilitySheet.src);
+  for(const pose of Object.values(character.sprite?.abilitySheet?.poses??{})){
+    if(pose.src)spriteImage(pose.src);
+  }
   for(const key of ["airPower","airUltimate","airRelease"]){
     const pose=character.sprite?.abilitySheet?.[key];if(pose)spriteImage(pose.src);
   }

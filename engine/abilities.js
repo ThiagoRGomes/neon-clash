@@ -30,7 +30,7 @@ function caravelGeometry(f){
 }
 function abilityBox(f){
   const m=f.move, h=f.cfg.height, face=f.face, hand=f.x+face*f.cfg.width*.36;
-  if(m.effect==="shine" || m.effect==="belly"){
+  if(m.effect==="protest" || m.effect==="shine" || m.effect==="belly"){
     const radius=m.effect==="belly" && f.y<FLOOR?46:m.reach;
     return {x:f.x-radius,y:f.y-h,w:radius*2,h:h+4};
   }
@@ -46,8 +46,16 @@ function abilityBox(f){
     const origin=poseGeometry(f),height=h*.18;
     return {x:face>0?origin.x:origin.x-m.reach,y:origin.y-height/2,w:m.reach,h:height};
   }
-  const top={bellyDash:.65,guitar:.82,cone:.94,cat:.58,rush:.88}[m.effect]??.8;
-  const height={bellyDash:.36,guitar:.68,cone:.58,cat:.18,rush:.8}[m.effect]??.6;
+  if(m.effect==="kickChain" && (f.chainStart===null || f.y<FLOOR-8)){
+    return {x:face>0?hand:hand-m.reach,y:f.y-h*.45,w:m.reach,h:h*.44};
+  }
+  if(m.effect==="diveCrescent"){
+    const phase=clamp((f.frame-m.startup)/m.active,0,1);
+    const top=.85-.52*phase;
+    return {x:face>0?hand:hand-m.reach,y:f.y-h*top,w:m.reach,h:h*.38};
+  }
+  const top={bellyDash:.65,guitar:.82,cone:.94,cat:.58,rush:.88,crescent:1.03,diveCrescent:.65}[m.effect]??.8;
+  const height={bellyDash:.36,guitar:.68,cone:.58,cat:.18,rush:.8,crescent:.85,diveCrescent:.68}[m.effect]??.6;
   return {x:face>0?hand:hand-m.reach,y:f.y-h*top,w:m.reach,h:h*height};
 }
 function abilityTouches(f,t){
@@ -59,7 +67,7 @@ function abilityTouches(f,t){
     const center=f.y+g.noseY+g.drop*depth, half=3+g.spread*depth;
     return hurt.y<center+half && hurt.y+hurt.h>center-half;
   }
-  if(f.move.effect==="shine"){
+  if(["shine","protest"].includes(f.move.effect)){
     const cx=box.x+box.w/2,cy=box.y+box.h/2;
     const dx=(clamp(cx,hurt.x,hurt.x+hurt.w)-cx)/(box.w/2);
     const dy=(clamp(cy,hurt.y,hurt.y+hurt.h)-cy)/(box.h/2);
@@ -75,6 +83,20 @@ function abilityTouches(f,t){
 function advanceAbility(f,shots){
   if(f.airCast && f.move.effect==="belly" && f.frame===2)f.frame=f.move.startup+1;
   const m=f.move, age=f.frame-m.startup;
+  if(m.effect==="energyDrink" && age===1)f.haste=m.duration;
+  if(m.effect==="kickChain"){
+    if(f.frame===3 && !f.airCast && f.y===FLOOR)f.vy=-10.6;
+    if(active(f) && f.chainStart===null){
+      // A partir da extensão da perna, o impulso vira um voo rasante.
+      f.airCast=false;
+      f.vy=.075*age-.55;
+    }
+  }
+  if(m.effect==="diveCrescent" && active(f)){
+    f.y=Math.min(FLOOR,f.y+4+Math.min(8,age*.8));
+    if(f.y===FLOOR){f.frame=m.startup+m.active;f.airCast=false;}
+    else if(age===m.active){f.airCast=false;f.vy=6;}
+  }
   if(m.effect==="belly" && age>0){
     if(age===1)f.vy=f.airCast?8:-16.4;
     if(!f.airCast && (age===1 || (f.y<FLOOR && !f.hit)))f.x+=f.face*4.8;
@@ -106,11 +128,29 @@ function advanceAbility(f,shots){
 }
 function abilityContact(f,t,hits){
   const m=f.move, age=f.frame-m.startup, effect=m.effect;
-  if(!active(f) || invulnerable(t))return;
+  if(m.effect==="energyDrink" || !active(f) || invulnerable(t))return;
   if(m.projectile && effect!=="guitar")return;
   const add=(changes={},block=t.guard,dir=f.face)=>hits.push([f,t,{...m,...changes},f.state,dir,block]);
   if(!abilityTouches(f,t))return;
-  if(effect==="belly"){
+  if(effect==="kickChain"){
+    if(f.chainStart===null){
+      if(f.hit)return;
+      f.hit=true;
+      add({stagger:12});
+      if(t.guard){f.frame=m.startup+m.active;return;}
+      f.frame=m.startup+1;
+      f.chainStart=f.frame;
+      f.airCast=false;
+      f.vy=Math.max(1,f.vy);
+    }else{
+      const elapsed=f.frame-f.chainStart;
+      const finish=(m.chainHits-1)*m.chainInterval;
+      if(elapsed>0 && elapsed<=finish && elapsed%m.chainInterval===0){
+        const last=elapsed===finish;
+        add({damage:last?m.finisherDamage:m.damage,hitstop:last?7:2,stagger:10,knockdown:last,launch:last?7:0,push:last?6:0});
+      }
+    }
+  }else if(effect==="belly"){
     if(f.y<FLOOR && f.vy<0 && !f.hit){add({knockdown:false,push:1,stagger:12});f.hit=true;f.vy=-7.6;}
     if(f.y===FLOOR && age===m.active && !f.landedHit){add({damage:18,knockdown:true});f.landedHit=true;}
   }else if(effect==="cat"){

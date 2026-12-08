@@ -5,10 +5,22 @@ const fs=require("node:fs");
 const path=require("node:path");
 const root=path.join(__dirname,"..");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
-const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(p=>p.startsWith("characters/")||["engine/stages.js","engine/physics.js","engine/abilities.js","engine/fight.js","ai/bot.js","ai/tower.js","ui/camera.js"].includes(p));
+const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(p=>p.startsWith("characters/")||["engine/score.js","engine/stages.js","engine/physics.js","engine/abilities.js","engine/fight.js","ai/bot.js","ai/tower.js","ui/camera.js"].includes(p));
 const {roster,Fight,Tower,uppercutPose,fightCamera,specialCamera}=vm.runInNewContext(scripts.map(p=>fs.readFileSync(path.join(root,p),"utf8")).join("\n")+"\n;({roster,Fight,Tower,uppercutPose,fightCamera,specialCamera})");
-test("pulos dos sete lutadores mantêm o enquadramento do chão ao ápice e à aterrissagem",()=>{
-  for(const cfg of roster)for(const [x1,x2] of [[480,540],[28,138],[932,780],[28,608]]){
+test("pontuação de round distingue perfect, dano mínimo e empate e só paga uma vez",()=>{
+  for(const [lost,expected] of [[0,4000],[1,990]]){
+    const game=new Fight(roster[0],roster[0]);
+    game.time=1;game.f[0].hp-=lost;game.f[1].hp=1;
+    game.step([{},{}]);assert.equal(game.winner,0);
+    assert.equal(game.arcadePoints[0],expected);
+    game.step([{},{}]);assert.equal(game.arcadePoints[0],expected);
+  }
+  const draw=new Fight(roster[0],roster[0]);
+  draw.time=1;draw.step([{},{}]);assert.equal(draw.winner,-1);
+  assert.deepEqual(Array.from(draw.arcadePoints),[0,0]);
+});
+test("pulos do elenco mantêm o enquadramento do chão ao ápice e à aterrissagem",()=>{
+  for(const cfg of roster)for(const [x1,x2] of [[480,540],[28,138],[932,780],[28,458]]){
     const game=new Fight(cfg,roster[0]),[a,b]=game.f;
     a.x=x1;b.x=x2;
     const floor=a.y;
@@ -29,14 +41,14 @@ test("câmera acompanha a dupla e limita o recuo sem arrastar o rival",()=>{
     for(let i=0;i<155;i++){
       game.step([{left:direction<0,right:direction>0},{}]);
       const camera=fightCamera(a,b);
-      assert(camera.zoom>=1.50 && camera.zoom<=1.70);
+      assert.equal(camera.zoom,start.zoom);
       for(const fighter of [a,b]){
         const screenX=(fighter.x-camera.x)*camera.zoom;
         assert(screenX>=24 && screenX<=936);
       }
     }
     assert.equal(b.x,idleX);
-    assert.equal(Math.abs(a.x-b.x),580);
+    assert.equal(Math.abs(a.x-b.x),430);
     assert.notEqual(fightCamera(a,b).x,start.x);
   }
 });
@@ -65,7 +77,7 @@ test("uppercut usa escala fixa por desenho e mantém o pé dianteiro no chão",(
 test("deslocamento horizontal contínuo ao pular e socar no ar",()=>{
   for(const cfg of roster)for(const dir of [-1,1]){
     const game=new Fight(cfg,cfg),[a,b]=game.f;
-    a.x=480;b.x=dir===1?180:780;
+    a.x=480;b.x=a.x-dir*180;
     for(let tick=0;tick<50;tick++){
       const old=a.x, speed=(tick===2 || a.y<302)?cfg.airSpeed:cfg.speed;
       game.step([{left:dir===-1,right:dir===1,up:tick===2,light:tick===10},{}]);
@@ -93,6 +105,21 @@ test("cada torre percorre o restante do elenco e reduz o tempo de reação por a
   }
 });
 
+test("a torre pontua uma vez por andar, inclusive o último",()=>{
+  const tower=new Tower(roster[0]);
+  for(let i=0;i<tower.opponents.length;i++){
+    tower.floor=i;
+    const scores=i%2?[2,1]:[2,0];
+    tower.recordWin([1,2]);
+    tower.recordWin(scores);
+    tower.recordWin(scores);
+    assert.equal(tower.results.length,i+1);
+    assert.equal(tower.results[i].opponent,tower.opponents[i]);
+  }
+  assert(tower.last);
+  assert.equal(tower.score,tower.results.reduce((n,_,i)=>n+(i%2?700:900),0));
+});
+
 test("queda forte, defesa, recuperação e K.O. em todos os lutadores",()=>{
   for(const cfg of roster){
     for(const [action, blocked, lethal, shouldFall] of [
@@ -102,6 +129,7 @@ test("queda forte, defesa, recuperação e K.O. em todos os lutadores",()=>{
     ]){
       const game=new Fight(cfg,cfg), [attacker,target]=game.f;
       attacker.x=410;target.x=410+cfg.width+2;attacker.energy=100;
+      if(action.super && (!cfg.super || cfg.super.effect==="energyDrink"))continue;
       if(lethal)target.hp=1;
       const hp=target.hp, states=new Set();
       for(let frame=0;frame<250;frame++){
@@ -132,21 +160,24 @@ test("uppercut acerta de perto nos dois sentidos sem acertar de longe",()=>{
   }
 });
 
-test("poderes e especiais dos sete lutadores resolvem as etapas dos dois lados",()=>{
+test("poderes e especiais disponíveis resolvem as etapas dos dois lados",()=>{
   const contacts={bellyDash:1,belly:2,cone:1,crowd:4,guitar:2,cat:6,diaper:1,rush:1,
-    shine:1,hookah:3,basket:1,gust:1,mirror:1,cannon:3};
+    shine:1,hookah:3,basket:1,gust:1,mirror:1,cannon:3,scales:1,protest:1,lawBook:1,energyDrink:0,crescent:1,kickChain:10};
   for(const cfg of roster)for(const side of [-1,1])for(const key of ["special","super"]){
     const g=new Fight(cfg,cfg),[f,t]=g.f;
     f.x=480;t.x=f.x+side*(cfg.width+2);f.energy=100;
-    const effect=cfg[key].effect;
+    if(!cfg[key]){
+      g.step([{[key]:true},{}]);assert.equal(f.move,null);assert.equal(f.energy,100);assert.equal(f.cd,0);continue;
+    }
+    let effect;
     let hits=0;
     for(let tick=0;tick<270;tick++){
       g.step([tick===0?{[key]:true}:{},{}]);
       hits+=g.impacts.length;
-      if(tick===0){if(key==="super")assert.equal(f.energy,0);else assert.equal(f.cd,cfg.cooldown);}
+      if(tick===0){effect=f.move.effect;if(key==="super")assert.equal(f.energy,0);else assert.equal(f.cd,f.move.cooldown??cfg.cooldown);}
     }
     assert.equal(hits,contacts[effect],effect);
-    if(effect==="gust")assert.equal(t.x,side>0?932:28);
+    if(effect==="gust")assert.equal(t.x,f.x+side*430);
   }
 });
 test("a corrida do Bruno atravessa ataques e volta a receber dano na recuperação",()=>{
@@ -257,7 +288,7 @@ test("Bruno lança o rival, cruza e freia além dele, inclusive no canto e no K.
 
 test("o foco de especial aproxima a câmera do autor e volta ao plano da luta",()=>{
   const game=new Fight(roster[0],roster[1]),[a,b]=game.f;
-  a.x=200;b.x=760;const base=fightCamera(a,b);
+  a.x=265;b.x=695;const base=fightCamera(a,b);
   for(const mask of [1,2,3]){
     game.focusMask=mask;game.stop=60;const start=specialCamera(game);
     game.stop=30;const peak=specialCamera(game);
@@ -300,7 +331,7 @@ test("balões de Bruno e Hi continuam visíveis após a recuperação do golpe",
   }
 });
 
-test("os sete lutadores saltam sobre um adversário que fecha o canto",()=>{
+test("todos os lutadores saltam sobre um adversário que fecha o canto",()=>{
   for(const cfg of roster)for(const rival of roster)for(const dir of [-1,1])for(const index of [0,1]){
     const game=index===0?new Fight(cfg,rival):new Fight(rival,cfg);
     const jumper=game.f[index],blocker=game.f[1-index];
@@ -353,4 +384,78 @@ test("especiais aéreos respeitam o chão da caravela, a corrida e o mergulho",(
     const last=f.y;thiago.step([{},{}]);assert(f.y>=last);
   }
   assert(f.crackAt>0);assert.equal(f.y,302);
+});
+
+test("na torre, o adversário determina a arena de cada andar",()=>{
+  const expected={thiago:"comida",joao:"augusta",felipe:"roda",bruno:"laje",junior:"lounge",mattew:"caravela",nicolas:"street",andre:"uemg",jhonny:"capoeira"};
+  for(const player of roster){
+    const tower=new Tower(player);
+    for(tower.floor=0;tower.floor<tower.opponents.length;tower.floor++)assert.equal(tower.stage,expected[tower.opponent.id]);
+  }
+});
+test("as três variações de André têm efeitos e recargas próprios",()=>{
+  const cfg=roster.find(c=>c.id==="andre");
+  for(const variant of cfg.special.variants){
+    const game=new Fight({...cfg,special:{variants:[variant]}},cfg),[a,b]=game.f;
+    a.x=400;b.x=445;
+    game.step([{special:true},{}]);
+    assert.equal(a.cd,variant.effect==="lawBook"?cfg.cooldown:0);
+    while(!game.impacts.length && a.move)game.step([{},variant.effect==="lawBook"?{right:true}:{}]);
+    assert(b.hp<cfg.hp);
+    if(variant.effect==="scales"){assert(b.vy<0);assert.notEqual(b.state,"fall");}
+    if(variant.effect==="lawBook"){assert(game.impacts[0].blocked);assert.equal(b.state,"fall");}
+  }
+});
+test("o energético acelera o deslocamento e os golpes por tempo limitado",()=>{
+  const cfg=roster.find(c=>c.id==="andre"),g=new Fight(cfg,cfg),[f]=g.f;
+  f.energy=100;g.step([{super:true},{}]);
+  while(f.move)g.step([{},{}]);
+  assert(f.haste>0);const x=f.x;g.step([{right:true},{}]);assert(f.x-x>cfg.speed);
+  g.step([{heavy:true},{}]);assert(f.move.startup<cfg.moves.heavy.startup);assert(f.move.recovery<cfg.moves.heavy.recovery);
+  for(let i=0;i<370;i++)g.step([{},{}]);assert.equal(f.haste,0);
+  g.step([{heavy:true},{}]);assert.equal(f.move.startup,cfg.moves.heavy.startup);
+});
+test("meia-lua aérea desce em diagonal e a voadora bloqueada não inicia a sequência",()=>{
+  const cfg=roster.find(c=>c.id==="jhonny"),g=new Fight(cfg,cfg),[f,t]=g.f;
+  f.y-=100;const [x,y]=[f.x,f.y];
+  g.step([{special:true},{}]);assert.equal(f.move.effect,"diveCrescent");
+  for(let i=0;i<10;i++)g.step([{},{}]);assert(f.x>x && f.y>y);
+  const duel=new Fight(cfg,cfg),[a,b]=duel.f;a.x=400;b.x=450;a.energy=100;
+  let hits=0;for(let i=0;i<150;i++){duel.step([i===0?{super:true}:{},{right:true}]);hits+=duel.impacts.length;}
+  assert.equal(hits,1);assert.equal(a.chainStart,null);assert.equal(b.receivedHits,0);
+});
+
+test("Jhonny já está no ar quando a voadora do especial faz o primeiro contato",()=>{
+  const cfg=roster.find(c=>c.id==="jhonny"),game=new Fight(cfg,cfg),[f,t]=game.f;
+  const floor=f.y;
+  f.x=400;t.x=450;f.energy=100;
+  for(let tick=0;tick<120;tick++){
+    game.step([tick===0?{super:true}:{},{}]);
+    if(game.impacts.length){
+      assert(floor-f.y>=16);
+      assert.notEqual(f.chainStart,null);
+      return;
+    }
+  }
+  assert.fail("A voadora não fez contato");
+});
+
+test("voadora cruza a arena e soma 25 de dano com nove acertos leves e o chute final",()=>{
+  const cfg=roster.find(c=>c.id==="jhonny"),target=roster.find(c=>c.id==="felipe");
+  for(const face of [1,-1]){
+    const g=new Fight(cfg,target),[f,t]=g.f;
+    f.x=face===1?200:760;t.x=f.x+face*230;f.energy=100;
+    const floor=f.y,damage=[];
+    for(let i=0;i<180;i++){
+      const hp=t.hp;
+      g.step([i===0?{super:true}:{},{}]);
+      if(!g.impacts.length)continue;
+      if(!damage.length)assert(floor-f.y>target.height*.65);
+      damage.push(hp-t.hp);
+      assert.equal(t.receivedHits,damage.length);
+      if(damage.length<10)assert(t.stun>0 && !t.blockRecoil);
+      else assert.equal(t.state,"fall");
+    }
+    assert.deepEqual(damage,[2,2,2,2,2,2,2,2,2,7]);assert.equal(f.hitCount,10);assert.equal(f.y,floor);
+  }
 });

@@ -48,6 +48,7 @@ const onlineRoom={
   }
 };
 function onlineFrame(s){
+  networkPoints=s.points;
   const prior=scene;wins=s.wins;round=s.round;bot=null;
   if(game.stage!==s.stage)showStage(s.stage);
   game.f=s.fighters.map(f=>({...f,cfg:roster.find(c=>c.id===f.cfg)}));
@@ -62,6 +63,10 @@ function onlineFrame(s){
     }
   }
   if(s.phase==="victory"){
+    if(prior!=="victory" && s.points){
+      scoreRows(byId("roomScore").tBodies[0],game.f.map((f,i)=>["P"+(i+1)+" · "+f.cfg.name,s.points[i]]));
+      byId("roomScore").hidden=false;
+    }
     const ready=s.ready[onlineRoom.session.side];byId("next").disabled=ready;
     byId("next").textContent=ready?"Aguardando adversário":"REVANCHE";
   }

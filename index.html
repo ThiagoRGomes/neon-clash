@@ -33,6 +33,14 @@
   <div id="lobby" hidden><small>Ao entrar com código, vale o cenário escolhido pelo anfitrião.</small><label>CÓDIGO DA SALA<input id="roomCode" maxlength="6" placeholder="ABC123" autocomplete="off"></label><button id="joinRoom">Entrar na sala</button><p id="roomStatus" aria-live="polite"></p><a id="serverLink" href="http://localhost:8080/" hidden>Abrir versão de rede</a></div>
   <div class="actions"><button class="primary" id="fightBtn">COMEÇAR LUTA</button><button id="backFighters">Voltar</button></div></div>
 </section>
+<section class="overlay tower-screen" id="ascent" hidden>
+  <ol id="towerFloors" aria-label="Ordem dos adversários"></ol>
+  <div class="tower-preview"><small id="floorNumber"></small><h1 id="nextRival"></h1><canvas id="rivalArt" width="220" height="264"></canvas><button class="primary" id="enterFloor">Entrar na arena</button></div>
+</section>
+<section class="overlay tower-screen" id="summit" hidden>
+  <div class="podium"><small>TORRE CONCLUÍDA</small><h1 id="champName"></h1><canvas id="champArt" width="220" height="264"></canvas><strong aria-label="Primeiro lugar">1º</strong></div>
+  <div class="tower-results"><small>PLACAR DA TORRE</small><h2 id="finalScore"></h2><div class="score-scroll"><table><thead><tr><th>Andar</th><th>Adversário</th><th>Rounds</th><th>Pontos</th></tr></thead><tbody id="floorScores"></tbody></table></div><button class="primary" id="finishTower">Continuar</button></div>
+</section>
 <section id="hud" hidden><div class="gauge" id="leftHud"></div><div id="clock"></div><div class="gauge right" id="rightHud"></div></section>
 <div id="fightSignal" role="status" hidden>FIGHT!!</div>
 <section class="overlay panel" id="message" hidden><small id="caption"></small><h1 id="headline"></h1><p id="quote"></p>
@@ -44,9 +52,10 @@
 </div></section>
 </div><div class="rail bottom"><span><i></i> <span id="status">AGUARDANDO JOGADORES</span></span><button id="leaveRoom" hidden>Sair da sala</button><button id="debug" aria-pressed="false"><kbd>H</kbd> HITBOXES <span id="debugState">OFF</span></button></div></div>
 
-<div id="resultActions"></div>
+<div id="resultActions"></div><table id="roomScore" hidden><caption>Placar da sala</caption><thead><tr><th>Jogador</th><th>Pontos</th></tr></thead><tbody></tbody></table>
 </main>
 <script src="characters/base.js"></script>
 <script src="characters/thiago.js"></script><script src="characters/joao.js"></script><script src="characters/felipe.js"></script>
 <script src="characters/junior.js"></script><script src="characters/bruno.js"></script><script src="characters/mattew.js"></script><script src="characters/nicolas.js"></script>
-<script src="engine/stages.js"></script><script src="engine/input.js"></script><script src="engine/physics.js"></script><script src="engine/abilities.js"></script><script src="engine/fight.js"></script><script src="engine/loop.js"></script><script src="ai/bot.js"></script><script src="ai/tower.js"></script><script src="ui/network.js"></script><script src="ui/camera.js"></script><script src="ui/ability-art.js"></script><script src="ui/arena.js"></script><script src="ui/selection.js"></script><script src="ui/gamepad-menu.js"></script><script src="ui/controls.js"></script><script src="ui/screens.js"></script></body></html>
+<script src="characters/andre.js"></script><script src="characters/jhonny.js"></script>
+<script src="engine/stages.js"></script><script src="engine/input.js"></script><script src="engine/physics.js"></script><script src="engine/abilities.js"></script><script src="engine/fight.js"></script><script src="engine/loop.js"></script><script src="ai/bot.js"></script><script src="engine/score.js"></script><script src="ai/tower.js"></script><script src="ui/network.js"></script><script src="ui/camera.js"></script><script src="ui/ability-art.js"></script><script src="ui/arena.js"></script><script src="ui/selection.js"></script><script src="ui/gamepad-menu.js"></script><script src="ui/controls.js"></script><script src="ui/tower.js"></script><script src="ui/screens.js"></script></body></html>

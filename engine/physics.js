@@ -1,5 +1,6 @@
 const WORLD=960, FLOOR=302, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const MAX_FIGHTER_GAP=580;
+// Distância entre centros em que os dois ainda cabem no enquadramento de combate.
+const MAX_FIGHTER_GAP=430;
 function limitRetreat(a,b,oldA,oldB){
   const direction=Math.sign(b.x-a.x);
   const excess=Math.abs(b.x-a.x)-MAX_FIGHTER_GAP;

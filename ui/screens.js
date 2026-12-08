@@ -5,6 +5,7 @@ function titleArena(){
   return arena;
 }
 let scene="title", debug=false, sound=false, audio, game=titleArena();
+let carriedPoints=[0,0], networkPoints=[0,0];
 let bot, wins=[0,0], round=1, countdown=0, ticks=0, pausedFrom, tower=null, towerWon=false;
 function tone(frequency,duration=.075){
   if(!sound||!audio)return;
@@ -67,14 +68,15 @@ function screen(name){
  stopSelectionRoll?.();
  const signal=byId("fightSignal");
  signal.hidden=!(scene==="intro" && name==="fight");
+ byId("roomScore").hidden=true;
  scene=name;document.body.dataset.scene=name;clearPad();
  const actionHost=byId(name==="round" || name==="victory"?"resultActions":"message");
  if(byId("messageActions").parentElement!==actionHost)actionHost.append(byId("messageActions"));
  byId("restart").hidden=name!=="pause";byId("mainMenu").hidden=name!=="pause";
- byId("title").hidden=name!=="title";for(const id of ["modes","select","maps","settings"])byId(id).hidden=name!==id;
+ byId("title").hidden=name!=="title";for(const id of ["modes","select","maps","settings","ascent","summit"])byId(id).hidden=name!==id;
  byId("hud").hidden=!["intro","fight","round","victory","pause"].includes(name);
  byId("message").hidden=!["intro","round","victory","pause"].includes(name);
- byId("status").textContent=({title:"AGUARDANDO JOGADORES",modes:"MODO DE JOGO",settings:"CONFIGURAÇÃO DE CONTROLES",select:"SELEÇÃO DE LUTADORES",maps:"SELEÇÃO DE CENÁRIO",intro:"PREPARANDO ROUND",fight:"EM COMBATE",round:"ROUND ENCERRADO",victory:"FIM DE PARTIDA",pause:"PAUSADO"})[name];
+ byId("status").textContent=({ascent:"SUBIDA DA TORRE",summit:"TORRE CONCLUÍDA",title:"AGUARDANDO JOGADORES",modes:"MODO DE JOGO",settings:"CONFIGURAÇÃO DE CONTROLES",select:"SELEÇÃO DE LUTADORES",maps:"SELEÇÃO DE CENÁRIO",intro:"PREPARANDO ROUND",fight:"EM COMBATE",round:"ROUND ENCERRADO",victory:"FIM DE PARTIDA",pause:"PAUSADO"})[name];
  if(name==="fight" && game.training)byId("status").textContent="TREINO · P2 REGENERA VIDA · ESPECIAL INFINITO";
 }
 byId("fightSignal").addEventListener("animationend",()=>{byId("fightSignal").hidden=true;});
@@ -93,32 +95,69 @@ function newRound(){
  particles=[];shake=0;
  countdown=75;screen("intro");message(tower?tower.label:game.training?"TREINO":"MELHOR DE TRÊS","ROUND "+round,tower?"Contra "+tower.opponent.name:"");hud();tone(320);
 }
-function match(){wins=[0,0];round=1;newRound();}
+function match(){carriedPoints=[tower?.score??0,0];wins=[0,0];round=1;newRound();}
+const recordCache=new Map();
+function arcadeRecord(mode,score){
+ const key="neon-clash.hiscore."+mode;
+ if(!recordCache.has(key)){
+   let stored=0;
+   try{stored=Number(localStorage.getItem(key));}catch{}
+   recordCache.set(key,Number.isSafeInteger(stored)&&stored>0?stored:0);
+ }
+ if(score>recordCache.get(key)){
+   recordCache.set(key,score);
+   try{localStorage.setItem(key,String(score));}catch{}
+ }
+ return recordCache.get(key);
+}
+function livePoints(){
+ if(onlineRoom.session)return networkPoints;
+ return game.arcadePoints.map((p,i)=>p+carriedPoints[i]);
+}
+function winnerLabel(side){
+ if(side<0)return "Empate";
+ const f=game.f[side];
+ return f.cfg.name+" WIN"+(f.hp===f.cfg.hp?" · PERFECT":"");
+}
 function hud(){
+ const points=livePoints(),mode=byId("mode").value;
+ const eligible=onlineRoom.session?points[onlineRoom.session.side]:mode==="local"?Math.max(...points):points[0];
+ const record=game.training?0:arcadeRecord(mode,eligible);
  game.f.forEach((f,i)=>{
    const el=byId(i?"rightHud":"leftHud");el.style.setProperty("--accent",i?"#ff85b9":"#70efdc");
-   if(!el.firstChild)el.innerHTML="<div class='fighter-heading'><b class='player-tag'></b><span class='fighter-name'></span><span class='round-pips'></span></div><div class='hp'><b class='damage-trail' aria-hidden='true'></b><i></i></div><div class='meter' role='meter' aria-valuemin='0' aria-valuemax='100'><i></i></div><strong class='hit-counter' hidden></strong>";
+   if(!el.firstChild)el.innerHTML="<div class='fighter-heading'><b class='player-tag'></b><span class='fighter-name'></span><span class='round-pips'></span></div><div class='arcade-score'></div><div class='hp'><b class='damage-trail' aria-hidden='true'></b><i></i></div><div class='meter' role='meter' aria-valuemin='0' aria-valuemax='100'><i></i></div><strong class='hit-counter' hidden></strong>";
    const [tag,name,pips]=el.firstChild.children;
-   tag.textContent=i?(bot?"CPU":"P2"):"P1";name.textContent=f.cfg.name;
+   tag.textContent=i?(bot?"CPU":"P2"):"P1";name.textContent=f.cfg.name+(f.haste?" ⚡ "+Math.ceil(f.haste/60)+"s":"");
    pips.textContent=game.training?"":"●".repeat(wins[i])+"○".repeat(2-wins[i]);
-   const bar=el.children[1], fill=bar.lastChild, trail=bar.firstChild, health=f.hp/f.cfg.hp;
+   const scoreLine=el.children[1];
+   scoreLine.hidden=!!game.training;
+   scoreLine.textContent="SCORE "+points[i].toLocaleString("pt-BR")+(i===0?"   HI-SCORE "+record.toLocaleString("pt-BR"):"");
+   const bar=el.children[2], fill=bar.lastChild, trail=bar.firstChild, health=f.hp/f.cfg.hp;
    if(fill.dataset.health!==String(health)){
      trail.classList.toggle("losing-life",health<Number(fill.dataset.health));
      trail.style.transform="scaleX("+health+")";
      fill.style.transform="scaleX("+health+")";fill.dataset.health=String(health);
    }
-   el.children[2].firstChild.style.width=f.energy+"%";
-   el.children[2].classList.toggle("ready",f.energy>=100);
-   el.children[2].setAttribute("aria-label","Especial de "+f.cfg.name);
-   el.children[2].setAttribute("aria-valuenow",Math.round(f.energy));
+   el.children[3].hidden=!f.cfg.super;
+   el.children[3].firstChild.style.width=f.energy+"%";
+   el.children[3].classList.toggle("ready",f.energy>=100);
+   el.children[3].setAttribute("aria-label","Especial de "+f.cfg.name);
+   el.children[3].setAttribute("aria-valuenow",Math.round(f.energy));
    const counter=el.lastChild;
    counter.hidden=!(game.tick<f.countUntil);
    if(!counter.hidden)counter.textContent=f.hitCount+" "+f.hitLabel;
  });byId("clock").textContent=game.training?"∞":String(Math.max(0,Math.ceil(game.time/60))).padStart(2,"0");
 }
 function finish(w){
- if(w>=0)wins[w]++;hud();
+ if(w>=0)wins[w]++;
  const victory=w>=0 && wins[w]===2;
+ const combatTotal=carriedPoints[0]+game.arcadePoints[0]-(tower?.score??0);
+ if(victory)carriedPoints=carriedPoints.map((p,i)=>p+matchPoints(wins[i],wins[1-i]));
+ hud();
+ if(tower && victory && w===0){
+   tower.recordWin(wins,combatTotal);
+   if(tower.last){showSummit();return;}
+ }
  screen(victory?"victory":"round");
  let button=victory?"REVANCHE":"PRÓXIMO ROUND";
  if(w>=0)round++;
@@ -130,7 +169,7 @@ function finish(w){
  resultMessage(w,button,victory);
 }
 function resultMessage(winner,button,change=false){
- message("",winner<0?"Empate":game.f[winner].cfg.name,"",button,change);
+ message("",winnerLabel(winner),"",button,change);
 }
 function pause(){if(!onlineRoom.session && (scene==="fight"||scene==="intro")){pausedFrom=scene;screen("pause");message("PAUSA","Jogo pausado","","CONTINUAR",game.training);}}
 function proceed(){
@@ -139,16 +178,16 @@ function proceed(){
    return;
  }
  if(scene==="victory" && tower){
-   if(towerWon && !tower.last)tower.floor++;
-   else tower=new Tower(roster[Number(byId("p1").value)]);
-   match();return;
+   if(towerWon)tower.floor++;
+   else tower=new Tower(tower.player);
+   showAscent();return;
  }
- if(scene==="victory")match();else if(scene==="round")newRound();else if(scene==="pause"){screen(pausedFrom);if(scene==="intro")message("MELHOR DE TRÊS","ROUND "+round,"Prepare-se!");}
+ if(scene==="victory")match();else if(scene==="round"){carriedPoints=carriedPoints.map((p,i)=>p+game.arcadePoints[i]);newRound();}else if(scene==="pause"){screen(pausedFrom);if(scene==="intro")message("MELHOR DE TRÊS","ROUND "+round,"Prepare-se!");}
 }
 byId("start").onclick=()=>modeMenu();
 
 byId("backModes").onclick=()=>modeMenu(isDuel());byId("pickMap").onclick=()=>{
- if(byId("mode").value==="tower"){tower=new Tower(roster[Number(byId("p1").value)]);match();}
+ if(byId("mode").value==="tower"){tower=new Tower(roster[Number(byId("p1").value)]);showAscent();}
  else mapMenu();
 };byId("backFighters").onclick=selection;
 byId("next").onclick=proceed;byId("change").onclick=selection;

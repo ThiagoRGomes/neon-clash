@@ -26,7 +26,7 @@ function seededMath(seed) {
 function run(level, detailed, scenario) {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const files = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1])
-    .filter(f => f.startsWith("characters/") || ["engine/physics.js", "engine/abilities.js", "engine/fight.js", "ai/bot.js"].includes(f));
+    .filter(f => f.startsWith("characters/") || ["engine/score.js","engine/physics.js", "engine/abilities.js", "engine/fight.js", "ai/bot.js"].includes(f));
   // Conta o primeiro frame aceito de cada habilidade, inclusive se houver interrupção no mesmo passo.
   let source = files.map(f => fs.readFileSync(path.join(root,f),"utf8")).join("\n") + `
     const originalAdvance = advanceAbility;
@@ -71,7 +71,7 @@ function run(level, detailed, scenario) {
     const [left,right] = reverse ? [roster[j],roster[i]] : [roster[i],roster[j]];
     row = {nivel:levels[level],p1:left.id,p2:right.id,vitorias1:0,vitorias2:0,rounds1:0,rounds2:0,empates:0,tempo:0,poderes1:0,poderes2:0,especiais1:0,especiais2:0};
     for (let match=0;match<gamesPerSide;match++) {
-      math.random = seededMath(20261206 + ((((level*7+i)*7+j)*2+reverse)*gamesPerSide+match)).random;
+      math.random = seededMath(20261206 + ((((level*roster.length+i)*roster.length+j)*2+reverse)*gamesPerSide+match)).random;
       const score = [0,0];
       while (Math.max(...score)<2) {
         const fight = new Fight(left,right), bots=[new Bot(level),new Bot(level)];

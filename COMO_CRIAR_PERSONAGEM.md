@@ -102,6 +102,8 @@ Para desenhar o uppercut, use `sprite.upperSheet` com `src` e três itens em `fr
 
 Em `sprite.reactions`, informe o PNG transparente em `src` e os recortes `fall` (queda no ar), `down` (no chão), `defeat` (derrota com marcas no rosto) e `win` (comemoração). Cada recorte usa [x, y, largura, altura] em pixels. Desenhe o lutador voltado para a direita, com a base do corpo próxima da borda inferior do recorte. O jogo espelha a arte e ajusta a escala pela altura do personagem.
 
+Para as poses de dor, use `sprite.hurt` com `src`, `frames` e `referenceHeight`. Coloque os quadros em uma única linha de células de mesma largura, com os pés centralizados na base. Use a altura em pixels que o lutador teria em pé como `referenceHeight`. Cada acerto recebido avança uma pose, inclusive durante combos. Bloqueios e quedas usam seus próprios desenhos.
+
 O chute forte em pé, o uppercut e os acertos finais dos especiais derrubam ao acertar. Em qualquer golpe, configure `knockdown: true` para causar queda ou `knockdown: false` para permitir que o alvo continue em pé. `launch` ajusta o impulso vertical em pixels por passo. Ao esgotar a vida, qualquer golpe causa a queda de derrota.
 
 ## Onde encontrar as imagens

@@ -1,7 +1,7 @@
 const SPECIAL_FOCUS_TICKS=60;
 function fighter(cfg,x,face){
   return {cfg,x,y:FLOOR,face,hp:cfg.hp,energy:0,cd:0,vy:0,vx:0,state:"idle",frame:0,
-    swingId:0,combo:0,moveHits:0,lastSwing:null,hitCount:0,hitLabel:"",countUntil:0,
+    haste:0,chainStart:null,swingId:0,combo:0,moveHits:0,lastSwing:null,hitCount:0,hitLabel:"",countUntil:0,receivedHits:0,
     move:null,hit:false,crouch:false,guard:false,blockRecoil:false,stun:0,flash:0,dash:0,dashDir:0,dashCd:0,walkDistance:0};
 }
 function threatensGuard(defender, attacker, shots){
@@ -11,7 +11,7 @@ function threatensGuard(defender, attacker, shots){
     w:s.w+Math.abs(s.v*4), h:s.h+Math.abs((s.vy??0)*4)
   }))) return true;
   const m=attacker.move;
-  if(!m || (m.projectile && m.effect!=="guitar") || (attacker.hit && m.effect!=="belly") || attacker.frame>=m.startup+m.active) return false;
+  if(!m || m.effect==="energyDrink" || (m.projectile && m.effect!=="guitar") || (attacker.hit && m.effect!=="belly") || attacker.frame>=m.startup+m.active) return false;
   const box=attackBox(attacker,Math.max(attacker.frame+1,m.startup+1)), margin=8+2*(m.advance||0);
   return overlaps(target,{x:box.x-(attacker.face<0?margin:0),y:box.y-4,w:box.w+margin,h:box.h+8});
 }
@@ -38,18 +38,20 @@ function advanceFall(f){
   }
 }
 function advanceFighter(f,enemy,pad,shots,threat=threatensGuard(f,enemy,shots)){
+  f.haste=Math.max(0,f.haste-1);
+  const speedFactor=f.haste?1.45:1;
   f.cd=Math.max(0,f.cd-1); f.flash=Math.max(0,f.flash-1); f.dashCd=Math.max(0,f.dashCd-1);
   if(prone(f)){advanceFall(f);return;}
   const dir=Number(!!pad.right)-Number(!!pad.left), grounded=f.y>=FLOOR;
   f.guard=false;
   if(f.stun>0){ f.stun--; f.state="stun"; }
-  else if(f.dash>0){ f.dash--; f.x+=f.dashDir*8; f.state="dash"; }
+  else if(f.dash>0){ f.dash--; f.x+=f.dashDir*8*speedFactor; f.state="dash"; }
   else if(!f.move){
     f.face=enemy.x>=f.x?1:-1;
     f.crouch=grounded && !!pad.down;
     f.guard=grounded && dir===-f.face && threat;
     f.state=f.crouch?"crouch":dir?"walk":"idle";
-    const action=["super","special","heavy","light"].find(k=>pad[k] && (grounded||!f.cfg[k]?.groundOnly) && (k!=="super"||f.energy>=100) && (k!=="special"||!f.cd));
+    const action=["super","special","heavy","light"].find(k=>pad[k] && (grounded||!f.cfg[k]?.groundOnly) && (k!=="super"||(f.cfg.super && f.energy>=100)) && (k!=="special"||(f.cfg.special && !f.cd)));
     if(action){
       let moveKey=action;
       if(action==="light"){
@@ -65,24 +67,30 @@ function advanceFighter(f,enemy,pad,shots,threat=threatensGuard(f,enemy,shots)){
         }else if(f.crouch && f.cfg.moves.lowKick) moveKey="lowKick";
       }
       f.swingId++;
-      f.move=f.cfg.moves[moveKey]||f.cfg[moveKey]; f.state=moveKey; f.frame=0; f.hit=false; f.guard=false;
+      const basic=f.cfg.moves[moveKey];
+      let move=basic||f.cfg[moveKey];
+      if(move.variants)move=move.variants[Math.floor(Math.random()*move.variants.length)];
+      if(!grounded && move.air)move=move.air;
+      if(f.haste && (basic || action==="special"))move={...move,startup:Math.max(1,Math.round(move.startup*.65)),recovery:Math.max(1,Math.round(move.recovery*.65))};
+      f.chainStart=null;
+      f.move=move; f.state=moveKey; f.frame=0; f.hit=false; f.guard=false;
       f.airCast=!grounded && !!f.move.effect;
       if(f.airCast){f.vx=0;f.vy=0;}
       f.rushEnd=null;f.landedHit=false;if(f.move.effect)f.crouch=false;
       if(f.move.pose==="kick") f.crouch=false;
       if(action==="super") f.energy=0;
-      if(action==="special") f.cd=f.cfg.cooldown;
+      if(action==="special") f.cd=f.move.cooldown??f.cfg.cooldown;
     }else if(pad.dash && !f.dashCd && grounded){
       f.dash=7; f.dashDir=dir||f.face; f.dashCd=27; f.guard=false; f.crouch=false; f.state="dash";
     }else{
       if(f.guard){f.state="guard";f.vx=0;}
-      else if(!f.crouch) f.x+=dir*((!grounded || pad.up)?f.cfg.airSpeed:f.cfg.speed);
+      else if(!f.crouch) f.x+=dir*speedFactor*((!grounded || pad.up)?f.cfg.airSpeed:f.cfg.speed);
       if(pad.up && grounded){ f.vy=-f.cfg.jump; f.crouch=false; f.guard=false; }
     }
   }
   if(f.move){
     const m=f.move; f.frame++;
-    if(m.airborne) f.x+=dir*f.cfg.airSpeed;
+    if(m.airborne) f.x+=dir*f.cfg.airSpeed*speedFactor;
     if(m.pose==="uppercut" && f.frame>m.startup) f.crouch=false;
     if(m.effect)advanceAbility(f,shots);
     else if(f.frame===m.startup+1 && m.projectile){
@@ -94,7 +102,7 @@ function advanceFighter(f,enemy,pad,shots,threat=threatensGuard(f,enemy,shots)){
     }
     if(active(f)){
       if(m.effect==="rush" && f.rushEnd!=null)advanceRush(f);
-      else f.x+=f.face*(m.advance||0);
+      else if(f.chainStart===null) f.x+=f.face*(m.advance||0);
     }
     if(f.frame>=m.startup+m.active+m.recovery){ f.move=null; f.state="idle"; }
   }
@@ -116,6 +124,7 @@ class Fight{
   constructor(left,right,{training=false}={}){
     this.f=[fighter(left,295,1),fighter(right,665,-1)];
     this.training=training;
+    this.arcadePoints=[0,0];
     this.regenDelay=0;
     if(training)for(const f of this.f)f.energy=100;
     this.focusMask=0; this.shots=[]; this.time=99*60; this.stop=0; this.impacts=[]; this.tick=0;this.winner=null;this.endTicks=0;
@@ -189,12 +198,14 @@ class Fight{
       const damage=Math.max(1,Math.round(m.damage*f.cfg.power*(blocked?.16:1)));
       if(blocked){f.combo=0;f.lastSwing=null;}
       else{
+        t.receivedHits++;
         const swing=m.swingId??f.swingId;
         f.combo++;f.moveHits=f.lastSwing===swing?f.moveHits+1:1;f.lastSwing=swing;
         f.hitCount=Math.max(f.combo,f.moveHits);
         f.hitLabel=f.combo>=2 && f.combo>=f.moveHits?"HIT COMBO":f.hitCount>1?"HITS":"HIT";
         f.countUntil=this.tick+72;
       }
+      if(!this.training && !blocked)this.arcadePoints[f===a?0:1]+=10*Math.min(t.hp,damage);
       t.hp=Math.max(0,t.hp-damage); t.vx=blocked?0:d*m.push;
       if(this.training && t===b)this.regenDelay=60;
       t.move=null; t.dash=0; t.stun=blocked?5:(m.stagger??(kind==="light"?9:14)); t.flash=blocked?3:7;
@@ -230,6 +241,10 @@ class Fight{
     if(!a.hp || !b.hp || this.time<=0){
       const delta=a.hp*b.cfg.hp-b.hp*a.cfg.hp;
       this.winner=delta===0?-1:delta>0?0:1;
+      if(this.winner>=0){
+        const victor=this.f[this.winner];
+        this.arcadePoints[this.winner]+=roundBonus(victor.hp,victor.cfg.hp,this.time);
+      }
       this.shots=[];
       this.f.forEach((f,i)=>{
         if(i===this.winner && f.move?.effect==="rush" && f.rushEnd!=null)return;

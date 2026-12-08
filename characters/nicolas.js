@@ -1,5 +1,5 @@
 character({ id:"nicolas", name:"Nicolas", type:"Longilíneo", color:"#b4d38c", shade:"#556f49",
-  heightCm:184, width:25, hp:96, speed:3.55, jump:12.75, airSpeed:3.9, power:.94, recoveryOffset:-1, cooldown:138,
+  homeStage:"street", heightCm:184, width:25, hp:96, speed:3.55, jump:12.75, airSpeed:3.9, power:.94, recoveryOffset:-1, cooldown:138,
   sprite:{src:"assets/lutadores/nicolas/01-base.png", stand:[0,0,197,387], punch:[201,0,371,365], crouch:[576,0,179,284],
     abilitySheet:{
       airUltimate:{src:"assets/lutadores/nicolas/10c-especial-aereo.png",rect:[0,0,413,525],height:0.86,pivot:0.57,outlet:[0.956,0.19]},
@@ -7,6 +7,7 @@ character({ id:"nicolas", name:"Nicolas", type:"Longilíneo", color:"#b4d38c", s
       ultimateSrc:"assets/lutadores/nicolas/10-especial.png", ultimate:[214,28,715,1236], noseX:.256, noseHeight:.86},
     upperSheet:{src:"assets/lutadores/nicolas/06-uppercut.png", frames:[{"rect":[0,0,218,401],"foot":166,"fist":[176,116]},{"rect":[222,0,237,457],"foot":181,"fist":[216,80]},{"rect":[463,0,220,498],"foot":137,"fist":[155,17]}]},
     airSheet:{src:"assets/lutadores/nicolas/07-soco-aereo.png", airPunch:[0,0,573,581], referenceHeight:726},
+    hurt:{src:"assets/lutadores/nicolas/15-dor.png",frames:3,referenceHeight:300},
     reactions:{src:"assets/lutadores/nicolas/08-reacoes.png", fall:[0,0,352,320], down:[356,0,352,140], defeat:[712,0,360,144], win:[1076,0,220,360]},
     guardSheet:{src:"assets/lutadores/nicolas/05-defesa.png", block:[0,0,245,498], crouchBlock:[249,0,268,386], uppercut:[521,0,322,501]},
     techniques:{src:"assets/lutadores/nicolas/04-tecnicas.png", lowKick:[51,233,557,346], uppercut:[791,22,353,567], flyingKick:[43,659,571,396], block:[785,702,335,512]},

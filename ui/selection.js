@@ -34,7 +34,7 @@ function rosterArt(canvas,index,head,mirror=false){
      const size=h*.37;x+=(w-size)*.5;w=h=size;
      c.drawImage(img,x,y,w,h,0,0,W,H);
    }else{
-     const k=Math.min(W/w,H/h)*roster[index].heightCm/184;
+     const k=Math.min(W/w,H/h)*roster[index].heightCm/Math.max(...roster.map(cfg=>cfg.heightCm));
      c.drawImage(img,x,y,w,h,(W-w*k)/2,H-h*k,w*k,h*k);
    }
    c.restore();
@@ -93,7 +93,7 @@ function initRoster(){
    b.onpointerenter=e=>{if(e.pointerType!=="touch")preview();};b.onfocus=preview;
    b.onclick=()=>{preview();if(picker===1 && !byId("opponent").hidden){setPicker(2);focusPick();}else byId("pickMap").focus();};
    b.onkeydown=e=>{
-     const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.code];
+     const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[e.code];
      if(step){e.preventDefault();grid.children[(i+step+grid.children.length)%grid.children.length].focus();}
    };
  });
@@ -106,7 +106,7 @@ function initRoster(){
    else byId("pickMap").click();
  });
  random.onkeydown=e=>{
-   const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.code];
+   const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[e.code];
    if(step){e.preventDefault();grid.children[(roster.length+step+grid.children.length)%grid.children.length].focus();}
  };
  grid.append(random);

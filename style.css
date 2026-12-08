@@ -136,7 +136,7 @@ body:is([data-scene="round"],[data-scene="victory"]) #headline {
 .showcase span{font:bold 10px Consolas,monospace;letter-spacing:.12em}
 .showcase strong{font:clamp(13px,1.8vw,23px) var(--display-type);color:#fff1dc}
 .roster-center{min-width:0}.roster-center small{font:11px Consolas,monospace}
-#rosterGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;border:1px solid #8d6579;background:#1b1221;margin-bottom:5px}
+#rosterGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;border:1px solid #8d6579;background:#1b1221;margin-bottom:5px}
 #rosterGrid button{position:relative;padding:0;min-width:0;border:1px solid #625064;color:#ffeee1;background:linear-gradient(150deg,color-mix(in srgb,var(--fighter) 38%,#302336),#221522);overflow:hidden}
 #rosterGrid button[aria-pressed=true]{border-color:#ffde83;box-shadow:inset 0 0 0 1px #ffde83}
 #rosterGrid button:focus-visible{outline-offset:-3px}
@@ -233,14 +233,15 @@ body:is([data-scene="intro"],[data-scene="fight"],[data-scene="pause"],[data-sce
 }
 #maps h1 {font:700 12px/1.2 Consolas,monospace;text-align:left;letter-spacing:.06em;margin:0;}
 #maps .map-choices {
-  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(82px,1fr);
-  justify-content:start;gap:5px;overflow-x:auto;padding:4px;margin:0;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:4px;min-width:0;padding:4px;margin:0;
 }
 #maps .map-choices button {
   width:100%;min-width:0;height:clamp(35px,4.8vw,54px);align-items:flex-end;
   justify-content:center;background-color:#372638;font:bold 12px/1.1 Consolas,monospace;
 }
 #maps .map-choices span {width:100%;padding:3px 4px;font:bold 11px/1.1 Consolas,monospace;}
+@media(max-width:600px){#maps .map-choices{grid-template-columns:repeat(4,minmax(0,1fr))}#maps .map-choices span{font-size:10px;padding:1px}}
 #maps .map-choices button:last-child {align-items:center;color:#ffe3a0;}
 #maps .actions {width:min(230px,100%);margin:2px auto 0;gap:2px;}
 #maps #fightBtn {padding:6px 12px;}
@@ -340,3 +341,38 @@ body[data-scene="intro"] #headline {animation:round-arrives .45s ease-out both;}
 #hud .right .meter {left:auto;right:0;}
 #hud .meter:not(.ready) i {background:linear-gradient(#ffeb9b,#ffac51);}
 #hud .meter.ready {border-color:#fff1ad;box-shadow:0 0 7px #ffab38,0 0 13px #fd455a;}
+
+/* Fachada da torre e palco do campeão */
+body:is([data-scene="ascent"],[data-scene="summit"]) #stage{aspect-ratio:960/456}
+.tower-screen{display:grid;grid-template-columns:minmax(145px,260px) minmax(145px,320px);align-items:center;justify-content:center;gap:clamp(12px,5vw,70px);padding:10px 3%;overflow:auto;background:radial-gradient(ellipse at 70% 75%,#643048 0%,#25182f 55%,#110f20 100%);color:#fff1cd}
+.tower-screen[hidden],#roomScore[hidden]{display:none}
+.tower-screen h1,.tower-screen h2{font:italic 900 clamp(19px,3vw,40px)/1 Impact,"Arial Black",sans-serif;text-transform:uppercase;color:#ffdc78;margin:.12em 0;text-shadow:2px 3px #782642}
+.tower-screen small{font:bold clamp(9px,1.2vw,13px) Consolas,monospace;letter-spacing:.12em;color:#ffdd97}
+#towerFloors{position:relative;list-style:none;margin:10px 0 0;padding:5px 7px 0;border-inline:6px ridge #a47368;background:#392638;box-shadow:0 8px 0 #15101c,0 0 22px #0e0c15}
+#towerFloors:before{content:"";position:absolute;inset:-9px -6px auto;height:10px;background:repeating-linear-gradient(90deg,#9a756d 0 12px,transparent 12px 20px);border-bottom:3px solid #5d4850}
+#towerFloors li{position:relative;display:grid;grid-template-columns:2.5em 2.8em 1fr;align-items:center;text-align:left;height:clamp(20px,3.2vw,40px);border-bottom:3px ridge #74575b;background:linear-gradient(90deg,#342332,#503340,#302535);font:bold clamp(10px,1.3vw,15px) Consolas,monospace}
+#towerFloors li b{text-align:center;color:#d9afa0}
+.display #towerFloors canvas{position:static;width:100%;height:100%;min-height:0;object-fit:contain}
+#towerFloors li.cleared{color:#86a89e;background:#25252c}
+#towerFloors li.cleared:after{content:"✓";position:absolute;right:5px;color:#74dfbb}
+#towerFloors li[aria-current]{background:#71334c;color:#fff3a3;outline:2px solid #ffca69;z-index:1}
+#towerFloors li[aria-current]:before{content:"▶";position:absolute;left:-1.25em;color:#ffce69;animation:climb-step .65s ease-out}
+.tower-preview,.podium,.tower-results{display:flex;flex-direction:column;align-items:center;min-width:0}
+.display .tower-screen :is(#champArt,#rivalArt){position:static;width:auto;max-width:100%;height:clamp(84px,17vw,215px);object-fit:contain}
+#rivalArt{animation:challenger-in .55s ease-out both}
+.podium{align-self:center;animation:champion-in .85s ease-out both;background:radial-gradient(ellipse at 50% 90%,#e9a14c44,transparent 65%)}
+.podium strong{width:72%;border-top:7px ridge #ffdc92;background:linear-gradient(115deg,#b77338,#6b3340);box-shadow:0 5px #352235;font:italic bold 26px Impact,sans-serif;color:#fff1ac}
+#champArt{transform-origin:50% 100%;animation:celebrate 1.2s ease-in-out infinite alternate}
+.tower-results{gap:5px}.score-scroll{max-height:clamp(92px,18vw,210px);overflow-y:auto;width:100%}
+.tower-results table,#roomScore{border-collapse:collapse;width:100%;font:clamp(10px,1.2vw,14px) Consolas,monospace}
+.tower-results :is(th,td),#roomScore :is(th,td){padding:3px 4px;border-bottom:1px solid #805569;text-align:right}
+.tower-results :is(th,td):nth-child(2),#roomScore :is(th,td):first-child{text-align:left}
+#roomScore{max-width:360px;margin:12px auto;color:#ffdf98}
+@keyframes climb-step{from{transform:translateY(105%);opacity:.3}to{transform:none;opacity:1}}
+@keyframes challenger-in{from{transform:translateX(18%);opacity:0}to{transform:none;opacity:1}}
+@keyframes champion-in{from{transform:translateY(12%);opacity:0}to{transform:none;opacity:1}}
+@keyframes celebrate{to{transform:scaleY(1.018)}}
+@media(max-width:520px){.tower-screen{grid-template-columns:1fr 1.1fr;gap:10px}.tower-screen .primary{padding:7px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.tower-screen *,.tower-screen *:before{animation:none!important}}
+
+.arcade-score{color:#ffe38c;font:700 clamp(9px,1.15vw,13px)/1.2 Consolas,monospace;letter-spacing:.04em;white-space:pre-wrap;font-variant-numeric:tabular-nums;text-shadow:1px 1px 2px #180f1c}

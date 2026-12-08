@@ -1,11 +1,12 @@
 character({ id:"felipe", name:"Felipe", type:"Velocista", color:"#b195ff", shade:"#655097",
-  heightCm:165, width:24, hp:94, speed:3.75, jump:12.85, airSpeed:4.12, power:.90, recoveryOffset:-3, cooldown:105,
+  homeStage:"roda", heightCm:165, width:24, hp:94, speed:3.75, jump:12.85, airSpeed:4.12, power:.90, recoveryOffset:-3, cooldown:105,
   sprite:{src:"assets/lutadores/felipe/01-base.png", stand:[238,16,250,691], punch:[767,39,596,668], crouch:[1625,171,332,536],
     abilitySheet:{
       airUltimate:{src:"assets/lutadores/felipe/10c-especial-aereo.png",rect:[0,0,296,552],height:0.9,pivot:0.43,outlet:[0.97,0.31]},
       airPower:{src:"assets/lutadores/felipe/09c-poder-aereo.png",rect:[0,0,401,553],height:0.91,pivot:0.36,outlet:[0.91,0.65]}, propSrc:"assets/lutadores/felipe/09b-nota.png", src:"assets/lutadores/felipe/09-habilidades.png", power:[83,35,556,670], ultimate:[819,29,479,676], prop:[0,0,640,657]},
     upperSheet:{src:"assets/lutadores/felipe/06-uppercut.png", frames:[{"rect":[0,0,191,352],"foot":135,"fist":[160,180]},{"rect":[195,0,223,394],"foot":180,"fist":[189,100]},{"rect":[422,0,203,418],"foot":164,"fist":[126,13]}]},
     airSheet:{src:"assets/lutadores/felipe/07-soco-aereo.png", airPunch:[0,0,490,497], referenceHeight:621},
+    hurt:{src:"assets/lutadores/felipe/15-dor.png",frames:3,referenceHeight:300},
     reactions:{src:"assets/lutadores/felipe/08-reacoes.png", fall:[0,0,420,360], down:[424,0,440,168], defeat:[868,0,432,152], win:[1304,0,220,432]},
     guardSheet:{src:"assets/lutadores/felipe/05-defesa.png", block:[0,0,251,601], crouchBlock:[255,0,298,462]},
     techniques:{src:"assets/lutadores/felipe/04-tecnicas.png", lowKick:[24,173,598,397], uppercut:[764,14,384,587], flyingKick:[36,643,590,429], block:[760,641,418,597]},
