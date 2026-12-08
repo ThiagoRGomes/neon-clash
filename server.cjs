@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const {randomBytes} = require("node:crypto");
+const {WebSocketServer}=require("ws");
 const root = __dirname;
 const html = fs.readFileSync(path.join(root,"index.html"),"utf8");
 const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
@@ -26,6 +27,7 @@ function closeRoom(room,reason){
   if(!rooms.delete(room.code))return;
   for(const p of room.players){
     tokens.delete(p.token);
+    p.controls?.close();
     if(p.stream){event(p.stream,"ended",reason);p.stream.end();}
   }
 }
@@ -63,7 +65,8 @@ function advance(room,now){
     }
   }else if(room.phase==="intro" && --room.delay<=0){room.phase="fight";}
   else if(room.phase==="round" && --room.delay<=0){if(room.winner>=0)room.round++;startRound(room);}
-  if(++room.steps%2===0){
+  if(++room.steps%2===0 || room.inputFrame){
+    room.inputFrame=false;
     const snapshot=state(room);
     for(const p of room.players){
       if(p.stream.writableLength>150000)return closeRoom(room,"A conexão ficou lenta demais.");
@@ -71,6 +74,14 @@ function advance(room,now){
     }
     room.impacts=[];
   }
+}
+function acceptInput(p,data){
+  if(p.room.phase==="fight"){
+    for(const key of keys.slice(0,3))p.pad[key]=data[key]===true;
+    for(const key of keys.slice(3))if(data[key]===true)p.edges[key]=true;
+    p.room.inputFrame=true;
+  }
+  p.lastInput=Date.now();
 }
 async function handle(req,res){
   const url=new URL(req.url,"http://localhost"), route=url.pathname;
@@ -106,11 +117,7 @@ async function handle(req,res){
     const p=tokens.get(req.headers.authorization?.replace(/^Bearer /,""));
     if(!p)return json(res,403,{error:"A sessão terminou."});
     if(route==="/api/input"){
-      if(p.room.phase==="fight"){
-        for(const key of keys.slice(0,3))p.pad[key]=data[key]===true;
-        for(const key of keys.slice(3))if(data[key]===true)p.edges[key]=true;
-      }
-      p.lastInput=Date.now();
+      acceptInput(p,data);
     }else if(route==="/api/rematch" && p.room.phase==="victory"){
       p.ready=true;if(p.room.players.every(q=>q.ready))startMatch(p.room);
     }else if(route==="/api/leave"){closeRoom(p.room,"Um jogador saiu da sala.");}
@@ -123,6 +130,27 @@ async function handle(req,res){
   res.writeHead(200,{"Content-Type":mime[path.extname(file)],"Referrer-Policy":"no-referrer"});fs.createReadStream(path.join(root,file)).on("error",()=>res.destroy()).pipe(res);
 }
 const server=http.createServer((req,res)=>handle(req,res).catch(()=>{if(!res.headersSent)json(res,400,{error:"Pedido inválido."});else res.end();}));
+const controls=new WebSocketServer({noServer:true,maxPayload:2048,perMessageDeflate:false});
+server.on("upgrade",(req,socket,head)=>{
+  const origin=req.headers.origin;
+  if(req.url!=="/controls" || (origin && !["https://"+req.headers.host,"http://"+req.headers.host].includes(origin)))return socket.destroy();
+  controls.handleUpgrade(req,socket,head,ws=>{
+    let player;
+    const timeout=setTimeout(()=>ws.close(1008),5000);
+    ws.on("error",()=>ws.terminate());
+    ws.on("close",()=>{clearTimeout(timeout);if(player?.controls===ws)player.controls=null;});
+    ws.on("message",(raw,binary)=>{
+      let packet;
+      try{packet=JSON.parse(raw);}catch{return ws.close(1008);}
+      if(binary || !packet || typeof packet!=="object")return ws.close(1008);
+      if(!player){
+        const p=tokens.get(packet.token);
+        if(!p || p.controls)return ws.close(1008);
+        player=p;p.controls=ws;clearTimeout(timeout);ws.send("ready");
+      }else if(tokens.get(player.token)===player)acceptInput(player,packet);
+    });
+  });
+});
 let previous=performance.now(), debt=0;
 const timer=setInterval(()=>{
   const now=performance.now();debt+=Math.min(100,now-previous);previous=now;

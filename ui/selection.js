@@ -1,4 +1,5 @@
 let picker=1;
+let pickLocked=false;
 const mainModes=[["tower","Torre"],["duel","Duelo"],["training","Treino"],["settings","Controles"]];
 const duelModes=[["cpu","Contra a CPU"],["local","Dois jogadores locais"],["online","Duelo online"]];
 function isDuel(){return duelModes.some(([id])=>id===byId("mode").value);}
@@ -51,7 +52,7 @@ function refreshPicks(){
    byId(n===1?"side1":"opponent").setAttribute("aria-pressed",n===picker);
  }
  const side=picker===1?"P1":byId("opponentLabel").textContent;
- byId("pickerHint").textContent="Selecionando "+side+" · Escolha um lutador ou sorteie";
+ byId("pickerHint").textContent=pickLocked?"Escolha confirmada · Clique em outro retrato para trocar":"Selecionando "+side+" · Escolha um lutador ou sorteie";
  [...byId("rosterGrid").children].forEach((b,i)=>{
    const tags=[];
    if(i===Number(byId("p1").value))tags.push("P1");
@@ -59,7 +60,7 @@ function refreshPicks(){
    b.lastChild.textContent=tags.join(" / ");b.setAttribute("aria-pressed",i===Number(byId("p"+picker).value));
  });
 }
-function setPicker(n){picker=n;refreshPicks();}
+function setPicker(n){picker=n;pickLocked=false;refreshPicks();}
 let stopSelectionRoll=null;
 function rollSelection(buttons,preview,confirm){
  if(stopSelectionRoll || !buttons.length)return;
@@ -90,8 +91,9 @@ function initRoster(){
    pic.width=pic.height=96;pic.setAttribute("aria-hidden","true");name.textContent=cfg.name;
    b.append(pic,name,tag);b.style.setProperty("--fighter",cfg.color);grid.append(b);rosterArt(pic,i,true);
    const preview=()=>{byId("p"+picker).value=i;refreshPicks();};
-   b.onpointerenter=e=>{if(e.pointerType!=="touch")preview();};b.onfocus=preview;
-   b.onclick=()=>{preview();if(picker===1 && !byId("opponent").hidden){setPicker(2);focusPick();}else byId("pickMap").focus();};
+   b.onpointerenter=e=>{if(!pickLocked && e.pointerType!=="touch")preview();};
+   b.onfocus=()=>{if(!pickLocked)preview();};
+   b.onclick=()=>{preview();if(picker===1 && !byId("opponent").hidden){setPicker(2);focusPick();}else {pickLocked=true;refreshPicks();byId("pickMap").focus();}};
    b.onkeydown=e=>{
      const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[e.code];
      if(step){e.preventDefault();grid.children[(i+step+grid.children.length)%grid.children.length].focus();}

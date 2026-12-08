@@ -13,6 +13,7 @@ Em **Duelo → Dois jogadores locais**, a seleção de lutadores mostra **Entrad
 **Para jogar pela rede**, instale o Node.js 20 ou superior e execute na pasta do projeto:
 
 ```sh
+npm ci
 node server.cjs
 ```
 

@@ -7,6 +7,7 @@ A seleção oferece treino contra CPU, torre solo, versus local e duelo por sala
 Com Node.js 20 ou superior, execute na pasta do jogo:
 
 ```sh
+npm ci
 node server.cjs
 ```
 

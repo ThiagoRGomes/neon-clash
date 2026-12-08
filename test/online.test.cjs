@@ -30,7 +30,14 @@ test("dois clientes entram, controlam lutadores distintos e encerram a sala", {t
   const fighting=(type,s)=>type==="frame"&&s.phase==="fight";const [a,b]=await Promise.all([first(fighting),second(fighting)]);
   assert.deepEqual(a.fighters.map(f=>f.cfg),["thiago","nicolas"]);assert.deepEqual(a.fighters,b.fighters);
   assert.equal(a.stage,"augusta");assert.equal(b.stage,a.stage);
-  await api("input",{special:true},guest.token);
+  const socket=new (require("ws"))(base.replace("http:","ws:")+"/controls");
+  t.after(()=>socket.terminate());
+  await new Promise((resolve,reject)=>{
+    socket.once("error",reject);
+    socket.once("message",message=>{assert.equal(String(message),"ready");resolve();});
+    socket.once("open",()=>socket.send(JSON.stringify({token:guest.token})));
+  });
+  socket.send(JSON.stringify({special:true}));
   const basketball=(type,s)=>fighting(type,s)&&s.shots.some(p=>p.art==="basket" && p.owner===1);
   const [hostShot,guestShot]=await Promise.all([first(basketball),second(basketball)]);
   assert.deepEqual(hostShot.shots,guestShot.shots);

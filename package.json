@@ -1,0 +1,11 @@
+{
+  "name": "neon-clash",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ws": "8.23.1"
+  }
+}

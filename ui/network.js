@@ -13,7 +13,7 @@ const onlineRoom={
       const fighter=roster[Number(byId("p1").value)].id;
       const session=await this.request(join?"join":"create",{fighter,stage:byId("arenaPick").value,code:byId("roomCode").value.trim()});
       game=titleArena();
-      this.session=session;this.pending=null;this.lastHeld="";
+      this.session=session;this.pending=null;this.lastHeld="";this.openControls(session);
       byId("roomStatus").textContent="Sala "+session.code+" · aguardando o outro jogador";
       const stream=new EventSource("/events?session="+session.token);this.source=stream;
       stream.addEventListener("frame",e=>{if(this.session===session)onlineFrame(JSON.parse(e.data));});
@@ -25,14 +25,40 @@ const onlineRoom={
   exit(reason="Você saiu da sala."){
     const session=this.session;if(!session)return;
     this.source?.close();this.source=null;this.session=null;this.pending=null;this.sending=false;
+    this.socket?.close();this.socket=null;this.controlsReady=false;this.preview=null;
     this.request("leave",{},session).catch(()=>{});
     game=titleArena();bot=null;particles=[];shake=0;mapMenu();
     byId("roomStatus").textContent=reason;
+  },
+  openControls(session){
+    this.controlsReady=false;
+    const url=new URL("/controls",location.href);url.protocol=url.protocol==="https:"?"wss:":"ws:";
+    const socket=new WebSocket(url);this.socket=socket;
+    socket.onopen=()=>socket.send(JSON.stringify({token:session.token}));
+    socket.onmessage=e=>{if(this.session===session && e.data==="ready")this.controlsReady=true;};
+    socket.onclose=()=>{if(this.session===session){this.controlsReady=false;this.lastHeld="";}};
+  },
+  previewFighter(f){
+    const preview=this.preview;
+    if(!preview || !this.session || f!==game.f[this.session.side])return f;
+    const frame=1+Math.floor((performance.now()-preview.at)*.06);
+    if(f.move || f.stun || prone(f) || f.swingId!==preview.swingId || frame>14 || scene!=="fight" || game.stop){
+      this.preview=null;return f;
+    }
+    return {...f,move:preview.move,state:preview.state,crouch:preview.crouch,frame:Math.min(frame,preview.move.startup+preview.move.active)};
   },
   input(){
     const pad=readPad(0);pressed.clear();
     const heldKey=[pad.left,pad.right,pad.down].join();
     const now=performance.now(), edge=Object.entries(pad).some(([k,v])=>v&&!["left","right","down"].includes(k));
+    if((pad.light || pad.heavy) && !pad.special && !pad.super && !game.stop){
+      const side=this.session.side,f=game.f[side];
+      if(!f.move && !f.stun && !f.dash && !prone(f) && !this.preview){
+        const shadow={...f};
+        advanceFighter(shadow,game.f[1-side],pad,game.shots.slice());
+        if(shadow.move)this.preview={at:now,swingId:f.swingId,move:shadow.move,state:shadow.state,crouch:shadow.crouch};
+      }
+    }
     if(heldKey!==this.lastHeld || edge || now-this.lastSent>400){
       this.lastHeld=heldKey;this.lastSent=now;
       this.pending??={};
@@ -42,6 +68,9 @@ const onlineRoom={
     }
     if(!this.sending && this.pending){
       const packet=this.pending, session=this.session;this.pending=null;this.sending=true;
+      if(this.controlsReady && this.socket.readyState===WebSocket.OPEN){
+        this.socket.send(JSON.stringify(packet));this.sending=false;return;
+      }
       this.request("input",packet,session).catch(()=>{if(this.session===session)this.exit("Falha ao enviar controles.");})
         .finally(()=>{if(this.session===session)this.sending=false;});
     }
