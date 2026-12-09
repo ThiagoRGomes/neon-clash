@@ -1,24 +1,20 @@
-// O servidor apresenta os pares. Vídeo, áudio, comandos e HUD seguem por WebRTC.
+// O canal WebRTC troca comandos numerados por quadro e mensagens de round.
 const onlineRoom={
   busy:false,session:null,
   enter(join){
     if(this.busy || this.session)return;
     const status=byId("roomStatus");
-    if(!window.RTCPeerConnection || (!join && !byId("stage").captureStream)){
-      status.textContent="Este navegador não oferece o streaming necessário. Tente Chrome, Edge ou Firefox.";return;
+    if(!window.RTCPeerConnection){
+      status.textContent="Este navegador não oferece a conexão P2P necessária. Tente Chrome, Edge ou Firefox.";return;
     }
     this.busy=true;updateMode();status.textContent="Conectando à sala…";
-    if(!join && window.AudioContext){
-      audio??=new AudioContext();audio.resume().catch(()=>{});
-      this.audioOut=audio.createMediaStreamDestination();
-    }
     const url=new URL("/signal",location.href);url.protocol=location.protocol==="https:"?"wss:":"ws:";
     const socket=this.socket=new WebSocket(url);
     let queue=Promise.resolve();
-    socket.onopen=()=>socket.send(JSON.stringify({type:join?"join":"create",fighter:roster[Number(byId("p1").value)].id,code:byId("roomCode").value.trim()}));
+    socket.onopen=()=>socket.send(JSON.stringify({type:join?"join":"create",code:byId("roomCode").value.trim()}));
     socket.onmessage=e=>{
       queue=queue.then(()=>this.socket===socket && this.signal(JSON.parse(e.data))).catch(()=>{
-        if(this.socket===socket)this.exit("Falha ao negociar a transmissão.");
+        if(this.socket===socket)this.exit("Falha ao conectar os jogadores.");
       });
     };
     socket.onclose=e=>{if(this.socket===socket)this.exit(e.reason||"A conexão com a sala foi encerrada.");};
@@ -26,12 +22,23 @@ const onlineRoom={
   async signal(p){
     if(p.type==="error"){this.exit(p.message);return;}
     if(p.type==="room"){
-      this.busy=false;this.session={code:p.code,side:p.side};updateMode();
-      byId("roomStatus").textContent="Sala "+p.code+" · aguardando o outro jogador";return;
+      this.busy=false;this.session={code:p.code,side:p.side,picks:[null,null]};showLobby("Aguardando o outro jogador…");
+      return;
     }
     const host=this.session.side===0;
+    if(p.type==="select"){selection();return;}
+    if(p.type==="picks"){
+      this.session.picks=p.picks;
+      p.picks.forEach((id,i)=>{if(id)byId("p"+(i+1)).value=roster.findIndex(f=>f.id===id);});
+      if(p.picks.every(Boolean)){
+        if(host)mapMenu();else showLobby("O anfitrião está escolhendo o cenário…");
+      }else if(p.picks[this.session.side])showLobby("Lutador confirmado. Aguardando a escolha do adversário…");
+      else refreshPicks();
+      return;
+    }
     if(p.type==="paired"){
-      byId("roomStatus").textContent="Sala "+this.session.code+" · conectando a transmissão…";
+      byId("arenaPick").value=p.stage;
+      showLobby("Conectando os jogadores…");
       const pc=this.pc=new RTCPeerConnection({iceServers:p.iceServers});
       const socket=this.socket;
       const relay=data=>{if(this.pc===pc && socket.readyState===1)socket.send(JSON.stringify(data));};
@@ -42,31 +49,9 @@ const onlineRoom={
         if(this.pc===pc && pc.connectionState==="failed")this.exit("Conexão P2P perdida. Redes restritas podem precisar de TURN.");
       };
       if(host){
-        byId("p2").value=roster.findIndex(f=>f.id===p.fighter);
-        const stream=this.stream=byId("stage").captureStream(60);
-        if(this.audioOut)stream.addTrack(this.audioOut.stream.getAudioTracks()[0]);
-        for(const track of stream.getTracks()){
-          if(track.kind==="video")track.contentHint="motion";
-          const sender=pc.addTrack(track,stream);
-          if(track.kind==="video"){
-            const params=sender.getParameters();
-            if(params.encodings?.length){
-              params.encodings[0].maxBitrate=3500000;
-              params.encodings[0].maxFramerate=60;
-              params.degradationPreference="maintain-framerate";
-              await sender.setParameters(params).catch(()=>{});
-            }
-          }
-        }
-        this.bindChannel(pc.createDataChannel("duel"),pc);
+        this.bindChannel(pc.createDataChannel("rollback-v1"),pc);
         await pc.setLocalDescription(await pc.createOffer());relay({type:"offer",sdp:pc.localDescription.sdp});
       }else{
-        pc.ontrack=e=>{
-          if(this.pc!==pc)return;
-          if("jitterBufferTarget" in e.receiver)e.receiver.jitterBufferTarget=0;
-          const video=byId("guestVideo");video.srcObject=e.streams[0];video.muted=!sound;
-          video.play().catch(()=>{video.muted=true;video.play().catch(()=>{});});
-        };
         pc.ondatachannel=e=>this.bindChannel(e.channel,pc);
       }
       return;
@@ -90,73 +75,57 @@ const onlineRoom={
     const open=()=>{
       if(this.pc!==pc || this.connected)return;
       clearTimeout(this.timeout);this.connected=true;this.roundId=0;this.ready=[false,false];
-      this.lastView=-Infinity;this.lastPhase="";this.lastInput=-Infinity;this.lastHeld="";
-      this.remoteHeld={};this.edges={};this.total=[0,0];
-      if(this.session.side===0){tower=null;match();}
-      else{byId("guestVideo").hidden=false;screen("intro");message("TRANSMISSÃO","CONECTANDO","");}
+      this.total=[0,0];this.peerRound=0;this.ping=null;this.nextPing=0;this.drawCount=0;this.sampleAt=performance.now();
+      tower=null;match();
     };
     channel.onopen=open;
-    channel.onclose=()=>{if(this.pc===pc)this.exit("A transmissão terminou.");};
+    channel.onclose=()=>{if(this.pc===pc)this.exit("A conexão com o adversário terminou.");};
     channel.onmessage=e=>{
       if(this.pc!==pc || typeof e.data!=="string" || e.data.length>8192)return;
       let p;try{p=JSON.parse(e.data);}catch{return;}
       if(!p)return;
-      if(this.session.side===1){if(p.type==="view")this.display(p);return;}
-      if(p.type==="ready" && scene==="victory" && p.roundId===this.roundId){this.vote(1);return;}
-      if(p.type!=="input" || scene!=="fight" || p.roundId!==this.roundId)return;
-      this.lastInput=performance.now();
-      for(const k of ["left","right","down"])this.remoteHeld[k]=p.pad?.[k]===true;
-      for(const k of ["up","light","heavy","special","super","dash"])if(p.pad?.[k]===true)this.edges[k]=true;
+      if(p.type==="round" && Number.isInteger(p.id) && p.id>=this.roundId && p.id<=this.roundId+1)this.peerRound=p.id;
+      if(p.type==="frame" && p.id===this.roundId){
+        if(!this.rollback.receive(p.n,p.mask))this.exit("Sequência de comandos incompatível. Abra outra sala.");
+      }
+      if(p.type==="vote" && p.id===this.roundId)this.vote(1-this.session.side);
+      if(p.type==="ping")this.send({type:"pong",at:p.at});
+      if(p.type==="pong" && p.at===this.pingAt)this.ping=Math.round(performance.now()-p.at);
     };
     if(channel.readyState==="open")open();
   },
   send(packet){if(this.channel?.readyState==="open")this.channel.send(JSON.stringify(packet));},
-  input(){
-    const pad=readPad(0);pressed.clear();
-    const state=[pad.left,pad.right,pad.down].join();
-    const edge=["up","light","heavy","special","super","dash"].some(k=>pad[k]);
-    if(edge || state!==this.lastHeld || performance.now()-this.lastInput>150){
-      this.send({type:"input",pad,roundId:this.roundId});this.lastInput=performance.now();this.lastHeld=state;
-    }
+  startRound(){
+    this.roundId++;this.ready=[false,false];
+    this.rollback=new RollbackFight(game,this.session.side);
+    this.send({type:"round",id:this.roundId});
   },
-  pad(){
-    if(performance.now()-this.lastInput>600){this.remoteHeld={};this.edges={};}
-    const pad={...this.remoteHeld,...this.edges};if(!game.stop)this.edges={};return pad;
+  play(){
+    const rb=this.rollback,now=performance.now();
+    if(now>=this.nextPing){
+      const fps=Math.round(this.drawCount*1000/Math.max(1,now-this.sampleAt));
+      this.drawCount=0;this.sampleAt=now;
+      this.nextPing=now+1000;this.pingAt=now;this.send({type:"ping",at:now});
+      byId("status").textContent="P"+(this.session.side+1)+" · "+(this.ping===null?"Medindo ping":this.ping+" ms")+" · "+fps+" FPS · "+rb.corrected+" quadros recalculados";
+    }
+    if(this.peerRound>=this.roundId && rb.canStep){
+      const mask=packPad(readPad(0));
+      if(!game.stop)pressed.clear();
+      rb.step(mask);this.send({type:"frame",id:this.roundId,n:rb.frame,mask});
+    }
+    for(const hit of rb.impacts){spark(hit);tone(hit.blocked?190:hit.heavy?115:280);}
+    rb.impacts.length=0;hud();
+    if(rb.result!==null)finish(rb.result);
   },
   vote(side){
+    if(this.ready[side])return;
     this.ready[side]=true;
-    if(this.session.side===1){this.send({type:"ready",roundId:this.roundId});}
-    else if(this.ready.every(Boolean)){
-      this.total=livePoints();this.ready=[false,false];match();
+    if(side===this.session.side){
+      this.send({type:"vote",id:this.roundId});byId("next").disabled=true;byId("next").textContent="Aguardando adversário";
     }
-    if(scene==="victory" && this.ready[this.session.side]){
-      byId("next").disabled=true;byId("next").textContent="Aguardando adversário";
+    if(this.ready.every(Boolean) && scene==="victory"){
+      this.total=livePoints();match();
     }
-  },
-  sync(){
-    if(!this.connected || this.session.side!==0)return;
-    const changed=scene!==this.lastPhase;
-    if(!changed && performance.now()-this.lastView<100)return;
-    this.lastView=performance.now();this.lastPhase=scene;
-    this.send({type:"view",phase:scene,roundId:this.roundId,round,wins,stage:game.stage,time:game.time,tick:game.tick,
-      headline:byId("headline").textContent,points:livePoints(),players:game.f.map(f=>({
-        id:f.cfg.id,hp:f.hp,energy:f.energy,haste:f.haste,countUntil:f.countUntil,hitCount:f.hitCount,hitLabel:f.hitLabel
-      }))});
-  },
-  display(p){
-    if(!["intro","fight","round","victory"].includes(p.phase) || p.players?.length!==2)return;
-    const fighters=p.players.map(f=>({...f,cfg:roster.find(c=>c.id===f.id)}));
-    if(fighters.some(f=>!f.cfg))return;
-    const changed=scene!==p.phase || this.roundId!==p.roundId;
-    this.roundId=p.roundId;wins=p.wins;round=p.round;
-    if(changed){
-      screen(p.phase);byId("arenaName").textContent=stages.find(s=>s.id===p.stage)?.name||"";
-      if(scene==="intro"){this.ready=[false,false];message("SALA "+this.session.code+" · P2",p.headline,"");}
-      if(scene==="fight")byId("status").textContent="SALA "+this.session.code+" · P2";
-      if(scene==="round" || scene==="victory")message("",p.headline,"",scene==="victory"?"REVANCHE":null);
-      if(scene==="victory")this.scoreboard(fighters,p.points);
-    }
-    hud({f:fighters,time:p.time,tick:p.tick},p.points);
   },
   scoreboard(fighters,points){
     scoreRows(byId("roomScore").tBodies[0],fighters.map((f,i)=>["P"+(i+1)+" · "+f.cfg.name,points[i]]));
@@ -166,9 +135,7 @@ const onlineRoom={
     const pc=this.pc,socket=this.socket;this.pc=null;this.socket=null;
     clearTimeout(this.timeout);this.connected=false;this.session=null;this.busy=false;
     this.channel?.close();pc?.close();socket?.close();this.channel=null;
-    this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;
-    this.audioOut?.stream.getTracks().forEach(t=>t.stop());this.audioOut=null;
-    const video=byId("guestVideo");video.srcObject=null;video.hidden=true;
-    game=titleArena();bot=null;particles=[];shake=0;mapMenu();byId("roomStatus").textContent=reason;
+    this.rollback=null;
+    game=titleArena();bot=null;particles=[];shake=0;showLobby(reason);
   }
 };

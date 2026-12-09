@@ -69,7 +69,10 @@ function advanceFighter(f,enemy,pad,shots,threat=threatensGuard(f,enemy,shots)){
       f.swingId++;
       const basic=f.cfg.moves[moveKey];
       let move=basic||f.cfg[moveKey];
-      if(move.variants)move=move.variants[Math.floor(Math.random()*move.variants.length)];
+      if(move.variants){
+        f.randomState=(Math.imul(1664525,f.randomState)+1013904223)>>>0;
+        move=move.variants[Math.floor(f.randomState/4294967296*move.variants.length)];
+      }
       if(!grounded && move.air)move=move.air;
       if(f.haste && (basic || action==="special"))move={...move,startup:Math.max(1,Math.round(move.startup*.65)),recovery:Math.max(1,Math.round(move.recovery*.65))};
       f.chainStart=null;
@@ -121,8 +124,10 @@ function advanceRush(f){
 }
 function active(f){return f.move && f.frame>f.move.startup && f.frame<=f.move.startup+f.move.active;}
 class Fight{
-  constructor(left,right,{training=false}={}){
+  constructor(left,right,{training=false,seed=Math.floor(Math.random()*4294967296)}={}){
     this.f=[fighter(left,295,1),fighter(right,665,-1)];
+    this.f[0].randomState=seed>>>0;
+    this.f[1].randomState=(seed^0x9e3779b9)>>>0;
     this.training=training;
     this.arcadePoints=[0,0];
     this.regenDelay=0;

@@ -376,4 +376,8 @@ body:is([data-scene="ascent"],[data-scene="summit"]) #stage{aspect-ratio:960/456
 @media(prefers-reduced-motion:reduce){.tower-screen *,.tower-screen *:before{animation:none!important}}
 
 .arcade-score{color:#ffe38c;font:700 clamp(9px,1.15vw,13px)/1.2 Consolas,monospace;letter-spacing:.04em;white-space:pre-wrap;font-variant-numeric:tabular-nums;text-shadow:1px 1px 2px #180f1c}
-#guestVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#110e18;pointer-events:none}
+#lobby.overlay:not([hidden]){width:auto;flex-flow:column nowrap;align-items:center;justify-content:center;gap:12px}
+#lobby #roomStatus{width:auto;font-size:clamp(12px,2vw,16px)}
+#lobby #shareCode{font:700 clamp(24px,4vw,42px)/1 monospace;letter-spacing:.12em;color:var(--cyan)}
+#joinForm{display:flex;align-items:flex-end;gap:10px}
+#lobby #backLobby{width:auto;background:transparent;border:0;color:#e2ccd9;font-weight:700}

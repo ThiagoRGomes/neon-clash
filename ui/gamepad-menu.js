@@ -30,6 +30,6 @@ function menuConfirm(){
 }
 function menuBack(){
  if(scene==="pause"){proceed();return;}
- const id=({settings:"closeSettings",modes:"backTitle",select:"backModes",maps:onlineRoom.session?"leaveRoom":"backFighters"})[scene];
+ const id=({lobby:"backLobby",settings:"closeSettings",modes:"backTitle",select:"backModes",maps:onlineRoom.session?"leaveRoom":"backFighters"})[scene];
  if(id)byId(id).click();
 }

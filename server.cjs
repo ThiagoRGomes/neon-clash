@@ -62,10 +62,9 @@ signaling.on("connection",ws=>{
     try{p=JSON.parse(raw);}catch{return ws.close(1008);}
     if(binary || !p || typeof p!=="object")return ws.close(1008);
     if(!room){
-      if(!fighters.has(p.fighter))return ws.close(1008,"Lutador inválido.");
       if(p.type==="create" && rooms.size<100){
         let code;do{code=randomBytes(3).toString("hex").toUpperCase();}while(rooms.has(code));
-        room={code,players:[ws],fighter:p.fighter};rooms.set(code,room);side=0;
+        room={code,players:[ws],picks:[null,null],started:false};rooms.set(code,room);side=0;
         send(ws,{type:"room",code,side});return;
       }
       const target=rooms.get(String(p.code).toUpperCase());
@@ -73,11 +72,22 @@ signaling.on("connection",ws=>{
       room=target;side=1;peer=room.players[0];room.players.push(ws);
       clearTimeout(expire);peer.emit("paired");
       send(ws,{type:"room",code:room.code,side});
-      send(ws,{type:"paired",fighter:room.fighter,iceServers:iceServers()});
-      send(peer,{type:"paired",fighter:p.fighter,iceServers:iceServers()});return;
+      for(const player of room.players)send(player,{type:"select"});
+      return;
     }
     peer=room.players[1-side];
     if(!peer)return ws.close(1008);
+    if(!room.started){
+      if(p.type==="pick" && !room.picks[side] && fighters.has(p.fighter)){
+        room.picks[side]=p.fighter;
+        for(const player of room.players)send(player,{type:"picks",picks:room.picks});
+      }
+      if(p.type==="stage" && side===0 && room.picks.every(Boolean) && typeof p.stage==="string" && /^[a-z0-9-]+$/.test(p.stage) && publicFiles.has("assets/cenarios/"+p.stage+".png")){
+        room.started=true;
+        for(const player of room.players)send(player,{type:"paired",stage:p.stage,iceServers:iceServers()});
+      }
+      return;
+    }
     if((p.type===(side?"answer":"offer")) && typeof p.sdp==="string")send(peer,{type:p.type,sdp:p.sdp});
     else if(p.type==="ice" && typeof p.candidate?.candidate==="string")send(peer,{type:"ice",candidate:p.candidate});
     else ws.close(1008);

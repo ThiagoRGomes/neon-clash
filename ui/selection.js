@@ -12,7 +12,7 @@ function modeMenu(duel=false){
    b.onclick=()=>{
      if(id==="duel"){modeMenu(true);return;}
      if(id==="settings"){openControls();return;}
-     byId("mode").value=id;byId("roomStatus").textContent="";selection();
+     byId("mode").value=id;if(id==="online")showLobby();else selection();
    };list.append(b);
  }
  list.onkeydown=e=>{
@@ -48,15 +48,17 @@ function refreshPicks(){
  byId("opponentLabel").textContent=byId("mode").value==="cpu"?"CPU":"P2";
  for(const n of [1,2]){
    const idx=Number(byId("p"+n).value);
-   byId("name"+n).textContent=roster[idx].name;rosterArt(byId("portrait"+n),idx,false,n===2);
+   const pending=onlineRoom.session && n!==picker && !onlineRoom.session.picks[n-1];
+   byId("portrait"+n).style.visibility=pending?"hidden":"";
+   byId("name"+n).textContent=pending?"Escolhendo…":roster[idx].name;rosterArt(byId("portrait"+n),idx,false,n===2);
    byId(n===1?"side1":"opponent").setAttribute("aria-pressed",n===picker);
  }
  const side=picker===1?"P1":byId("opponentLabel").textContent;
  byId("pickerHint").textContent=pickLocked?"Escolha confirmada · Clique em outro retrato para trocar":"Selecionando "+side+" · Escolha um lutador ou sorteie";
  [...byId("rosterGrid").children].forEach((b,i)=>{
    const tags=[];
-   if(i===Number(byId("p1").value))tags.push("P1");
-   if(second && i===Number(byId("p2").value))tags.push(byId("opponentLabel").textContent);
+   if((!onlineRoom.session || picker===1 || onlineRoom.session.picks[0]) && i===Number(byId("p1").value))tags.push("P1");
+   if(second && (!onlineRoom.session || picker===2 || onlineRoom.session.picks[1]) && i===Number(byId("p2").value))tags.push(byId("opponentLabel").textContent);
    b.lastChild.textContent=tags.join(" / ");b.setAttribute("aria-pressed",i===Number(byId("p"+picker).value));
  });
 }
@@ -93,7 +95,7 @@ function initRoster(){
    const preview=()=>{byId("p"+picker).value=i;refreshPicks();};
    b.onpointerenter=e=>{if(!pickLocked && e.pointerType!=="touch")preview();};
    b.onfocus=()=>{if(!pickLocked)preview();};
-   b.onclick=()=>{preview();if(picker===1 && !byId("opponent").hidden){setPicker(2);focusPick();}else {pickLocked=true;refreshPicks();byId("pickMap").focus();}};
+   b.onclick=()=>{preview();if(!onlineRoom.session && picker===1 && !byId("opponent").hidden){setPicker(2);focusPick();}else {pickLocked=true;refreshPicks();byId("pickMap").focus();}};
    b.onkeydown=e=>{
      const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[e.code];
      if(step){e.preventDefault();grid.children[(i+step+grid.children.length)%grid.children.length].focus();}
@@ -104,7 +106,7 @@ function initRoster(){
  random.onclick=()=>rollSelection([...grid.children].slice(0,roster.length),i=>{
    byId("p"+picker).value=i;refreshPicks();
  },()=>{
-   if(picker===1 && !byId("opponent").hidden){setPicker(2);focusPick();}
+   if(!onlineRoom.session && picker===1 && !byId("opponent").hidden){setPicker(2);focusPick();}
    else byId("pickMap").click();
  });
  random.onkeydown=e=>{

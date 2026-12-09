@@ -5,8 +5,8 @@ const fs=require("node:fs");
 const path=require("node:path");
 const root=path.join(__dirname,"..");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
-const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(p=>p.startsWith("characters/")||["engine/score.js","engine/stages.js","engine/physics.js","engine/abilities.js","engine/fight.js","ai/bot.js","ai/tower.js","ui/camera.js"].includes(p));
-const {roster,Fight,Tower,uppercutPose,fightCamera,specialCamera}=vm.runInNewContext(scripts.map(p=>fs.readFileSync(path.join(root,p),"utf8")).join("\n")+"\n;({roster,Fight,Tower,uppercutPose,fightCamera,specialCamera})");
+const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(p=>p.startsWith("characters/")||["engine/score.js","engine/stages.js","engine/physics.js","engine/abilities.js","engine/fight.js","engine/rollback.js","ai/bot.js","ai/tower.js","ui/camera.js"].includes(p));
+const {roster,Fight,RollbackFight,unpackPad,Tower,uppercutPose,fightCamera,specialCamera}=vm.runInNewContext(scripts.map(p=>fs.readFileSync(path.join(root,p),"utf8")).join("\n")+"\n;({roster,Fight,RollbackFight,unpackPad,Tower,uppercutPose,fightCamera,specialCamera})");
 test("pontuação de round distingue perfect, dano mínimo e empate e só paga uma vez",()=>{
   for(const [lost,expected] of [[0,4000],[1,990]]){
     const game=new Fight(roster[0],roster[0]);
@@ -458,4 +458,33 @@ test("voadora cruza a arena e soma 25 de dano com nove acertos leves e o chute f
     }
     assert.deepEqual(damage,[2,2,2,2,2,2,2,2,2,7]);assert.equal(f.hitCount,10);assert.equal(f.y,floor);
   }
+});
+
+test("rollback reproduz o combate com atraso, sorteios, projéteis, hitstop e placar",()=>{
+  const andre=roster.find(f=>f.id==="andre"),bruno=roster.find(f=>f.id==="bruno");
+  const setup=()=>{const g=new Fight(andre,bruno,{seed:123456});g.f[0].x=449;g.f[1].x=487;return g;};
+  const reference=setup(),peers=[new RollbackFight(setup(),0),new RollbackFight(setup(),1)];
+  const pending=[[],[]],effects=[];
+  let frames=0;
+  for(let i=1;i<=1600 && reference.result()===null;i++){
+    const pads=[(i%47===1?64:0)|(i%37===0?16:0)|2,(i%57===2?64:0)|(i%27===0?32:0)|1];
+    reference.step(pads.map(unpackPad));effects.push(...reference.impacts);
+    for(const [side,p] of peers.entries()){
+      assert(p.step(pads[side]));pending[side].push([i,pads[1-side]]);
+      if(pending[side].length>(side?6:3))assert(p.receive(...pending[side].shift()));
+    }
+    frames=i;
+  }
+  const state=g=>JSON.stringify([g.f,g.shots.map(s=>({...s,owner:g.f.indexOf(s.owner)})),g.time,g.stop,g.winner,g.arcadePoints]);
+  assert(effects.length>0);
+  for(const [side,p] of peers.entries()){
+    for(const pair of pending[side])assert(p.receive(...pair));
+    assert.equal(state(p.game),state(reference));assert.equal(JSON.stringify(p.impacts),JSON.stringify(effects));
+    assert.equal(p.confirmed,frames);assert.equal(p.history.size,0);assert(p.corrected>0);
+  }
+});
+test("rollback limita a previsão e retoma com o comando confirmado",()=>{
+  const rb=new RollbackFight(new Fight(roster[0],roster[1]),0);
+  for(let i=0;i<12;i++)assert(rb.step(0));
+  assert(!rb.step(0));assert(!rb.receive(2,1));assert(rb.receive(1,1));assert(rb.step(0));
 });

@@ -1,13 +1,15 @@
-# Duelo online por streaming
+# Duelo online com rollback
 
-1. Abram o [Neon Clash](https://neon-clash-hl19.onrender.com/) e escolham **Duelo → Duelo online**. Cada pessoa escolhe seu lutador.
-2. Quem vai hospedar escolhe o cenário e clica em **Criar sala**. Envie ao amigo o código de seis caracteres.
-3. O convidado digita o código e clica em **Entrar na sala**. Cada pessoa usa seu teclado ou controle com o mapeamento de P1. O convidado comanda o segundo lutador.
-4. Deixe a aba do anfitrião visível durante a luta. Use **Som** para ouvir os efeitos. Os rounds avançam automaticamente. Os dois confirmam a revanche. Sair encerra a sala.
+1. Abram o [Neon Clash](https://neon-clash-hl19.onrender.com/) e escolham **Duelo → Duelo online**.
+2. Quem vai hospedar clica em **Criar sala**. Envie ao amigo o código de seis caracteres.
+3. O convidado escolhe **Entrar em uma sala**, digita o código e clica em **Entrar**. Quando os dois estiverem na sala, cada um confirma seu próprio lutador. Depois das duas confirmações, o anfitrião escolhe o cenário e inicia a luta. Cada pessoa usa seu teclado ou controle com o mapeamento de P1. O convidado comanda o segundo lutador.
+4. Mantenham as duas abas do jogo visíveis durante a luta. Use **Som** para ouvir os efeitos. Os rounds avançam automaticamente. Os dois confirmam a revanche. Sair encerra a sala.
 
 ## Como funciona
 
-O navegador do anfitrião executa a física, as colisões, os rounds e a pontuação. WebRTC transmite o canvas e os efeitos de áudio ao convidado. Um canal de dados leva os comandos ao anfitrião e envia os indicadores do HUD ao convidado. A captura inclui apenas o jogo. A latência percebida pelo convidado depende da rota entre os jogadores, do upload do anfitrião e da codificação e decodificação do vídeo.
+Cada navegador executa o combate a 60 passos por segundo, desenha os sprites e reproduz os sons. Os pares enviam comandos numerados por quadro em um canal WebRTC. Se um comando atrasa, o jogo prevê apenas as direções que estavam pressionadas. Quando o comando chega, o jogo corrige os quadros afetados. Acertos sonoros, pontuação e resultado são confirmados uma única vez. O sorteio do André usa a mesma semente nos dois lados.
+
+A faixa abaixo da arena mostra o ping de ida e volta, os FPS locais e o total de quadros recalculados no round. Quando faltam mais de 12 quadros de comandos, a simulação aguarda o adversário.
 
 ## Hospedar
 

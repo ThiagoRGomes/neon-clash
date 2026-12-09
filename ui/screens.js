@@ -8,13 +8,13 @@ let scene="title", debug=false, sound=false, audio, game=titleArena();
 let carriedPoints=[0,0];
 let bot, wins=[0,0], round=1, countdown=0, ticks=0, pausedFrom, tower=null, towerWon=false;
 function tone(frequency,duration=.075){
-  if(!audio || (!sound && !onlineRoom.audioOut))return;
+  if(!audio || !sound)return;
   const osc=audio.createOscillator(), gain=audio.createGain(), now=audio.currentTime;
   osc.type="triangle";osc.frequency.setValueAtTime(frequency,now);osc.frequency.exponentialRampToValueAtTime(frequency*.45,now+duration);
-  gain.gain.setValueAtTime(.12,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);if(sound)gain.connect(audio.destination);if(onlineRoom.audioOut)gain.connect(onlineRoom.audioOut);osc.start();osc.stop(now+duration);
+  gain.gain.setValueAtTime(.12,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(now+duration);
 }
 byId("sound").onclick=()=>{
-  audio??=new AudioContext();audio.resume();sound=!sound;byId("guestVideo").muted=!sound;byId("sound").textContent=sound?"♪  SOM ON":"♪  SOM OFF";byId("sound").setAttribute("aria-pressed",sound);tone(440);
+  audio??=new AudioContext();audio.resume();sound=!sound;byId("sound").textContent=sound?"♪  SOM ON":"♪  SOM OFF";byId("sound").setAttribute("aria-pressed",sound);tone(440);
 };
 for(const stage of stages)byId("arenaPick").add(new Option(stage.name,stage.id));
 initRoster();
@@ -43,23 +43,36 @@ function showStage(id){
 byId("arenaPick").onchange=()=>showStage(byId("arenaPick").value);
 function updateMode(){
  const mode=byId("mode").value, network=mode==="online";
- const locked=onlineRoom.busy || !!onlineRoom.session;
  const inputs=byId("localInputs");
  inputs.hidden=inputs.disabled=mode!=="local" || scene!=="select";
- byId("pickMap").textContent=mode==="tower"?"Iniciar torre":"Escolher cenário";
- byId("levelLabel").hidden=mode!=="cpu";byId("opponent").hidden=network || mode==="tower";
- byId("lobby").hidden=!network;byId("leaveRoom").hidden=!onlineRoom.session;
- for(const id of ["mode","p1","roomCode","arenaPick"])byId(id).disabled=locked;
- byId("backFighters").disabled=locked;
- for(const button of byId("mapChoices").children)button.disabled=locked;
- const offline=location.protocol==="file:";
- byId("fightBtn").textContent=network?"CRIAR SALA":mode==="training"?"INICIAR TREINO":"COMEÇAR LUTA";
- byId("fightBtn").disabled=network && (offline || locked);byId("joinRoom").disabled=offline || locked;
- byId("serverLink").hidden=!network || !offline;
- if(network && offline)byId("roomStatus").textContent="Para jogar online, inicie o servidor com node server.cjs e abra a versão de rede.";
+ byId("pickMap").textContent=network?"Confirmar lutador":mode==="tower"?"Iniciar torre":"Escolher cenário";
+ byId("levelLabel").hidden=mode!=="cpu";byId("opponent").hidden=mode==="tower";
+ byId("side1").disabled=byId("opponent").disabled=network;
+ byId("backFighters").textContent=byId("backModes").textContent=network?"Sair da sala":"Voltar";
+ byId("fightBtn").textContent=mode==="training"?"INICIAR TREINO":"COMEÇAR LUTA";
+ const offline=location.protocol==="file:", locked=onlineRoom.busy || !!onlineRoom.session;
+ for(const id of ["roomCode","joinRoom","createRoom","openJoin"])byId(id).disabled=offline || locked;
+ byId("serverLink").hidden=!offline;
 }
-
-byId("joinRoom").onclick=()=>onlineRoom.enter(true);
+function showLobby(status="",join=false){
+ screen("lobby");updateMode();
+ const session=onlineRoom.session;
+ byId("roomChoices").hidden=!!session || join;
+ byId("joinForm").hidden=!!session || !join;
+ byId("shareCode").hidden=!session;
+ byId("shareCode").textContent=session?"Sala "+session.code:"";
+ byId("roomStatus").textContent=location.protocol==="file:"?"Abra a versão de rede para jogar online.":status;
+ byId("backLobby").textContent=session?"Sair da sala":"Voltar";
+ byId(session?"backLobby":join?"roomCode":"createRoom").focus();
+}
+byId("createRoom").onclick=()=>onlineRoom.enter(false);
+byId("openJoin").onclick=()=>showLobby("",true);
+byId("joinForm").onsubmit=e=>{e.preventDefault();onlineRoom.enter(true);};
+byId("backLobby").onclick=()=>{
+ if(onlineRoom.session || onlineRoom.busy)onlineRoom.exit();
+ else if(!byId("joinForm").hidden)showLobby();
+ else modeMenu(true);
+};
 byId("leaveRoom").onclick=()=>onlineRoom.exit();
 initControls();
 function toggleDebug(){debug=!debug;byId("debugState").textContent=debug?"ON":"OFF";byId("debug").setAttribute("aria-pressed",debug);}
@@ -70,28 +83,31 @@ function screen(name){
  signal.hidden=!(scene==="intro" && name==="fight");
  byId("roomScore").hidden=true;
  scene=name;document.body.dataset.scene=name;clearPad();
+ byId("leaveRoom").hidden=!onlineRoom.session || ["select","maps","lobby"].includes(name);
  const actionHost=byId(name==="round" || name==="victory"?"resultActions":"message");
  if(byId("messageActions").parentElement!==actionHost)actionHost.append(byId("messageActions"));
  byId("restart").hidden=name!=="pause";byId("mainMenu").hidden=name!=="pause";
- byId("title").hidden=name!=="title";for(const id of ["modes","select","maps","settings","ascent","summit"])byId(id).hidden=name!==id;
+ byId("title").hidden=name!=="title";for(const id of ["modes","lobby","select","maps","settings","ascent","summit"])byId(id).hidden=name!==id;
  byId("hud").hidden=!["intro","fight","round","victory","pause"].includes(name);
  byId("message").hidden=!["intro","round","victory","pause"].includes(name);
- byId("status").textContent=({ascent:"SUBIDA DA TORRE",summit:"TORRE CONCLUÍDA",title:"AGUARDANDO JOGADORES",modes:"MODO DE JOGO",settings:"CONFIGURAÇÃO DE CONTROLES",select:"SELEÇÃO DE LUTADORES",maps:"SELEÇÃO DE CENÁRIO",intro:"PREPARANDO ROUND",fight:"EM COMBATE",round:"ROUND ENCERRADO",victory:"FIM DE PARTIDA",pause:"PAUSADO"})[name];
+ byId("status").textContent=({lobby:"SALA ONLINE",ascent:"SUBIDA DA TORRE",summit:"TORRE CONCLUÍDA",title:"AGUARDANDO JOGADORES",modes:"MODO DE JOGO",settings:"CONFIGURAÇÃO DE CONTROLES",select:"SELEÇÃO DE LUTADORES",maps:"SELEÇÃO DE CENÁRIO",intro:"PREPARANDO ROUND",fight:"EM COMBATE",round:"ROUND ENCERRADO",victory:"FIM DE PARTIDA",pause:"PAUSADO"})[name];
  if(name==="fight" && game.training)byId("status").textContent="TREINO · P2 REGENERA VIDA · ESPECIAL INFINITO";
 }
 byId("fightSignal").addEventListener("animationend",()=>{byId("fightSignal").hidden=true;});
 function mapMenu(){screen("maps");showStage(byId("arenaPick").value);updateMode();byId("mapChoices").querySelector('[aria-pressed="true"]').focus();}
-function selection(){tower=null;screen("select");showStage(byId("arenaPick").value);updateMode();setPicker(1);focusPick();}
+function selection(){tower=null;screen("select");showStage(byId("arenaPick").value);updateMode();setPicker((onlineRoom.session?.side??0)+1);focusPick();}
 function message(caption,headline,quote,button,change=false){
  byId("next").disabled=false;
  byId("caption").textContent=caption;byId("headline").textContent=headline;byId("quote").textContent=quote;byId("next").hidden=!button;byId("next").textContent=button||"";byId("change").hidden=!change;
  if(button)byId("next").focus();
 }
 function newRound(){
- if(onlineRoom.connected){onlineRoom.roundId++;onlineRoom.remoteHeld={};onlineRoom.edges={};}
  const configs=["p1","p2"].map(id=>roster[Number(byId(id).value)]);
  if(tower)configs[1]=tower.opponent;
- game=new Fight(...configs,{training:byId("mode").value==="training"});bot=tower?tower.createBot():byId("mode").value==="cpu"?new Bot(byId("level").selectedIndex):null;
+ const seed=onlineRoom.connected?(parseInt(onlineRoom.session.code,16)+Math.imul(onlineRoom.roundId+1,2654435761))>>>0:undefined;
+ game=new Fight(...configs,{training:byId("mode").value==="training",seed});
+ if(onlineRoom.connected)onlineRoom.startRound();
+ bot=tower?tower.createBot():byId("mode").value==="cpu"?new Bot(byId("level").selectedIndex):null;
  showStage(tower?tower.stage:byId("arenaPick").value);
  particles=[];shake=0;
  countdown=75;screen("intro");message(tower?tower.label:game.training?"TREINO":"MELHOR DE TRÊS","ROUND "+round,tower?"Contra "+tower.opponent.name:"");hud();tone(320);
@@ -112,7 +128,7 @@ function arcadeRecord(mode,score){
  return recordCache.get(key);
 }
 function livePoints(){
- return game.arcadePoints.map((p,i)=>p+carriedPoints[i]);
+ return (onlineRoom.rollback?.points??game.arcadePoints).map((p,i)=>p+carriedPoints[i]);
 }
 function winnerLabel(side){
  if(side<0)return "Empate";
@@ -187,14 +203,22 @@ function proceed(){
 }
 byId("start").onclick=()=>modeMenu();
 
-byId("backModes").onclick=()=>modeMenu(isDuel());byId("pickMap").onclick=()=>{
+byId("backModes").onclick=()=>onlineRoom.session?onlineRoom.exit():modeMenu(isDuel());byId("pickMap").onclick=()=>{
+ if(onlineRoom.session){
+   const fighter=roster[Number(byId("p"+picker).value)].id;
+   onlineRoom.socket.send(JSON.stringify({type:"pick",fighter}));
+   showLobby("Confirmando lutador…");return;
+ }
  if(byId("mode").value==="tower"){tower=new Tower(roster[Number(byId("p1").value)]);showAscent();}
  else mapMenu();
-};byId("backFighters").onclick=selection;
+};byId("backFighters").onclick=()=>onlineRoom.session?onlineRoom.exit():selection();
 byId("next").onclick=proceed;byId("change").onclick=selection;
 byId("fightBtn").onclick=()=>{
  const mode=byId("mode").value;
- if(mode==="online"){onlineRoom.enter(false);return;}
+ if(mode==="online"){
+   if(onlineRoom.session?.side===0){onlineRoom.socket.send(JSON.stringify({type:"stage",stage:byId("arenaPick").value}));showLobby("Preparando a arena…");}
+   return;
+ }
  tower=null;match();
 };
 byId("restart").onclick=match;
@@ -216,17 +240,14 @@ window.addEventListener("keydown",e=>{
 window.addEventListener("keyup",e=>held.delete(e.code));
 runLoop(()=>{
  pollControllers();
- if(onlineRoom.connected && onlineRoom.session.side===1){if(scene==="fight")onlineRoom.input();return;}
  if(onlineRoom.connected && scene==="round" && --countdown<=0){carriedPoints=livePoints();newRound();return;}
  if(scene==="pause")return;
  if(!game.focusMask){ticks++;ageEffects();}
  if(scene==="intro" && --countdown<=0){screen("fight");if(tower)byId("status").textContent=tower.label;tone(620);return;}
  if(scene!=="fight")return;
- const pads=[readPad(0),onlineRoom.connected?onlineRoom.pad():bot?bot.read(game.f[1],game.f[0]):readPad(1)];
+ if(onlineRoom.connected){onlineRoom.play();return;}
+ const pads=[readPad(0),bot?bot.read(game.f[1],game.f[0]):readPad(1)];
  if(!game.stop)pressed.clear();
  game.step(pads);game.impacts.forEach(hit=>{spark(hit);tone(hit.blocked?190:hit.heavy?115:280);});hud();
  const result=game.result();if(result!==null)finish(result);
-},()=>{
- if(onlineRoom.connected && onlineRoom.session.side===1)return;
- drawArena(game,debug,ticks);onlineRoom.sync();
-});
+},()=>{drawArena(game,debug,ticks);if(onlineRoom.connected)onlineRoom.drawCount++;});

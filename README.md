@@ -67,7 +67,7 @@ Segure para trás para defender no impacto, combine agachar + soco para um upper
 
 ## Por dentro do jogo
 
-O cliente usa JavaScript e Canvas 2D, sem etapa de build. O servidor Node.js conecta os jogadores da sala. No duelo online, o anfitrião simula a luta e transmite a arena e o som por WebRTC. O convidado controla o P2.
+O cliente usa JavaScript e Canvas 2D, sem etapa de build. O servidor Node.js conecta os jogadores da sala. No duelo online, os navegadores trocam comandos por WebRTC e desenham a luta localmente. O rollback corrige a simulação quando chega um comando diferente do previsto.
 
 | Pasta | Conteúdo |
 | --- | --- |

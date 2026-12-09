@@ -21,11 +21,22 @@ test("sala P2P pareia dois jogadores, isola a negociação e termina ao sair",{t
     return {ws,send:p=>ws.send(JSON.stringify(p)),next:()=>inbox.length?Promise.resolve(inbox.shift()):new Promise(r=>waiters.push(r))};
   }
   const host=await connect(),guest=await connect(),extra=await connect();
-  host.send({type:"create",fighter:"thiago"});
+  host.send({type:"create"});
   const room=await host.next();assert.equal(room.side,0);assert.match(room.code,/^[A-F0-9]{6}$/);
-  guest.send({type:"join",fighter:"nicolas",code:room.code});
+  guest.send({type:"join",code:room.code});
   assert.equal((await guest.next()).side,1);
-  assert.equal((await host.next()).fighter,"nicolas");assert.equal((await guest.next()).fighter,"thiago");
+  assert.equal((await host.next()).type,"select");assert.equal((await guest.next()).type,"select");
+  host.send({type:"stage",stage:"laje"}); // A seleção ainda está aberta.
+  guest.send({type:"pick",fighter:"nicolas"});
+  for(const player of [host,guest])assert.deepEqual((await player.next()).picks,[null,"nicolas"]);
+  guest.send({type:"pick",fighter:"joao"}); // Escolha já confirmada.
+  host.send({type:"pick",fighter:"thiago"});
+  for(const player of [host,guest])assert.deepEqual((await player.next()).picks,["thiago","nicolas"]);
+  guest.send({type:"stage",stage:"laje"});
+  host.send({type:"stage",stage:"augusta"});
+  for(const player of [host,guest]){
+    const start=await player.next();assert.equal(start.type,"paired");assert.equal(start.stage,"augusta");
+  }
   extra.send({type:"join",fighter:"joao",code:room.code});
   assert.equal((await once(extra.ws,"close"))[0],1008);
   for(const [source,target,packet] of [[host,guest,{type:"offer",sdp:"test-offer"}],[guest,host,{type:"answer",sdp:"test-answer"}],[guest,host,{type:"ice",candidate:{candidate:"test-candidate"}}]]){
