@@ -5,16 +5,16 @@ function titleArena(){
   return arena;
 }
 let scene="title", debug=false, sound=false, audio, game=titleArena();
-let carriedPoints=[0,0], networkPoints=[0,0];
+let carriedPoints=[0,0];
 let bot, wins=[0,0], round=1, countdown=0, ticks=0, pausedFrom, tower=null, towerWon=false;
 function tone(frequency,duration=.075){
-  if(!sound||!audio)return;
+  if(!audio || (!sound && !onlineRoom.audioOut))return;
   const osc=audio.createOscillator(), gain=audio.createGain(), now=audio.currentTime;
   osc.type="triangle";osc.frequency.setValueAtTime(frequency,now);osc.frequency.exponentialRampToValueAtTime(frequency*.45,now+duration);
-  gain.gain.setValueAtTime(.12,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(now+duration);
+  gain.gain.setValueAtTime(.12,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);if(sound)gain.connect(audio.destination);if(onlineRoom.audioOut)gain.connect(onlineRoom.audioOut);osc.start();osc.stop(now+duration);
 }
 byId("sound").onclick=()=>{
-  audio??=new AudioContext();audio.resume();sound=!sound;byId("sound").textContent=sound?"♪  SOM ON":"♪  SOM OFF";byId("sound").setAttribute("aria-pressed",sound);tone(440);
+  audio??=new AudioContext();audio.resume();sound=!sound;byId("guestVideo").muted=!sound;byId("sound").textContent=sound?"♪  SOM ON":"♪  SOM OFF";byId("sound").setAttribute("aria-pressed",sound);tone(440);
 };
 for(const stage of stages)byId("arenaPick").add(new Option(stage.name,stage.id));
 initRoster();
@@ -88,6 +88,7 @@ function message(caption,headline,quote,button,change=false){
  if(button)byId("next").focus();
 }
 function newRound(){
+ if(onlineRoom.connected){onlineRoom.roundId++;onlineRoom.remoteHeld={};onlineRoom.edges={};}
  const configs=["p1","p2"].map(id=>roster[Number(byId(id).value)]);
  if(tower)configs[1]=tower.opponent;
  game=new Fight(...configs,{training:byId("mode").value==="training"});bot=tower?tower.createBot():byId("mode").value==="cpu"?new Bot(byId("level").selectedIndex):null;
@@ -95,7 +96,7 @@ function newRound(){
  particles=[];shake=0;
  countdown=75;screen("intro");message(tower?tower.label:game.training?"TREINO":"MELHOR DE TRÊS","ROUND "+round,tower?"Contra "+tower.opponent.name:"");hud();tone(320);
 }
-function match(){carriedPoints=[tower?.score??0,0];wins=[0,0];round=1;newRound();}
+function match(){carriedPoints=[tower?.score??0,0];if(onlineRoom.connected)carriedPoints=onlineRoom.total.slice();wins=[0,0];round=1;newRound();}
 const recordCache=new Map();
 function arcadeRecord(mode,score){
  const key="neon-clash.hiscore."+mode;
@@ -111,7 +112,6 @@ function arcadeRecord(mode,score){
  return recordCache.get(key);
 }
 function livePoints(){
- if(onlineRoom.session)return networkPoints;
  return game.arcadePoints.map((p,i)=>p+carriedPoints[i]);
 }
 function winnerLabel(side){
@@ -119,18 +119,18 @@ function winnerLabel(side){
  const f=game.f[side];
  return f.cfg.name+" WIN"+(f.hp===f.cfg.hp?" · PERFECT":"");
 }
-function hud(){
- const points=livePoints(),mode=byId("mode").value;
+function hud(view=game,points=livePoints()){
+ const mode=byId("mode").value;
  const eligible=onlineRoom.session?points[onlineRoom.session.side]:mode==="local"?Math.max(...points):points[0];
- const record=game.training?0:arcadeRecord(mode,eligible);
- game.f.forEach((f,i)=>{
+ const record=view.training?0:arcadeRecord(mode,eligible);
+ view.f.forEach((f,i)=>{
    const el=byId(i?"rightHud":"leftHud");el.style.setProperty("--accent",i?"#ff85b9":"#70efdc");
    if(!el.firstChild)el.innerHTML="<div class='fighter-heading'><b class='player-tag'></b><span class='fighter-name'></span><span class='round-pips'></span></div><div class='arcade-score'></div><div class='hp'><b class='damage-trail' aria-hidden='true'></b><i></i></div><div class='meter' role='meter' aria-valuemin='0' aria-valuemax='100'><i></i></div><strong class='hit-counter' hidden></strong>";
    const [tag,name,pips]=el.firstChild.children;
    tag.textContent=i?(bot?"CPU":"P2"):"P1";name.textContent=f.cfg.name+(f.haste?" ⚡ "+Math.ceil(f.haste/60)+"s":"");
-   pips.textContent=game.training?"":"●".repeat(wins[i])+"○".repeat(2-wins[i]);
+   pips.textContent=view.training?"":"●".repeat(wins[i])+"○".repeat(2-wins[i]);
    const scoreLine=el.children[1];
-   scoreLine.hidden=!!game.training;
+   scoreLine.hidden=!!view.training;
    scoreLine.textContent="SCORE "+points[i].toLocaleString("pt-BR")+(i===0?"   HI-SCORE "+record.toLocaleString("pt-BR"):"");
    const bar=el.children[2], fill=bar.lastChild, trail=bar.firstChild, health=f.hp/f.cfg.hp;
    if(fill.dataset.health!==String(health)){
@@ -144,9 +144,9 @@ function hud(){
    el.children[3].setAttribute("aria-label","Especial de "+f.cfg.name);
    el.children[3].setAttribute("aria-valuenow",Math.round(f.energy));
    const counter=el.lastChild;
-   counter.hidden=!(game.tick<f.countUntil);
+   counter.hidden=!(view.tick<f.countUntil);
    if(!counter.hidden)counter.textContent=f.hitCount+" "+f.hitLabel;
- });byId("clock").textContent=game.training?"∞":String(Math.max(0,Math.ceil(game.time/60))).padStart(2,"0");
+ });byId("clock").textContent=view.training?"∞":String(Math.max(0,Math.ceil(view.time/60))).padStart(2,"0");
 }
 function finish(w){
  if(w>=0)wins[w]++;
@@ -166,7 +166,8 @@ function finish(w){
    byId("status").textContent=towerWon?(tower.last?"TORRE CONCLUÍDA":"ANDAR VENCIDO"):"FIM DA TORRE";
    button=towerWon&&!tower.last?"SUBIR ANDAR":"JOGAR TORRE NOVAMENTE";
  }
- resultMessage(w,button,victory);
+ resultMessage(w,onlineRoom.connected && !victory?null:button,victory && !onlineRoom.connected);
+ if(onlineRoom.connected){if(victory)onlineRoom.scoreboard(game.f,livePoints());else countdown=120;}
 }
 function resultMessage(winner,button,change=false){
  message("",winnerLabel(winner),"",button,change);
@@ -174,7 +175,7 @@ function resultMessage(winner,button,change=false){
 function pause(){if(!onlineRoom.session && (scene==="fight"||scene==="intro")){pausedFrom=scene;screen("pause");message("PAUSA","Jogo pausado","","CONTINUAR",game.training);}}
 function proceed(){
  if(onlineRoom.session){
-   if(scene==="victory")onlineRoom.request("rematch").catch(()=>onlineRoom.exit("A sala terminou."));
+   if(scene==="victory")onlineRoom.vote(onlineRoom.session.side);
    return;
  }
  if(scene==="victory" && tower){
@@ -215,13 +216,17 @@ window.addEventListener("keydown",e=>{
 window.addEventListener("keyup",e=>held.delete(e.code));
 runLoop(()=>{
  pollControllers();
- if(onlineRoom.session){if(!game.focusMask){ticks++;ageEffects();}if(scene==="fight")onlineRoom.input();return;}
+ if(onlineRoom.connected && onlineRoom.session.side===1){if(scene==="fight")onlineRoom.input();return;}
+ if(onlineRoom.connected && scene==="round" && --countdown<=0){carriedPoints=livePoints();newRound();return;}
  if(scene==="pause")return;
  if(!game.focusMask){ticks++;ageEffects();}
  if(scene==="intro" && --countdown<=0){screen("fight");if(tower)byId("status").textContent=tower.label;tone(620);return;}
  if(scene!=="fight")return;
- const pads=[readPad(0),bot?bot.read(game.f[1],game.f[0]):readPad(1)];
+ const pads=[readPad(0),onlineRoom.connected?onlineRoom.pad():bot?bot.read(game.f[1],game.f[0]):readPad(1)];
  if(!game.stop)pressed.clear();
  game.step(pads);game.impacts.forEach(hit=>{spark(hit);tone(hit.blocked?190:hit.heavy?115:280);});hud();
  const result=game.result();if(result!==null)finish(result);
-},()=>drawArena(game,debug,ticks));
+},()=>{
+ if(onlineRoom.connected && onlineRoom.session.side===1)return;
+ drawArena(game,debug,ticks);onlineRoom.sync();
+});

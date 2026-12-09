@@ -281,7 +281,7 @@ function drawArena(fight,debug,t){
     }
     ctx.save();
     if(f.state!=="defeat" && invulnerable(f) && Math.floor(fight.tick/4)%2)ctx.globalAlpha=.35;
-    outlinedFighter(ctx,onlineRoom.previewFighter(f),t);
+    outlinedFighter(ctx,f,t);
     ctx.restore();
     if(fight.focusMask & (1<<fight.f.indexOf(f)))glint(ctx,f.x+f.face*f.cfg.width*.38,f.y-f.cfg.height*.8,13+3*Math.cos(fight.stop*.22),"#ffffde");
     drawAbilityEffects(ctx,f,camera,fight.tick);

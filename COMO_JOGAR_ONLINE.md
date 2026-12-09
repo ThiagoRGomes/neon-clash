@@ -1,29 +1,21 @@
-# Jogar pela rede
+# Duelo online por streaming
 
-A seleção oferece treino contra CPU, torre solo, versus local e duelo por sala. A torre sorteia os outros seis lutadores. Cada andar é uma melhor de três rounds. A CPU decide mais rápido a cada vitória.
+1. Abram o [Neon Clash](https://neon-clash-hl19.onrender.com/) e escolham **Duelo → Duelo online**. Cada pessoa escolhe seu lutador.
+2. Quem vai hospedar escolhe o cenário e clica em **Criar sala**. Envie ao amigo o código de seis caracteres.
+3. O convidado digita o código e clica em **Entrar na sala**. Cada pessoa usa seu teclado ou controle com o mapeamento de P1. O convidado comanda o segundo lutador.
+4. Deixe a aba do anfitrião visível durante a luta. Use **Som** para ouvir os efeitos. Os rounds avançam automaticamente. Os dois confirmam a revanche. Sair encerra a sala.
 
-## Iniciar o servidor
+## Como funciona
 
-Com Node.js 20 ou superior, execute na pasta do jogo:
+O navegador do anfitrião executa a física, as colisões, os rounds e a pontuação. WebRTC transmite o canvas e os efeitos de áudio ao convidado. Um canal de dados leva os comandos ao anfitrião e envia os indicadores do HUD ao convidado. A captura inclui apenas o jogo. A latência percebida pelo convidado depende da rota entre os jogadores, do upload do anfitrião e da codificação e decodificação do vídeo.
 
-```sh
-npm ci
-node server.cjs
-```
+## Hospedar
 
-Abra `http://localhost:8080` nesse computador. Em outro aparelho na mesma rede, abra o endereço IP local do computador servidor com a porta 8080. Os modos de teclado local também funcionam abrindo `index.html` diretamente.
+Com Node.js e npm instalados, rode `npm ci` e `npm start`. Abra `http://localhost:8080` para testes locais. Para acesso público, sirva por HTTPS e permita o upgrade para WebSocket em `/signal`. Use uma instância do servidor para manter as salas em memória. O processo aceita `PORT` e `HOST`.
 
-## Entrar em um duelo
+Por padrão a negociação usa STUN e tenta uma rota direta. Para redes que bloqueiam essa rota, configure um serviço TURN compatível com credenciais temporárias por HMAC (por exemplo, coturn com `use-auth-secret`). Defina no ambiente do servidor:
 
-1. Cada jogador abre o jogo pelo endereço do mesmo servidor, escolhe **2 jogadores · Online** e seleciona seu lutador.
-2. Um jogador cria a sala e passa o código de seis caracteres ao amigo.
-3. O amigo digita o código e escolhe **Entrar na sala**. Ambos usam WASD e os golpes de P1 no próprio teclado.
-4. O servidor controla a física, o timer, o K.O. e o placar. Os rounds avançam automaticamente. Para uma revanche, os dois confirmam. **Sair da sala** encerra o duelo para ambos.
+- `TURN_URLS` com os endereços do seu relay separados por vírgula, por exemplo `turn:relay.example.org:3478,turns:relay.example.org:5349?transport=tcp`.
+- `TURN_SECRET` com o segredo compartilhado configurado no relay. Cada navegador recebe uma credencial temporária de duas horas. Guarde o segredo apenas no servidor.
 
-## Publicação futura
-
-A hospedagem deve executar `node server.cjs` em um processo persistente e aceitar conexões HTTP de longa duração (Server-Sent Events). Os arquivos do jogo e as salas são servidos pela mesma origem. O servidor aceita a porta fornecida em `PORT` e, opcionalmente, a interface em `HOST`. Para uma URL pública, use HTTPS pelo serviço de hospedagem e desative buffering do fluxo `/events` no proxy. As salas ficam na memória de uma única instância. Reiniciar o processo encerra as partidas em andamento.
-
-## Verificação
-
-Execute `node --test` na pasta do jogo. O teste de rede inicia um servidor temporário em loopback e conecta dois clientes independentes.
+Execute `npm test` para verificar a simulação local e o protocolo das salas.
