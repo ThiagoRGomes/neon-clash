@@ -42,6 +42,16 @@ test("sala P2P pareia dois jogadores, isola a negociação e termina ao sair",{t
   for(const [source,target,packet] of [[host,guest,{type:"offer",sdp:"test-offer"}],[guest,host,{type:"answer",sdp:"test-answer"}],[guest,host,{type:"ice",candidate:{candidate:"test-candidate"}}]]){
     source.send(packet);assert.deepEqual(await target.next(),packet);
   }
+  guest.send({type:"finished",round:3});
+  guest.send({type:"reselect",round:3});
+  host.send({type:"finished",round:3});
+  for(const player of [host,guest])assert.equal((await player.next()).type,"select");
+  host.send({type:"pick",fighter:"andre"});
+  for(const player of [host,guest])assert.deepEqual((await player.next()).picks,["andre",null]);
+  guest.send({type:"pick",fighter:"bruno"});
+  for(const player of [host,guest])assert.deepEqual((await player.next()).picks,["andre","bruno"]);
+  host.send({type:"stage",stage:"laje"});
+  for(const player of [host,guest])assert.equal((await player.next()).stage,"laje");
   guest.send({type:"input",pad:{light:true}});
   assert.equal((await once(guest.ws,"close"))[0],1008);
   assert.equal((await host.next()).type,"error");

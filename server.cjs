@@ -77,6 +77,17 @@ signaling.on("connection",ws=>{
     }
     peer=room.players[1-side];
     if(!peer)return ws.close(1008);
+    if(p.type==="finished" || p.type==="reselect"){
+      if(!room.started || !Number.isSafeInteger(p.round) || p.round<1)return;
+      room.finished??=[0,0];
+      if(p.type==="finished")room.finished[side]=Math.max(room.finished[side],p.round);
+      else if(room.finished[side]===p.round)room.reselect=p.round;
+      if(room.reselect && room.finished.every(n=>n===room.reselect)){
+        room.started=false;room.finished=null;room.reselect=null;room.picks=[null,null];
+        for(const player of room.players)send(player,{type:"select"});
+      }
+      return;
+    }
     if(!room.started){
       if(p.type==="pick" && !room.picks[side] && fighters.has(p.fighter)){
         room.picks[side]=p.fighter;

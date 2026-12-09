@@ -26,7 +26,10 @@ const onlineRoom={
       return;
     }
     const host=this.session.side===0;
-    if(p.type==="select"){selection();return;}
+    if(p.type==="select"){
+      if(this.connected)this.total=livePoints();
+      this.session.picks=[null,null];selection();return;
+    }
     if(p.type==="picks"){
       this.session.picks=p.picks;
       p.picks.forEach((id,i)=>{if(id)byId("p"+(i+1)).value=roster.findIndex(f=>f.id===id);});
@@ -38,6 +41,7 @@ const onlineRoom={
     }
     if(p.type==="paired"){
       byId("arenaPick").value=p.stage;
+      if(this.connected){match();return;}
       showLobby("Conectando os jogadores…");
       const pc=this.pc=new RTCPeerConnection({iceServers:p.iceServers});
       const socket=this.socket;
@@ -121,11 +125,17 @@ const onlineRoom={
     if(this.ready[side])return;
     this.ready[side]=true;
     if(side===this.session.side){
+      byId("change").disabled=true;
       this.send({type:"vote",id:this.roundId});byId("next").disabled=true;byId("next").textContent="Aguardando adversário";
     }
     if(this.ready.every(Boolean) && scene==="victory"){
       this.total=livePoints();match();
     }
+  },
+  changeFighters(){
+    if(scene!=="victory" || this.ready[this.session.side])return;
+    byId("next").disabled=true;byId("change").disabled=true;
+    this.socket.send(JSON.stringify({type:"reselect",round:this.roundId}));
   },
   scoreboard(fighters,points){
     scoreRows(byId("roomScore").tBodies[0],fighters.map((f,i)=>["P"+(i+1)+" · "+f.cfg.name,points[i]]));

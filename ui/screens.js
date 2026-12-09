@@ -98,6 +98,7 @@ function mapMenu(){screen("maps");showStage(byId("arenaPick").value);updateMode(
 function selection(){tower=null;screen("select");showStage(byId("arenaPick").value);updateMode();setPicker((onlineRoom.session?.side??0)+1);focusPick();}
 function message(caption,headline,quote,button,change=false){
  byId("next").disabled=false;
+ byId("change").disabled=false;
  byId("caption").textContent=caption;byId("headline").textContent=headline;byId("quote").textContent=quote;byId("next").hidden=!button;byId("next").textContent=button||"";byId("change").hidden=!change;
  if(button)byId("next").focus();
 }
@@ -182,8 +183,13 @@ function finish(w){
    byId("status").textContent=towerWon?(tower.last?"TORRE CONCLUÍDA":"ANDAR VENCIDO"):"FIM DA TORRE";
    button=towerWon&&!tower.last?"SUBIR ANDAR":"JOGAR TORRE NOVAMENTE";
  }
- resultMessage(w,onlineRoom.connected && !victory?null:button,victory && !onlineRoom.connected);
- if(onlineRoom.connected){if(victory)onlineRoom.scoreboard(game.f,livePoints());else countdown=120;}
+ resultMessage(w,onlineRoom.connected && !victory?null:button,victory);
+ if(onlineRoom.connected){
+   if(victory){
+     onlineRoom.scoreboard(game.f,livePoints());
+     onlineRoom.socket.send(JSON.stringify({type:"finished",round:onlineRoom.roundId}));
+   }else countdown=120;
+ }
 }
 function resultMessage(winner,button,change=false){
  message("",winnerLabel(winner),"",button,change);
@@ -212,7 +218,8 @@ byId("backModes").onclick=()=>onlineRoom.session?onlineRoom.exit():modeMenu(isDu
  if(byId("mode").value==="tower"){tower=new Tower(roster[Number(byId("p1").value)]);showAscent();}
  else mapMenu();
 };byId("backFighters").onclick=()=>onlineRoom.session?onlineRoom.exit():selection();
-byId("next").onclick=proceed;byId("change").onclick=selection;
+byId("next").onclick=proceed;
+byId("change").onclick=()=>onlineRoom.connected?onlineRoom.changeFighters():selection();
 byId("fightBtn").onclick=()=>{
  const mode=byId("mode").value;
  if(mode==="online"){
