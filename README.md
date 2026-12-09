@@ -47,7 +47,7 @@ Na torre, cada rival recebe o jogador em sua arena. Nos duelos e no treino é po
 | André | UEMG · Frutal |
 | Jhonny | Roda de Capoeira |
 
-**André** sorteia um de três poderes a cada uso. A balança levanta o rival e o protesto atinge quem estiver perto; ambos ficam disponíveis assim que termina a recuperação do golpe. O Vade Mecum derruba até na defesa e tem recarga de dois segundos. O energético acelera o deslocamento e encurta a preparação e a recuperação dos ataques por seis segundos de combate.
+**André** alterna entre balança, protesto e Vade Mecum. Outro ataque reinicia a sequência. A balança levanta o rival e o protesto atinge quem estiver perto; ambos ficam disponíveis assim que termina a recuperação do golpe. O Vade Mecum derruba até na defesa e tem recarga de dois segundos. O energético acelera o deslocamento e encurta a preparação e a recuperação dos ataques por seis segundos de combate.
 
 **Jhonny** usa a meia-lua em pé ou mergulha em diagonal ao ativá-la no ar. Seu especial começa com uma voadora. Um acerto limpo abre a sequência de quatro chutes adicionais.
 
@@ -63,7 +63,7 @@ Na torre, cada rival recebe o jogador em sua arena. Nos duelos e no treino é po
 
 Nos menus, navegue com o direcional ou analógico, confirme com **A / ×** e volte com **B / ○**. Em **Controles**, escolha o dispositivo e o jogador, selecione um comando e pressione a nova tecla ou botão. Os ajustes ficam salvos no navegador. O remapeamento do controle vale para a luta.
 
-Segure para trás para defender no impacto, combine agachar + soco para um uppercut ou chute durante o pulo para uma voadora. A tecla **H** mostra as caixas de ataque e colisão.
+Segure **E** (P1), **I** (P2) ou **L1/LB** (controle) para defender, combine agachar + soco para um uppercut ou chute durante o pulo para uma voadora. A tecla **H** mostra as caixas de ataque e colisão.
 
 ## Por dentro do jogo
 

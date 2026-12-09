@@ -1,5 +1,6 @@
-// Os três bits inferiores são direções mantidas. Os demais são toques únicos.
-const rollbackKeys=["left","right","down","up","light","heavy","special","super","dash"];
+// Direções horizontais, agachar e defesa permanecem ativos na previsão.
+const rollbackKeys=["left","right","down","up","light","heavy","special","super","dash","guard"];
+const heldMask=7|(1<<rollbackKeys.indexOf("guard"));
 const rollbackWindow=12;
 function packPad(pad){
   return rollbackKeys.reduce((mask,key,i)=>mask|(pad[key]?1<<i:0),0);
@@ -31,16 +32,16 @@ class RollbackFight{
     const item=this.history.get(n);
     item.before=copyFight(this.game);
     const previous=this.history.get(n-1)?.used??this.lastRemote;
-    item.used=this.remote.get(n)??(previous&7);
+    item.used=this.remote.get(n)??(previous&heldMask);
     const pads=[unpackPad(item.local),unpackPad(item.used)];
     if(this.side===1)pads.reverse();
     this.game.step(pads);
-    item.impacts=this.game.impacts;item.result=this.game.result();item.points=this.game.arcadePoints.slice();
+    item.ko=this.game.f.some(f=>f.hp===0);item.impacts=this.game.impacts;item.result=this.game.result();item.points=this.game.arcadePoints.slice();
   }
   receive(n,mask){
     if(this.result!==null)return true;
     // Canal confiável e ordenado. Limita também o histórico de um par adiantado.
-    if(n!==this.received+1 || n>this.frame+rollbackWindow || !Number.isInteger(mask) || mask<0 || mask>511)return false;
+    if(n!==this.received+1 || n>this.frame+rollbackWindow || !Number.isInteger(mask) || mask<0 || mask>=2**rollbackKeys.length)return false;
     this.received=n;this.remote.set(n,mask);
     const past=this.history.get(n);
     if(past && past.used!==mask){
@@ -53,7 +54,7 @@ class RollbackFight{
   confirm(){
     while(this.confirmed<Math.min(this.received,this.frame)){
       const n=++this.confirmed,item=this.history.get(n);
-      this.lastRemote=item.used;this.points=item.points;
+      this.ko=item.ko;this.lastRemote=item.used;this.points=item.points;
       this.impacts.push(...item.impacts);this.result=item.result;
       this.history.delete(n);this.remote.delete(n);
       if(this.result!==null){

@@ -25,4 +25,8 @@ test("controle físico e cópia virtual não acionam os dois lutadores por padr�
   devices.splice(1);devices[0].buttons[2].pressed=false;input.clearPad();hits();
   mode.value="cpu";hits();devices[0].buttons[2].pressed=true;
   assert.deepEqual(hits(),[true,false]);
+  devices[0].buttons[4].pressed=true;input.pollControllers();
+  assert.equal(input.readPad(0).guard,true);
+  devices[0].buttons[4].pressed=false;input.pollControllers();
+  assert.equal(input.readPad(0).guard,false);
 });

@@ -133,7 +133,7 @@ test("queda forte, defesa, recuperação e K.O. em todos os lutadores",()=>{
       if(lethal)target.hp=1;
       const hp=target.hp, states=new Set();
       for(let frame=0;frame<250;frame++){
-        game.step([frame===0?action:{}, blocked?{right:true}:{}]);
+        game.step([frame===0?action:{}, blocked?{guard:true}:{}]);
         states.add(target.state);
       }
       assert(target.hp<hp,cfg.id+" deve receber o golpe");
@@ -228,7 +228,7 @@ test("a barrigada avança, quebra a guarda, reduz o dano bloqueado e derruba uma
     const game=new Fight(cfg,cfg),[f,t]=game.f;f.x=480;t.x=f.x+face*128;
     let impacts=0,fall=false;
     for(let n=0;n<85;n++){
-      const guard=blocked && Math.abs(t.x-f.x)<62?{[face>0?"right":"left"]:true}:{};
+      const guard=blocked && Math.abs(t.x-f.x)<62?{guard:true}:{};
       game.step([n===0?{special:true}:{},guard]);
       impacts+=game.impacts.length;fall ||= t.state==="fall";
     }
@@ -304,7 +304,7 @@ test("o foco de especial aproxima a câmera do autor e volta ao plano da luta",(
 test("contador separa hits, combos verdadeiros, recuperação e bloqueios",()=>{
   for(const side of [0,1]){
     const g=new Fight(roster[0],roster[1]),f=g.f[side],t=g.f[1-side];
-    const step=(guard=false)=>{const pads=[{},{}];if(guard)pads[1-side]={[t.face===1?"left":"right"]:true};g.step(pads);};
+    const step=(guard=false)=>{const pads=[{},{}];if(guard)pads[1-side]={guard:true};g.step(pads);};
     const hit=(id,guard=false)=>{
       while(g.stop)step();
       g.shots.push({owner:f,x:t.x-8,y:t.y-55,w:16,h:16,v:f.face,age:0,kind:"special",m:{damage:1,push:0,stagger:4,swingId:id}});
@@ -401,7 +401,7 @@ test("as três variações de André têm efeitos e recargas próprios",()=>{
     a.x=400;b.x=445;
     game.step([{special:true},{}]);
     assert.equal(a.cd,variant.effect==="lawBook"?cfg.cooldown:0);
-    while(!game.impacts.length && a.move)game.step([{},variant.effect==="lawBook"?{right:true}:{}]);
+    while(!game.impacts.length && a.move)game.step([{},variant.effect==="lawBook"?{guard:true}:{}]);
     assert(b.hp<cfg.hp);
     if(variant.effect==="scales"){assert(b.vy<0);assert.notEqual(b.state,"fall");}
     if(variant.effect==="lawBook"){assert(game.impacts[0].blocked);assert.equal(b.state,"fall");}
@@ -422,7 +422,7 @@ test("meia-lua aérea desce em diagonal e a voadora bloqueada não inicia a sequ
   g.step([{special:true},{}]);assert.equal(f.move.effect,"diveCrescent");
   for(let i=0;i<10;i++)g.step([{},{}]);assert(f.x>x && f.y>y);
   const duel=new Fight(cfg,cfg),[a,b]=duel.f;a.x=400;b.x=450;a.energy=100;
-  let hits=0;for(let i=0;i<150;i++){duel.step([i===0?{super:true}:{},{right:true}]);hits+=duel.impacts.length;}
+  let hits=0;for(let i=0;i<150;i++){duel.step([i===0?{super:true}:{},{guard:true}]);hits+=duel.impacts.length;}
   assert.equal(hits,1);assert.equal(a.chainStart,null);assert.equal(b.receivedHits,0);
 });
 
@@ -509,4 +509,26 @@ test("três socos de Felipe no canto derrubam e protegem a recuperação",()=>{
   const hp=b.hp;
   for(let i=0;i<18;i++)g.step([{light:true,right:true},{}]);
   assert.equal(b.hp,hp);
+});
+
+test("recuar permite receber dano e a defesa dedicada bloqueia parada ou agachada",()=>{
+  for(const down of [false,true])for(const guard of [false,true]){
+    const g=new Fight(roster[0],roster[0]),[a,b]=g.f;
+    a.x=890;b.x=932;
+    for(let i=0;i<20 && !g.impacts.length;i++)g.step([i===0?{light:true}:{},{right:true,guard,down}]);
+    assert.equal(g.impacts[0]?.blocked,guard);
+  }
+});
+test("o golpe letal permanece no impacto e a vitória só aparece no resultado",()=>{
+  const g=new Fight(roster[0],roster[0]),[a,b]=g.f;a.x=440;b.x=487;b.hp=1;
+  for(let i=0;i<30 && g.winner===null;i++)g.step([i===0?{light:true}:{},{}]);
+  assert.equal(g.winner,0);assert.equal(a.state,"light");assert(a.move);
+  for(let i=0;i<250 && g.result()===null;i++){assert.notEqual(a.state,"win");g.step([{},{}]);}
+  assert.equal(g.result(),0);assert.equal(a.state,"win");
+});
+
+test("rollback prevê defesa mantida e corrige a soltura atrasada",()=>{
+  const g=new Fight(roster[0],roster[1]),rb=new RollbackFight(g,0);
+  rb.receive(1,512);rb.step(0);rb.step(0);assert.equal(g.f[1].guard,true);
+  rb.receive(2,0);assert.equal(g.f[1].guard,false);assert(rb.corrected>0);
 });

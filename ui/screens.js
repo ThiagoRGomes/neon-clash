@@ -57,7 +57,7 @@ function updateMode(){
  byId("serverLink").hidden=!offline;
 }
 function showLobby(status="",join=false){
- screen("lobby");updateMode();
+ screen("lobby");updateMode();byId("arenaName").textContent="SALA ONLINE";
  const session=onlineRoom.session;
  byId("roomChoices").hidden=!!session || join;
  byId("joinForm").hidden=!!session || !join;
@@ -263,4 +263,9 @@ runLoop(()=>{
  if(!game.stop)pressed.clear();
  game.step(pads);game.impacts.forEach(hit=>{spark(hit);tone(hit.blocked?190:hit.heavy?115:280);});hud();
  const result=game.result();if(result!==null)finish(result);
-},()=>{drawArena(game,debug,ticks);if(onlineRoom.connected)onlineRoom.drawCount++;});
+},()=>{
+ const ko=onlineRoom.connected?onlineRoom.rollback?.ko:game.winner!==null && game.f.some(f=>f.hp===0);
+ byId("koSignal").hidden=scene!=="fight" || !ko;
+ if(scene!=="lobby")drawArena(game,debug,ticks);
+ if(onlineRoom.connected)onlineRoom.drawCount++;
+});

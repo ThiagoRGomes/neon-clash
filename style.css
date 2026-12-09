@@ -405,3 +405,6 @@ body:is([data-scene="ascent"],[data-scene="summit"]) #stage{aspect-ratio:960/456
   #settings .control-tools,#settings #bindingList{grid-template-columns:repeat(2,minmax(0,1fr))}
   #localInputs:not([hidden]){width:100%;gap:6px}
 }
+
+#lobby.overlay{background:linear-gradient(90deg,#18102166,#201227bb 50%,#18102166),url("assets/menu/rivais.png") center/cover no-repeat}
+#koSignal{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;color:#ffda65;font:italic 1000 clamp(48px,9vw,120px)/1 Impact,"Arial Black",sans-serif;text-shadow:3px 4px #9d3448,6px 7px #251426}

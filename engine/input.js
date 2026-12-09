@@ -1,6 +1,6 @@
 const defaultBindings = [
-  {left:"KeyA",right:"KeyD",up:"KeyW",down:"KeyS",light:"KeyF",heavy:"KeyG",special:"KeyR",super:"KeyT",dash:"ShiftLeft"},
-  {left:"ArrowLeft",right:"ArrowRight",up:"ArrowUp",down:"ArrowDown",light:"KeyK",heavy:"KeyL",special:"KeyO",super:"KeyP",dash:"ShiftRight"}
+  {left:"KeyA",right:"KeyD",up:"KeyW",down:"KeyS",light:"KeyF",heavy:"KeyG",special:"KeyR",super:"KeyT",dash:"ShiftLeft",guard:"KeyE"},
+  {left:"ArrowLeft",right:"ArrowRight",up:"ArrowUp",down:"ArrowDown",light:"KeyK",heavy:"KeyL",special:"KeyO",super:"KeyP",dash:"ShiftRight",guard:"KeyI"}
 ];
 const bindings=defaultBindings.map(map=>({...map}));
 const bindingsKey="neon-clash.keyboard.v1";
@@ -9,6 +9,13 @@ function usableKey(code){
 }
 try{
  const stored=JSON.parse(localStorage.getItem(bindingsKey));
+ if(stored){
+   const used=new Set(stored.flatMap(map=>Object.values(map)));
+   for(const [i,map] of stored.entries())if(map.guard===undefined){
+     map.guard=[defaultBindings[i].guard,..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(c=>"Key"+c)].find(k=>usableKey(k)&&!used.has(k));
+     used.add(map.guard);
+   }
+ }
  const keys=defaultBindings.flatMap((map,i)=>Object.keys(map).map(action=>stored?.[i]?.[action]));
  if(keys.every(usableKey) && new Set(keys).size===keys.length){
    bindings.forEach((map,i)=>{for(const action of Object.keys(map))map[action]=stored[i][action];});
@@ -34,19 +41,22 @@ function readPad(index) {
   const local=byId("mode").value==="local";
   const keyboard=!local || localSources[index]==="keyboard" || (localSources[index]==="auto" && !localDevice(index));
   for(const [action,key] of Object.entries(bindings[index])) {
-    const keys=["left","right","down"].includes(action)?held:pressed;
+    const keys=["left","right","down","guard"].includes(action)?held:pressed;
     pad[action]=(keyboard && keys.has(key)) || keys.has("pad"+index+action);
   }
   return pad;
 }
 function clearPad(){ held.clear(); pressed.clear(); }
 
-const padDefaults={left:14,right:15,up:12,down:13,light:2,heavy:0,special:3,super:1,dash:5};
+const padDefaults={left:14,right:15,up:12,down:13,light:2,heavy:0,special:3,super:1,dash:5,guard:4};
 const padBindings=[{...padDefaults},{...padDefaults}];
 const padStorage="neon-clash.gamepads.v1";
 try{
  const saved=JSON.parse(localStorage.getItem(padStorage));
  padBindings.forEach((map,i)=>{
+   if(saved?.[i] && saved[i].guard===undefined){
+     saved[i].guard=[4,6,7,8,10,11,0,1,2,3,5,12,13,14,15,16].find(n=>!Object.values(saved[i]).includes(n));
+   }
    const values=Object.keys(map).map(k=>saved?.[i]?.[k]);
    if(values.every(n=>Number.isInteger(n)&&n>=0&&n<64&&n!==9) && new Set(values).size===values.length)Object.assign(map,saved[i]);
  });

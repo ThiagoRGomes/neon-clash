@@ -5,17 +5,6 @@ function fighter(cfg,x,face){
     combo:0,moveHits:0,lastSwing:null,hitCount:0,hitLabel:"",countUntil:0,receivedHits:0,
     move:null,hit:false,crouch:false,guard:false,blockRecoil:false,stun:0,flash:0,dash:0,dashDir:0,dashCd:0,walkDistance:0};
 }
-function threatensGuard(defender, attacker, shots){
-  const target=body(defender);
-  if(shots.some(s=>!s.spent && s.owner===attacker && overlaps(target,{
-    x:s.x+Math.min(0,s.v*4), y:s.y+Math.min(0,(s.vy??0)*4),
-    w:s.w+Math.abs(s.v*4), h:s.h+Math.abs((s.vy??0)*4)
-  }))) return true;
-  const m=attacker.move;
-  if(!m || m.effect==="energyDrink" || (m.projectile && m.effect!=="guitar") || (attacker.hit && m.effect!=="belly") || attacker.frame>=m.startup+m.active) return false;
-  const box=attackBox(attacker,Math.max(attacker.frame+1,m.startup+1)), margin=8+2*(m.advance||0);
-  return overlaps(target,{x:box.x-(attacker.face<0?margin:0),y:box.y-4,w:box.w+margin,h:box.h+8});
-}
 function prone(f){
   return ["fall","down","rise","defeat"].includes(f.state);
 }
@@ -38,21 +27,21 @@ function advanceFall(f){
     f.state="idle"; f.frame=0; f.crouch=false;
   }
 }
-function advanceFighter(f,enemy,pad,shots,threat=threatensGuard(f,enemy,shots)){
+function advanceFighter(f,enemy,pad,shots){
   f.haste=Math.max(0,f.haste-1);
   const speedFactor=f.haste?1.45:1;
   f.cd=Math.max(0,f.cd-1); f.flash=Math.max(0,f.flash-1); f.dashCd=Math.max(0,f.dashCd-1);
   if(prone(f)){advanceFall(f);return;}
   const dir=Number(!!pad.right)-Number(!!pad.left), grounded=f.y>=FLOOR;
   f.guard=false;
-  if(f.stun>0){ f.stun--; f.state="stun"; }
+  if(f.stun>0){ f.guard=grounded && f.blockRecoil && !!pad.guard; f.stun--; f.state="stun"; }
   else if(f.dash>0){ f.dash--; f.x+=f.dashDir*8*speedFactor; f.state="dash"; }
   else if(!f.move){
     f.face=enemy.x>=f.x?1:-1;
     f.crouch=grounded && !!pad.down;
-    f.guard=grounded && dir===-f.face && threat;
+    f.guard=grounded && !!pad.guard;
     f.state=f.crouch?"crouch":dir?"walk":"idle";
-    const action=["super","special","heavy","light"].find(k=>pad[k] && (grounded||!f.cfg[k]?.groundOnly) && (k!=="super"||(f.cfg.super && f.energy>=100)) && (k!=="special"||(f.cfg.special && !f.cd)));
+    const action=!f.guard && ["super","special","heavy","light"].find(k=>pad[k] && (grounded||!f.cfg[k]?.groundOnly) && (k!=="super"||(f.cfg.super && f.energy>=100)) && (k!=="special"||(f.cfg.special && !f.cd)));
     if(action){
       let moveKey=action;
       if(action==="light"){
@@ -85,12 +74,12 @@ function advanceFighter(f,enemy,pad,shots,threat=threatensGuard(f,enemy,shots)){
       if(f.move.pose==="kick") f.crouch=false;
       if(action==="super") f.energy=0;
       if(action==="special") f.cd=f.move.cooldown??f.cfg.cooldown;
-    }else if(pad.dash && !f.dashCd && grounded){
+    }else if(!f.guard && pad.dash && !f.dashCd && grounded){
       f.dash=7; f.dashDir=dir||f.face; f.dashCd=27; f.guard=false; f.crouch=false; f.state="dash";
     }else{
       if(f.guard){f.state="guard";f.vx=0;}
       else if(!f.crouch) f.x+=dir*speedFactor*((!grounded || pad.up)?f.cfg.airSpeed:f.cfg.speed);
-      if(pad.up && grounded){ f.vy=-f.cfg.jump; f.crouch=false; f.guard=false; }
+      if(!f.guard && pad.up && grounded){ f.vy=-f.cfg.jump; f.crouch=false; f.guard=false; }
     }
   }
   if(f.move){
@@ -143,14 +132,13 @@ class Fight{
     const timeStopped=this.f.some(stoppingTime);
     if(!timeStopped && !this.training)this.time--;
     const oldA=a.x,oldB=b.x;
-    const threats=[threatensGuard(a,b,this.shots),threatensGuard(b,a,this.shots)];
     this.f.forEach((attacker,i)=>{
       const victim=this.f[1-i];
       if(!victim.stun && !prone(victim) && !frozen[1-i])attacker.combo=0;
     });
     this.f.forEach((f,i)=>{
       const previousY=f.y;
-      if(!frozen[i])advanceFighter(f,this.f[1-i],pads[i],this.shots,threats[i]);
+      if(!frozen[i])advanceFighter(f,this.f[1-i],pads[i],this.shots);
       if(!frozen[i] && f.frame===1 && f.move?.speech){
         f.speech=f.move.speech;f.speechUntil=this.tick+Math.max(120,f.move.startup+f.move.active+f.move.recovery+60);
       }
@@ -262,7 +250,7 @@ class Fight{
       }
       this.shots=[];
       this.f.forEach((f,i)=>{
-        if(i===this.winner && f.move?.effect==="rush" && f.rushEnd!=null)return;
+        if(i===this.winner && f.move)return;
         f.move=null; f.guard=false; f.stun=0; f.blockRecoil=false; f.dash=0;
         if((!f.hp || (this.winner>=0 && i!==this.winner)) && f.state!=="fall")launchFighter(f,this.time<=0?2.5:5);
         if(f.hp && !prone(f)){f.state="idle";f.crouch=false;}
@@ -274,21 +262,19 @@ class Fight{
     const [a,b]=this.f, oldA=a.x, oldB=b.x;
     this.f.forEach((f,i)=>{
       f.flash=Math.max(0,f.flash-1);
-      if(f.move?.effect==="rush" && f.rushEnd!=null){
-        f.frame++;
-        if(f.x!==f.rushEnd)advanceRush(f);
-        if(f.frame<f.move.startup+f.move.active+f.move.recovery)return;
-        f.move=null;
+      if(i===this.winner && f.move){
+        advanceFighter(f,this.f[1-i],{},[]);
+        return;
       }
       if(f.state==="fall")advanceFall(f);
       if(!f.hp || (this.winner>=0 && i!==this.winner)){if(f.state==="down")f.state="defeat";return;}
       if(prone(f)){if(f.state!=="fall")advanceFall(f);return;}
       if(f.y<FLOOR){f.vy+=.55;f.y=Math.min(FLOOR,f.y+f.vy);}
-      if(f.y===FLOOR && this.endTicks>=12 && i===this.winner)f.state="win";
+      if(i===this.winner && f.y===FLOOR)f.state=this.endTicks>=85?"win":"idle";
     });
     limitRetreat(a,b,oldA,oldB);
   }
   result(){
-    return this.endTicks>=85?this.winner:null;
+    return this.endTicks>=85 && (this.winner===-1 || this.f[this.winner]?.state==="win")?this.winner:null;
   }
 }

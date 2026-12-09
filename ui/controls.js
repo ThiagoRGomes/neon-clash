@@ -1,4 +1,4 @@
-const commands={left:"Esquerda",right:"Direita",up:"Pular",down:"Agachar",light:"Soco",heavy:"Chute",special:"Poder",super:"Especial",dash:"Dash"};
+const commands={left:"Esquerda",right:"Direita",up:"Pular",down:"Agachar",light:"Soco",heavy:"Chute",special:"Poder",super:"Especial",dash:"Dash",guard:"Defesa"};
 let capture=null;
 function keyName(code){
  const names={ArrowLeft:"←",ArrowRight:"→",ArrowUp:"↑",ArrowDown:"↓",ShiftLeft:"Shift E",ShiftRight:"Shift D",Space:"Espaço",Comma:",",Period:".",Slash:"/",Semicolon:";",Quote:"'",Minus:"-",Equal:"=",BracketLeft:"[",BracketRight:"]"};
@@ -11,7 +11,7 @@ function updateLegend(){
    const label=document.createElement("div");label.className="player";label.textContent="P"+(i+1)+" · JOGADOR "+(i+1);
    const keys=document.createElement("div");keys.className="keys";card.append(label,keys);holder.append(card);
    const rows=Object.entries(commands).map(([action,name])=>[name,[keyName(map[action])]]);
-   rows.push(["Bloquear",["Trás"]],["Uppercut",[keyName(map.down),keyName(map.light)]],["Chute baixo",[keyName(map.down),keyName(map.heavy)]],["Soco aéreo",["No ar",keyName(map.light)]],["Voadora",["No ar",keyName(map.heavy)]]);
+   rows.push(["Uppercut",[keyName(map.down),keyName(map.light)]],["Chute baixo",[keyName(map.down),keyName(map.heavy)]],["Soco aéreo",["No ar",keyName(map.light)]],["Voadora",["No ar",keyName(map.heavy)]]);
    for(const [name,combo] of rows){
      const row=document.createElement("div"),wrap=document.createElement("span");row.className="binding";row.textContent=name;
      for(const key of combo){const k=document.createElement("kbd");k.textContent=key;wrap.append(k);}

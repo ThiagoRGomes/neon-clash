@@ -1,11 +1,11 @@
 class Bot {
   constructor(level,delay=[24,14,8][level]){this.delay=delay; this.wait=0; this.pad={};}
   read(f,t){
-    if(this.wait-->0) return {left:this.pad.left,right:this.pad.right,down:this.pad.down};
+    if(this.wait-->0) return {left:this.pad.left,right:this.pad.right,down:this.pad.down,guard:this.pad.guard};
     this.wait=this.delay; const dx=t.x-f.x, dist=Math.abs(dx), r=Math.random();
     const retreat=dist<110 && (t.move? r<.78:r<.19);
     const dir=retreat?-Math.sign(dx):dist>48?Math.sign(dx):0;
-    this.pad={left:dir<0,right:dir>0,down:retreat&&r<.22};
+    this.pad={left:dir<0,right:dir>0,down:retreat&&r<.22,guard:retreat&&!!t.move};
     if(!retreat){
       if(f.cfg.super && f.energy===100 && dist<105) this.pad.super=true;
       else if(f.y<FLOOR && dist<112) this.pad[dist<55 && r<.6?"light":"heavy"]=true;
