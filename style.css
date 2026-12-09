@@ -381,3 +381,27 @@ body:is([data-scene="ascent"],[data-scene="summit"]) #stage{aspect-ratio:960/456
 #lobby #shareCode{font:700 clamp(24px,4vw,42px)/1 monospace;letter-spacing:.12em;color:var(--cyan)}
 #joinForm{display:flex;align-items:flex-end;gap:10px}
 #lobby #backLobby{width:auto;background:transparent;border:0;color:#e2ccd9;font-weight:700}
+
+#resultActions:not([hidden]){
+  position:absolute;inset:0;z-index:4;display:grid;place-items:center;
+  background:linear-gradient(transparent,#161022b8,transparent);
+}
+#resultActions #messageActions{width:min(300px,84%);margin:0;padding:12px;background:#221729f5;border:1px solid #85627e}
+#joinForm:not([hidden]){align-items:end;gap:8px}
+#joinForm label{display:grid;gap:5px;color:#a7f0df;font-weight:700}
+#joinForm :is(#roomCode,#joinRoom){box-sizing:border-box;height:42px;margin:0;padding:0 14px;border:1px solid #ad9278;box-shadow:none}
+#joinForm #roomCode{width:9ch;min-width:124px;background:#221b2e;color:#fff1cc;font:700 17px Consolas,monospace;letter-spacing:.12em}
+#settings.setup{overflow:auto;padding:12px;background:linear-gradient(120deg,#171624f5,#322137f5)}
+#settings .control-tools,#settings #bindingList{width:min(690px,96%);display:grid;gap:6px}
+#settings .control-tools{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+#settings .control-tools label{display:grid;gap:3px;text-align:left;color:#90e7d4}
+#settings .control-tools :is(button,select){width:100%;height:34px;margin:0;box-sizing:border-box}
+#settings #bindingList{grid-template-columns:repeat(3,minmax(0,1fr))}
+#settings #bindingList button{min-height:34px;background:#282938;border:1px solid #54586d;border-left:3px solid #74d8c6;color:#fff3da}
+#settings #bindingList kbd{background:#171821;color:#ffdb79;padding:3px 7px;border:1px solid #766444}
+#settings #bindingPrompt{color:#ffdc80}
+#localInputs:not([hidden]){width:96%;grid-template-columns:repeat(2,minmax(0,320px));justify-content:space-between;gap:12px}
+@media(max-width:620px){
+  #settings .control-tools,#settings #bindingList{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #localInputs:not([hidden]){width:100%;gap:6px}
+}

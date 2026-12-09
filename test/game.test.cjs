@@ -313,6 +313,7 @@ test("contador separa hits, combos verdadeiros, recuperação e bloqueios",()=>{
     hit(1);assert.equal(f.hitCount,1);
     hit(2);assert.equal(f.hitLabel,"HIT COMBO");assert.equal(f.hitCount,2);
     for(let n=0;n<20;n++)step();
+    for(let n=0;n<46;n++)step(); // Começa outra pressão após a janela de repetição.
     hit(3);assert.equal(f.hitCount,1);
     for(let n=0;n<20;n++)step();
     hit(3);assert.equal(f.hitLabel,"HITS");assert.equal(f.hitCount,2);
@@ -460,9 +461,9 @@ test("voadora cruza a arena e soma 25 de dano com nove acertos leves e o chute f
   }
 });
 
-test("rollback reproduz o combate com atraso, sorteios, projéteis, hitstop e placar",()=>{
+test("rollback reproduz o combate com atraso, sequência de André, projéteis, hitstop e placar",()=>{
   const andre=roster.find(f=>f.id==="andre"),bruno=roster.find(f=>f.id==="bruno");
-  const setup=()=>{const g=new Fight(andre,bruno,{seed:123456});g.f[0].x=449;g.f[1].x=487;return g;};
+  const setup=()=>{const g=new Fight(andre,bruno);g.f[0].x=449;g.f[1].x=487;return g;};
   const reference=setup(),peers=[new RollbackFight(setup(),0),new RollbackFight(setup(),1)];
   const pending=[[],[]],effects=[];
   let frames=0;
@@ -487,4 +488,25 @@ test("rollback limita a previsão e retoma com o comando confirmado",()=>{
   const rb=new RollbackFight(new Fight(roster[0],roster[1]),0);
   for(let i=0;i<12;i++)assert(rb.step(0));
   assert(!rb.step(0));assert(!rb.receive(2,1));assert(rb.receive(1,1));assert(rb.step(0));
+});
+
+test("André encadeia as três variações e reinicia após um soco",()=>{
+  const cfg=roster.find(c=>c.id==="andre"),g=new Fight(cfg,cfg),f=g.f[0];
+  function attack(pad){
+    while(f.move || f.cd || g.stop)g.step([{},{}]);
+    g.step([pad,{}]);return f.move.effect;
+  }
+  assert.equal(attack({special:true}),"scales");
+  assert.equal(attack({special:true}),"protest");
+  attack({light:true});
+  for(const effect of ["scales","protest","lawBook","scales"])assert.equal(attack({special:true}),effect);
+});
+test("três socos de Felipe no canto derrubam e protegem a recuperação",()=>{
+  const g=new Fight(roster.find(c=>c.id==="felipe"),roster[0]),[a,b]=g.f;
+  a.x=885;b.x=932;
+  for(let i=0;i<160 && b.state!=="fall";i++)g.step([{light:true,right:true},{}]);
+  assert.equal(b.state,"fall");assert.equal(b.receivedHits,3);
+  const hp=b.hp;
+  for(let i=0;i<18;i++)g.step([{light:true,right:true},{}]);
+  assert.equal(b.hp,hp);
 });

@@ -1,7 +1,8 @@
 const SPECIAL_FOCUS_TICKS=60;
 function fighter(cfg,x,face){
   return {cfg,x,y:FLOOR,face,hp:cfg.hp,energy:0,cd:0,vy:0,vx:0,state:"idle",frame:0,
-    haste:0,chainStart:null,swingId:0,combo:0,moveHits:0,lastSwing:null,hitCount:0,hitLabel:"",countUntil:0,receivedHits:0,
+    haste:0,chainStart:null,swingId:0,variantIndex:0,repeatMove:null,repeatSwing:null,repeatCount:0,repeatUntil:0,
+    combo:0,moveHits:0,lastSwing:null,hitCount:0,hitLabel:"",countUntil:0,receivedHits:0,
     move:null,hit:false,crouch:false,guard:false,blockRecoil:false,stun:0,flash:0,dash:0,dashDir:0,dashCd:0,walkDistance:0};
 }
 function threatensGuard(defender, attacker, shots){
@@ -70,9 +71,10 @@ function advanceFighter(f,enemy,pad,shots,threat=threatensGuard(f,enemy,shots)){
       const basic=f.cfg.moves[moveKey];
       let move=basic||f.cfg[moveKey];
       if(move.variants){
-        f.randomState=(Math.imul(1664525,f.randomState)+1013904223)>>>0;
-        move=move.variants[Math.floor(f.randomState/4294967296*move.variants.length)];
-      }
+        const variants=move.variants;
+        move=variants[f.variantIndex];
+        f.variantIndex=(f.variantIndex+1)%variants.length;
+      }else f.variantIndex=0;
       if(!grounded && move.air)move=move.air;
       if(f.haste && (basic || action==="special"))move={...move,startup:Math.max(1,Math.round(move.startup*.65)),recovery:Math.max(1,Math.round(move.recovery*.65))};
       f.chainStart=null;
@@ -124,10 +126,8 @@ function advanceRush(f){
 }
 function active(f){return f.move && f.frame>f.move.startup && f.frame<=f.move.startup+f.move.active;}
 class Fight{
-  constructor(left,right,{training=false,seed=Math.floor(Math.random()*4294967296)}={}){
+  constructor(left,right,{training=false}={}){
     this.f=[fighter(left,295,1),fighter(right,665,-1)];
-    this.f[0].randomState=seed>>>0;
-    this.f[1].randomState=(seed^0x9e3779b9)>>>0;
     this.training=training;
     this.arcadePoints=[0,0];
     this.regenDelay=0;
@@ -201,10 +201,19 @@ class Fight{
     });
     for(const [f,t,m,kind,d,blocked,contact] of hits){
       const damage=Math.max(1,Math.round(m.damage*f.cfg.power*(blocked?.16:1)));
-      if(blocked){f.combo=0;f.lastSwing=null;}
+      let repeatFall=false;
+      if(blocked){f.combo=0;f.lastSwing=null;t.repeatCount=0;}
       else{
         t.receivedHits++;
         const swing=m.swingId??f.swingId;
+        const move=m.effect??kind;
+        f.repeatCount=0;
+        if(t.repeatCount===0 || swing!==t.repeatSwing){
+          t.repeatCount=t.repeatMove===move && this.tick<=t.repeatUntil?t.repeatCount+1:1;
+          t.repeatMove=move;t.repeatSwing=swing;
+          repeatFall=t.repeatCount===3;
+        }
+        t.repeatUntil=this.tick+45;
         f.combo++;f.moveHits=f.lastSwing===swing?f.moveHits+1:1;f.lastSwing=swing;
         f.hitCount=Math.max(f.combo,f.moveHits);
         f.hitLabel=f.combo>=2 && f.combo>=f.moveHits?"HIT COMBO":f.hitCount>1?"HITS":"HIT";
@@ -215,7 +224,8 @@ class Fight{
       if(this.training && t===b)this.regenDelay=60;
       t.move=null; t.dash=0; t.stun=blocked?5:(m.stagger??(kind==="light"?9:14)); t.flash=blocked?3:7;
       t.blockRecoil=blocked;
-      if(!t.hp || (blocked && m.knockdownOnBlock) || (!blocked && (m.knockdown??["heavy","uppercut","super"].includes(kind)))){
+      if(repeatFall || !t.hp || (blocked && m.knockdownOnBlock) || (!blocked && (m.knockdown??["heavy","uppercut","super"].includes(kind)))){
+        t.repeatCount=0;
         launchFighter(t,m.launch??(kind==="super"?8:5.5));
         if(m.effect==="rush" && !blocked){
           const gap=(f.cfg.width+t.cfg.width)/2+10;

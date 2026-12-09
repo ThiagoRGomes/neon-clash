@@ -6,7 +6,7 @@ Um jogo de luta 2D para navegador em que os nove lutadores são amigos. Escolha 
 
 ## Comece a jogar
 
-**[Jogar Neon Clash online](https://neon-clash-hl19.onrender.com/)**. Para enfrentar um amigo, abram **Duelo → Duelo online** e compartilhem o código da sala.
+**[Jogar Neon Clash online](https://neon-clash-hl19.onrender.com/)**. Para enfrentar um amigo, abram **Duelo → ONLINE** e compartilhem o código da sala.
 
 **No mesmo computador**, abra `index.html` no navegador. Conecte o controle e aperte um botão para o navegador reconhecê-lo. Dois jogadores também podem dividir o teclado.
 

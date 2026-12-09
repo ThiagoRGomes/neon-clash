@@ -1,7 +1,7 @@
 let picker=1;
 let pickLocked=false;
 const mainModes=[["tower","Torre"],["duel","Duelo"],["training","Treino"],["settings","Controles"]];
-const duelModes=[["cpu","Contra a CPU"],["local","Dois jogadores locais"],["online","Duelo online"]];
+const duelModes=[["cpu","SOLO"],["local","VERSUS"],["online","ONLINE"]];
 function isDuel(){return duelModes.some(([id])=>id===byId("mode").value);}
 function modeMenu(duel=false){
  screen("modes");

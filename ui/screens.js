@@ -18,13 +18,15 @@ byId("sound").onclick=()=>{
 };
 for(const stage of stages)byId("arenaPick").add(new Option(stage.name,stage.id));
 initRoster();
+let mapLocked=false,resultTimer;
 for(const stage of stages){
  const button=document.createElement("button"),label=document.createElement("span");
  button.style.backgroundImage='url("assets/cenarios/'+stage.id+'.png")';label.textContent=stage.name;
  button.dataset.stage=stage.id;button.append(label);
- button.onclick=()=>{byId("arenaPick").value=stage.id;showStage(stage.id);};
- button.onfocus=button.onclick;
- button.onpointerenter=e=>{if(e.pointerType==="mouse" && !button.disabled)button.onclick();};
+ const preview=()=>{byId("arenaPick").value=stage.id;showStage(stage.id);};
+ button.onclick=()=>{mapLocked=true;preview();byId("fightBtn").focus();};
+ button.onfocus=()=>{if(!mapLocked)preview();};
+ button.onpointerenter=e=>{if(!mapLocked && e.pointerType==="mouse" && !button.disabled)preview();};
  byId("mapChoices").append(button);
 }
 const randomMap=document.createElement("button");randomMap.textContent="⚄  Sortear cenário";
@@ -78,6 +80,7 @@ initControls();
 function toggleDebug(){debug=!debug;byId("debugState").textContent=debug?"ON":"OFF";byId("debug").setAttribute("aria-pressed",debug);}
 byId("debug").onclick=toggleDebug;
 function screen(name){
+ clearTimeout(resultTimer);byId("resultActions").hidden=true;
  stopSelectionRoll?.();
  const signal=byId("fightSignal");
  signal.hidden=!(scene==="intro" && name==="fight");
@@ -94,19 +97,22 @@ function screen(name){
  if(name==="fight" && game.training)byId("status").textContent="TREINO · P2 REGENERA VIDA · ESPECIAL INFINITO";
 }
 byId("fightSignal").addEventListener("animationend",()=>{byId("fightSignal").hidden=true;});
-function mapMenu(){screen("maps");showStage(byId("arenaPick").value);updateMode();byId("mapChoices").querySelector('[aria-pressed="true"]').focus();}
+function mapMenu(){mapLocked=false;screen("maps");showStage(byId("arenaPick").value);updateMode();byId("mapChoices").querySelector('[aria-pressed="true"]').focus();}
 function selection(){tower=null;screen("select");showStage(byId("arenaPick").value);updateMode();setPicker((onlineRoom.session?.side??0)+1);focusPick();}
 function message(caption,headline,quote,button,change=false){
  byId("next").disabled=false;
  byId("change").disabled=false;
  byId("caption").textContent=caption;byId("headline").textContent=headline;byId("quote").textContent=quote;byId("next").hidden=!button;byId("next").textContent=button||"";byId("change").hidden=!change;
- if(button)byId("next").focus();
+ if(button && (scene==="round" || scene==="victory")){
+   resultTimer=setTimeout(()=>{
+     byId("resultActions").hidden=false;byId("message").hidden=true;byId("next").focus();
+   },2200);
+ }else if(button)byId("next").focus();
 }
 function newRound(){
  const configs=["p1","p2"].map(id=>roster[Number(byId(id).value)]);
  if(tower)configs[1]=tower.opponent;
- const seed=onlineRoom.connected?(parseInt(onlineRoom.session.code,16)+Math.imul(onlineRoom.roundId+1,2654435761))>>>0:undefined;
- game=new Fight(...configs,{training:byId("mode").value==="training",seed});
+ game=new Fight(...configs,{training:byId("mode").value==="training"});
  if(onlineRoom.connected)onlineRoom.startRound();
  bot=tower?tower.createBot():byId("mode").value==="cpu"?new Bot(byId("level").selectedIndex):null;
  showStage(tower?tower.stage:byId("arenaPick").value);
