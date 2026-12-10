@@ -28,6 +28,7 @@ function advanceFall(f){
   }
 }
 function advanceFighter(f,enemy,pad,shots){
+  f.strength=Math.max(0,(f.strength??0)-1);
   f.haste=Math.max(0,f.haste-1);
   const speedFactor=f.haste?1.45:1;
   f.cd=Math.max(0,f.cd-1); f.flash=Math.max(0,f.flash-1); f.dashCd=Math.max(0,f.dashCd-1);
@@ -65,6 +66,9 @@ function advanceFighter(f,enemy,pad,shots){
         f.variantIndex=(f.variantIndex+1)%variants.length;
       }else f.variantIndex=0;
       if(!grounded && move.air)move=move.air;
+      if(f.strength && ["light","uppercut","airPunch"].includes(moveKey)){
+        move={...move,damage:Math.round(move.damage*1.6),knockdown:true,breakGuard:moveKey==="light"};
+      }
       if(f.haste && (basic || action==="special"))move={...move,startup:Math.max(1,Math.round(move.startup*.65)),recovery:Math.max(1,Math.round(move.recovery*.65))};
       f.chainStart=null;
       f.move=move; f.state=moveKey; f.frame=0; f.hit=false; f.guard=false;
@@ -86,7 +90,7 @@ function advanceFighter(f,enemy,pad,shots){
     const m=f.move; f.frame++;
     if(m.airborne) f.x+=dir*f.cfg.airSpeed*speedFactor;
     if(m.pose==="uppercut" && f.frame>m.startup) f.crouch=false;
-    if(m.effect)advanceAbility(f,shots);
+    if(m.effect)advanceAbility(f,shots,enemy);
     else if(f.frame===m.startup+1 && m.projectile){
       const size=m.reach, b=body(f);
       shots.push({owner:f,x:f.face>0?b.x+b.w:b.x-size,y:b.y+b.h*.35,w:size,h:size*.55,v:f.face*m.projectile,m,kind:f.state});
@@ -177,7 +181,7 @@ class Fight{
       s.age=(s.age??0)+1; const t=s.owner===a?b:a;
       if(s.art==="cannon"){s.y+=s.vy;s.vy+=.045;}
       if(!s.spent && !invulnerable(t)&&overlaps({...s,x:Math.min(lastX,s.x),w:s.w+Math.abs(lastX-s.x)},body(t))){
-        hits.push([s.owner,t,s.m,s.kind,Math.sign(s.v),t.guard]);
+        hits.push([s.owner,t,s.m,s.kind,Math.sign(s.v)||s.owner.face,t.guard]);
         if(s.art!=="crowd")return false;
         s.spent=true;
       }
@@ -212,6 +216,7 @@ class Fight{
       if(this.training && t===b)this.regenDelay=60;
       t.move=null; t.dash=0; t.stun=blocked?5:(m.stagger??(kind==="light"?9:14)); t.flash=blocked?3:7;
       t.blockRecoil=blocked;
+      if(blocked && m.breakGuard){t.guard=false;t.blockRecoil=false;t.stun=17;}
       if(repeatFall || !t.hp || (blocked && m.knockdownOnBlock) || (!blocked && (m.knockdown??["heavy","uppercut","super"].includes(kind)))){
         t.repeatCount=0;
         launchFighter(t,m.launch??(kind==="super"?8:5.5));
@@ -229,7 +234,8 @@ class Fight{
       if(kind!=="super")f.energy=Math.min(100,f.energy+damage+3);
       t.energy=Math.min(100,t.energy+damage+2);
       this.stop=Math.max(this.stop,m.hitstop??(kind==="light"||blocked?2:6));
-      this.impacts.push({...contact??{x:t.x-d*t.cfg.width/2,y:t.y-body(t).h*.6},heavy:kind!=="light",blocked, bloodDirection:blocked?0:(d||f.face)});
+      this.impacts.push({...contact??{x:t.x-d*t.cfg.width/2,y:t.y-body(t).h*.6},heavy:kind!=="light",blocked,
+        strengthHit:!!f.strength && !blocked,bloodDirection:blocked?0:(d||f.face)});
     }
     if(this.training){
       a.energy=b.energy=100;

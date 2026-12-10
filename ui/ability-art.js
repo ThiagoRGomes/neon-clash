@@ -13,6 +13,17 @@ function abilitySprite(c,cfg,key,x,y,w,h,face=1){
 function actionPose(f){
   const m=f.move,age=f.frame-m.startup,windup=f.frame/m.startup;
   switch(m.effect){
+    case "duck":
+    case "duckDrop":
+      if(age>m.active+4)return null;
+      return (f.airCast?"air_":"")+m.effect+(age<=0?"Prep":"Release");
+    case "barbell":{
+      const prefix=f.airCast?"barraAr":"barra";
+      if(age<=0)return prefix+(windup<.35?0:windup<.68?1:2);
+      if(age<=m.active)return prefix+(age<=m.active/2?3:4);
+      if(age<=m.active+4)return prefix+4;
+      return f.airCast || age<=m.active+m.recovery*.75?prefix+5:null;
+    }
     case "lawBook":
     case "scales":{
       const phase=age<=0?(windup<.5?0:1):age<=m.active+3?2:age<m.active+m.recovery*.7?1:0;
@@ -44,8 +55,23 @@ function actionPose(f){
 }
 
 function drawAbilityFighter(c,f){
-  const m=f.move, art=f.cfg.sprite?.abilitySheet;
+  const m=f.move, art=(f.strength && f.cfg.boostedSprite || f.cfg.sprite)?.abilitySheet;
   if(!m?.effect || !art)return false;
+  if(f.cfg.castFrames && ["podCloud","podWaves","transform"].includes(m.effect)){
+    let phase=f.frame<=m.startup*.4?0:f.frame<=m.startup?1:2;
+    if(m.effect==="podWaves" && f.frame>m.startup){
+      const elapsed=f.frame-m.startup-1,beat=elapsed%m.interval;
+      phase=elapsed>=m.active?0:beat<9?2:beat<15?0:1;
+    }
+    const air=f.airCast && f.cfg.airCastSheet;
+    if(air?.[m.effect]){
+      const r=air[m.effect][phase],scale=f.cfg.height/air.referenceHeight;
+      const h=r[3]*scale;
+      return blit(c,air.src,r,f.x,f.y-f.cfg.height+h,r[2]*scale,h,f.face);
+    }
+    const r=f.cfg.castFrames[phase],h=f.cfg.height,w=h*r[2]/r[3];
+    return blit(c,"assets/lutadores/"+f.cfg.id+"/05-conjuracao.png",r,f.x,f.y,w,h,f.face);
+  }
   if(art.poses){
     const key=actionPose(f);
     const pose=art.poses[key];
@@ -59,7 +85,8 @@ function drawAbilityFighter(c,f){
       c.restore();
     }
     const [x,y,w,h]=pose.rect,scale=f.cfg.height*pose.height/h;
-    return blit(c,pose.src||art.src,[x,y,w,h],f.x+f.face*w*scale*(.5-pose.pivot),f.y,w*scale,h*scale,f.face);
+    const footY=f.airCast && m.effect==="barbell"?f.y-f.cfg.height+h*scale:f.y;
+    return blit(c,pose.src||art.src,[x,y,w,h],f.x+f.face*w*scale*(.5-pose.pivot),footY,w*scale,h*scale,f.face);
   }
   const air=airCastPose(f);
   if(air){
@@ -224,6 +251,25 @@ function drawAbilityEffects(c,f,camera,tick){
   const m=f.move;if(!m?.effect)return;
   const age=f.frame-m.startup,h=f.cfg.height;
   c.save();c.translate(f.x,f.y);c.scale(f.face,1);
+  if(m.effect==="podWaves" && active(f)){
+    const b=abilityBox(f),cx=(b.x+b.w/2-f.x)*f.face,cy=b.y+b.h/2-f.y;
+    c.lineCap="round";
+    for(let j=0;j<13;j++){
+      const a=-1.85+j*.31,swirl=age*.22+j;
+      const x=cx+Math.cos(a)*b.w*.29-4,y=cy+Math.sin(a)*b.h*.40;
+      const radius=b.w*(.17+.035*Math.sin(swirl));
+      const mist=c.createRadialGradient(x,y,0,x,y,radius);
+      mist.addColorStop(0,"#eadcf2aa");mist.addColorStop(.6,"#c1a3d46e");mist.addColorStop(1,"#b598cc00");
+      c.fillStyle=mist;c.fillRect(x-radius,y-radius,radius*2,radius*2);
+    }
+    for(let i=0;i<4;i++){
+      c.strokeStyle=["#ad8cc63b","#e0c9ee68","#c4b3da99","#fff2fbce"][i];
+      c.lineWidth=9-i*2;
+      c.beginPath();
+      c.ellipse(cx-i*4,cy,b.w*.32,b.h*.42,0,-1.9,1.9);
+      c.stroke();
+    }
+  }
   if(m.effect==="protest" && age>0)protestBurst(c,h,m.reach,age,m.active+m.recovery);
   if((m.effect==="crescent" || m.effect==="diveCrescent") && active(f)){
     kickTrail(c,h,m.reach,age/m.active,m.effect==="diveCrescent");
@@ -272,7 +318,7 @@ function drawAbilityShot(c,s,t){
   c.save();
   // The glow follows the painted silhouette, even for transparent smoke and flags.
   const dx=Math.sign(s.v),cx=s.x+s.w/2,cy=s.y+s.h/2;
-  if(s.art!=="crowd" && s.art!=="hookah"){
+  if(!["crowd","hookah","duckDrop","podCloud"].includes(s.art)){
     const tail=cx-dx*s.w*1.2;
     const streak=c.createLinearGradient(tail,cy,cx,cy);
     streak.addColorStop(0,"#ffd56b00");streak.addColorStop(1,"#fff7bb");
@@ -284,6 +330,30 @@ function drawAbilityShot(c,s,t){
 }
 function drawShotArtwork(c,s,t){
   const cfg=s.owner.cfg,face=Math.sign(s.v),x=s.x+s.w/2,y=s.y+s.h;
+  if(s.art==="duck" || s.art==="duckDrop"){
+    const duck=cfg.sprite.duckSprite;
+    if(duck){
+      const scale=Math.min(s.w/duck.rect[2],s.h/duck.rect[3]);
+      if(blit(c,duck.src,duck.rect,x,y,duck.rect[2]*scale,duck.rect[3]*scale,face||s.owner.face))return;
+    }
+    c.save();c.translate(x,y);c.scale((face||s.owner.face)*s.w/40,s.h/36);
+    c.strokeStyle="#6d411f";c.lineWidth=1.2;c.fillStyle="#ffd933";
+    c.beginPath();c.moveTo(-18,-18);c.quadraticCurveTo(-8,-12,1,-18);
+    c.bezierCurveTo(-3,-37,19,-40,17,-22);c.quadraticCurveTo(22,-2,1,-1);
+    c.quadraticCurveTo(-17,1,-18,-18);c.fill();c.stroke();
+    c.fillStyle="#ea8530";c.beginPath();c.ellipse(17,-23,4.6,2.5,-.14,0,Math.PI*2);c.fill();
+    c.fillStyle="#211a25";c.beginPath();c.arc(12,-28,1.7,0,Math.PI*2);c.fill();
+    c.strokeStyle="#de961b";c.beginPath();c.ellipse(-3,-12,7,4,-.22,0,Math.PI);c.stroke();c.restore();return;
+  }
+  if(s.art==="podCloud"){
+    c.save();c.translate(x,y-s.h/2);
+    for(let i=0;i<9;i++){
+      const a=i*2.4+s.age*.028,cx=Math.cos(a)*s.w*.24,cy=Math.sin(a)*s.h*.22,r=s.h*.3;
+      const glow=c.createRadialGradient(cx,cy,0,cx,cy,r);
+      glow.addColorStop(0,"#f5e4fbeb");glow.addColorStop(.57,"#d3bdddce");glow.addColorStop(1,"#9582b100");
+      c.fillStyle=glow;c.fillRect(cx-r,cy-r,2*r,2*r);
+    }c.restore();return;
+  }
   if(s.art==="cannon"){
     c.fillStyle="#f8b55a";c.fillRect(x-face*10-6,y-s.h*.65,13,4);
     c.fillStyle="#232439";c.strokeStyle="#edb77f";c.lineWidth=1.5;

@@ -55,9 +55,10 @@ function motionFrame(f,motion){
     return motion.jump[phase];
   }
   if(f.state!=="walk") return null;
-  const step=Math.floor(f.walkDistance/(f.cfg.height*.22));
-  const phase=((step%4)+4)%4;
-  return motion.walk[motion.walk.length===4?phase:[0,1,2,1][phase]];
+  const step=Math.floor(f.walkDistance/(f.cfg.height*(motion.stepLength??.22)));
+  const count=motion.walk.length===3?4:motion.walk.length;
+  const phase=((step%count)+count)%count;
+  return motion.walk[motion.walk.length===3?[0,1,2,1][phase]:phase];
 }
 function drawUppercut(c,f,art){
   if(!art.upperSheet || f.frame>f.move.startup+f.move.active+8)return false;
@@ -72,7 +73,7 @@ function drawUppercut(c,f,art){
   return true;
 }
 function drawIllustration(c,f,t){
-  const art=f.cfg.sprite;
+  const art=f.strength && f.cfg.boostedSprite || f.cfg.sprite;
   if(!art) return false;
   if(f.move?.pose==="uppercut" && drawUppercut(c,f,art))return true;
   const reaction=art.reactions?.[f.state];
@@ -80,7 +81,9 @@ function drawIllustration(c,f,t){
     const sheet=spriteImage(art.reactions.src);
     if(sheet.complete && sheet.naturalWidth){
       const [x,y,w,h]=reaction;
-      const scale=f.cfg.height*(f.state==="win"?1.14/h:1.04/w);
+      const scale=art.reactions.referenceHeight
+        ? f.cfg.height/art.reactions.referenceHeight
+        : f.cfg.height*(f.state==="win"?1.14/h:1.04/w);
       const width=w*scale, height=h*scale;
       c.save();
       c.imageSmoothingEnabled=true; c.imageSmoothingQuality="high";
@@ -93,6 +96,10 @@ function drawIllustration(c,f,t){
       c.restore();
       return true;
     }
+  }
+  if(f.stun>0 && !f.blockRecoil && art.hurtPose){
+    const r=art.hurtPose,k=f.cfg.height/art.stand[3];
+    return blit(c,art.src,r,f.x-f.face*2,f.y,r[2]*k,r[3]*k,f.face);
   }
   if(f.stun>0 && !f.blockRecoil && art.hurt){
     const sheet=spriteImage(art.hurt.src);
@@ -111,9 +118,10 @@ function drawIllustration(c,f,t){
   const striking=f.move && f.frame>f.move.startup && f.frame<=f.move.startup+f.move.active+3;
   const attack=striking && f.move.pose;
   const blocking=f.guard || (f.blockRecoil && (f.stun>0 || f.state==="stun"));
-  const technique=blocking?(f.crouch?"crouchBlock":"block"):attack;
+  const technique=blocking?(f.crouch?"crouchBlock":"block"):attack || (striking && "punch");
   const basePose=striking?"punch":f.crouch?"crouch":"stand";
-  let rect=art[basePose], reference=art.stand[3], img=spriteImage(art.src);
+  const baseSrc=basePose==="crouch" && art.crouchSrc || art.src;
+  let rect=art[basePose], reference=art.stand[3], img=spriteImage(baseSrc);
   let anchor=basePose==="punch"?.38:.5, stretch=false, moving=false;
 
   const sheet=technique==="airPunch" && art.airSheet?art.airSheet:
@@ -125,7 +133,7 @@ function drawIllustration(c,f,t){
     reference=sheet.referenceHeight??(sheet===art.guardSheet?sheet.block[3]:sheet===art.techniques?sheet.uppercut[3]:sheet.kick[3]);
     if(attack && !blocking){
       anchor=({kick:.18,lowKick:.26,flyingKick:.28,airPunch:.36,uppercut:.44})[attack]??.4;
-      stretch=attack!=="uppercut";
+      stretch=attack!=="uppercut" && !sheet.naturalWidth;
     }
   }else{
     const motion=motionFrame(f,art.motion);
@@ -139,7 +147,11 @@ function drawIllustration(c,f,t){
   const [x,y,w,h]=rect, scale=f.cfg.height/reference;
   const height=h*scale;
   const widthScale=blocking || f.crouch?1:(art.widthScale??1);
-  const width=stretch?(f.cfg.width/2-3+f.move.reach)/((1-anchor)*widthScale):w*scale;
+  const crouchScaled=attack && attack===sheet?.crouchScaledPose && rect===frame;
+  const reach=striking?f.cfg.width/2-3+f.move.reach:0;
+  const poseHeight=crouchScaled?art.crouch[3]*f.cfg.height/art.stand[3]:height;
+  const width=crouchScaled?w*poseHeight/h:stretch?reach/((1-anchor)*widthScale):w*scale;
+  if(crouchScaled)anchor=1-reach/(width*widthScale);
   const tuck=(moving || f.move?.airborne) && f.y<FLOOR?f.cfg.height-height:0;
   const recoil=blocking && f.stun>0?f.stun/5:0;
   const bob=!f.crouch && !blocking && !moving && !f.move && !f.stun && f.y===FLOOR?Math.sin(t*.09)*.65:0;
@@ -152,7 +164,7 @@ function drawIllustration(c,f,t){
     c.transform(1,0,-lean,1,0,0);
   }
   if(f.flash) c.filter=blocking?"brightness(1.45)":"brightness(2.3)";
-  c.drawImage(img,x,y,w,h,-width*anchor,-height+bob,width,height-bob);
+  c.drawImage(img,x,y,w,h,-width*anchor,-poseHeight+bob,width,poseHeight-bob);
   c.restore();
   return true;
 }
@@ -177,6 +189,8 @@ function drawFighter(f,t,c=ctx){
 }
 let particles=[],shake=0;
 for(const character of roster){
+  if(character.sprite?.duckSprite)spriteImage(character.sprite.duckSprite.src);
+  if(character.airCastSheet)spriteImage(character.airCastSheet.src);
   if(character.sprite?.motion){
     spriteImage(character.sprite.motion.src);
     if(character.sprite.motion.walkSrc)spriteImage(character.sprite.motion.walkSrc);
@@ -185,8 +199,10 @@ for(const character of roster){
   if(character.sprite?.hurt)spriteImage(character.sprite.hurt.src);
   if(character.sprite?.upperSheet)spriteImage(character.sprite.upperSheet.src);
   if(character.sprite?.abilitySheet)spriteImage(character.sprite.abilitySheet.src);
-  for(const pose of Object.values(character.sprite?.abilitySheet?.poses??{})){
-    if(pose.src)spriteImage(pose.src);
+  for(const art of [character.sprite,character.boostedSprite]){
+    for(const pose of Object.values(art?.abilitySheet?.poses??{})){
+      if(pose.src)spriteImage(pose.src);
+    }
   }
   for(const key of ["airPower","airUltimate","airRelease"]){
     const pose=character.sprite?.abilitySheet?.[key];if(pose)spriteImage(pose.src);
@@ -197,6 +213,9 @@ for(const character of roster){
 }
 function spark(hit){
   shake=Math.max(shake,hit.blocked?1:hit.heavy?4:2);
+  if(hit.strengthHit){
+    particles.push({shock:true,x:hit.x,y:hit.y,vx:0,vy:0,life:10});
+  }
   if(hit.bloodDirection){
     const count=hit.heavy?5:3;
     for(let i=0;i<count;i++)particles.push({blood:true,x:hit.x,y:hit.y,
@@ -253,6 +272,11 @@ function outlinedFighter(c,f,t){
   rim.globalCompositeOperation="source-in";rim.fillStyle="#000";rim.fillRect(0,0,rimLayer.width,rimLayer.height);
   rim.globalCompositeOperation="source-over";
   const x=f.x-160,y=f.y-175;
+  if(f.strength>0){
+    c.save();c.shadowColor="#ffae39";
+    c.shadowBlur=10+4*Math.sin(f.strength*.12);
+    c.drawImage(rimLayer,x,y,320,220);c.restore();
+  }
   for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])c.drawImage(rimLayer,x+dx,y+dy,320,220);
   c.drawImage(fighterLayer,x,y,320,220);
 }
@@ -275,7 +299,9 @@ function drawArena(fight,debug,t){
   superFocus(ctx,fight,camera);
   for(const f of fight.f)groundCracks(ctx,f,fight.tick);
   for(const f of fight.f){
-    ctx.fillStyle="#1c152caa";ctx.fillRect(f.x-f.cfg.width*.8,FLOOR-2,f.cfg.width*1.6,5);
+    if(f.y>=FLOOR || !f.cfg.sprite?.hideAirShadow){
+      ctx.fillStyle="#1c152caa";ctx.fillRect(f.x-f.cfg.width*.8,FLOOR-2,f.cfg.width*1.6,5);
+    }
     if(f.move?.effect==="cannon"){
       const ship=caravelGeometry(f);abilitySprite(ctx,f.cfg,"prop",ship.x,ship.y,ship.w,ship.h,f.face);
     }
@@ -291,6 +317,20 @@ function drawArena(fight,debug,t){
   }
   for(const s of fight.shots){drawAbilityShot(ctx,s,t);if(debug){ctx.strokeStyle="#ff4865";ctx.strokeRect(s.x,s.y,s.w,s.h);}}
   for(const p of particles){
+    if(p.shock){
+      const age=10-p.life,r=5+age*2.6;
+      ctx.save();ctx.globalAlpha=p.life/10;
+      ctx.strokeStyle="#ffbd52";ctx.lineWidth=2.8;
+      ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.77,-.2,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle="#fff1bd";ctx.lineWidth=1.8;
+      ctx.beginPath();
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4+.2,dx=Math.cos(a),dy=Math.sin(a);
+        ctx.moveTo(p.x+dx*r,p.y+dy*r*.77);
+        ctx.lineTo(p.x+dx*(r+7),p.y+dy*(r*.77+7));
+      }
+      ctx.stroke();ctx.restore();continue;
+    }
     if(p.blood){
       if(p.y>=FLOOR)continue;
       ctx.globalAlpha=Math.min(1,p.life/4);ctx.lineCap="round";

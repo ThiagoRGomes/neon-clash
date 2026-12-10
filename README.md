@@ -2,7 +2,7 @@
 
 ![Thiago e seus rivais na arte de abertura de Neon Clash](assets/menu/rivais.png)
 
-Um jogo de luta 2D para navegador em que os nove lutadores são amigos. Escolha um deles, entre numa roda de show ou num bar de rock em São Paulo e dispute uma melhor de três. Tem guitarra, fumaça de narguilé e até uma caravela portuguesa entre os especiais.
+Um jogo de luta 2D para navegador em que os doze lutadores são amigos. Escolha um deles, entre numa roda de show ou num bar de rock em São Paulo e dispute uma melhor de três. Tem guitarra, fumaça de narguilé e até uma caravela portuguesa entre os especiais.
 
 ## Comece a jogar
 
@@ -25,7 +25,7 @@ Abra [o jogo no servidor local](http://localhost:8080). Para duelar, os dois jog
 
 | Modo | Como funciona |
 | --- | --- |
-| Torre | Enfrente os outros oito lutadores. A CPU fica mais rápida a cada andar, e cada adversário luta em seu próprio cenário. |
+| Torre | Enfrente os outros onze lutadores. A CPU fica mais rápida a cada andar, e cada adversário luta em seu próprio cenário. |
 | Duelo | Desafie a CPU, jogue com alguém ao lado ou crie uma sala online. |
 | Treino | Experimente combos com regeneração de vida do adversário e especial sempre cheio. |
 
@@ -33,7 +33,7 @@ Na seleção, **Aleatório** sorteia o lutador do lado ativo. Em duelos e no tre
 
 ### Arenas dos lutadores
 
-Na torre, cada rival recebe o jogador em sua arena. Nos duelos e no treino é possível escolher qualquer uma das onze arenas, incluindo Bar de Rock e Liberdade à Noite.
+Na torre, cada rival recebe o jogador em sua arena. Nos duelos e no treino é possível escolher qualquer uma das treze arenas, incluindo Bar de Rock e Liberdade à Noite.
 
 | Lutador | Arena |
 | --- | --- |
@@ -46,6 +46,9 @@ Na torre, cada rival recebe o jogador em sua arena. Nos duelos e no treino é po
 | Nicolas | Quadra Street |
 | André | UEMG · Frutal |
 | Jhonny | Roda de Capoeira |
+| Luca | Aeroporto de Guarulhos |
+| José | Academia de José |
+| Karen | Bar de Rock |
 
 **André** alterna entre balança, protesto e Vade Mecum. Outro ataque reinicia a sequência. A balança levanta o rival e o protesto atinge quem estiver perto; ambos ficam disponíveis assim que termina a recuperação do golpe. O Vade Mecum derruba até na defesa e tem recarga de dois segundos. O energético acelera o deslocamento e encurta a preparação e a recuperação dos ataques por seis segundos de combate.
 
@@ -72,7 +75,7 @@ O cliente usa JavaScript e Canvas 2D, sem etapa de build. O servidor Node.js con
 | Pasta | Conteúdo |
 | --- | --- |
 | `engine/` | Física, combate, leitura de entradas e loop |
-| `characters/` | Configurações e golpes dos nove lutadores |
+| `characters/` | Configurações e golpes dos doze lutadores |
 | `ai/` | CPU e progressão da torre |
 | `ui/` | Menus, navegação, HUD e desenho da luta |
 | `assets/` | Sprites, cenários e arte do menu |

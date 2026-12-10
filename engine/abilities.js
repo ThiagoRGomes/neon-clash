@@ -2,7 +2,7 @@ function invulnerable(f){
   return prone(f) || (f.move?.effect==="rush" && active(f));
 }
 function stoppingTime(f){
-  return f.move?.effect==="hookah" && f.frame<=f.move.startup;
+  return ["hookah","podWaves"].includes(f.move?.effect) && f.frame<=f.move.startup;
 }
 function gustGeometry(f){
   const h=f.cfg.height, art=f.cfg.sprite?.abilitySheet;
@@ -29,6 +29,14 @@ function caravelGeometry(f){
   return {x,y:FLOOR,w,h,muzzleX:x+f.face*w*.34,muzzleY:FLOOR-h*.35};
 }
 function abilityBox(f){
+  if(["duckDrop","transform"].includes(f.move.effect))return {x:f.x,y:f.y,w:0,h:0};
+  if(f.move.effect==="podWaves"){
+    const m=f.move,phase=Math.max(0,f.frame-m.startup-1)%m.interval/(m.interval-1);
+    const w=33+phase*38,h=f.cfg.height*(.38+.86*phase);
+    const center=f.x+f.face*(f.cfg.height*.26+phase*m.reach);
+    const centerY=f.y-f.cfg.height*(.87-.30*phase);
+    return {x:center-w/2,y:centerY-h/2,w,h};
+  }
   const m=f.move, h=f.cfg.height, face=f.face, hand=f.x+face*f.cfg.width*.36;
   if(m.effect==="protest" || m.effect==="shine" || m.effect==="belly"){
     const radius=m.effect==="belly" && f.y<FLOOR?46:m.reach;
@@ -80,9 +88,15 @@ function abilityTouches(f,t){
   }
   return true;
 }
-function advanceAbility(f,shots){
+function advanceAbility(f,shots,enemy){
   if(f.airCast && f.move.effect==="belly" && f.frame===2)f.frame=f.move.startup+1;
   const m=f.move, age=f.frame-m.startup;
+  if(m.effect==="transform" && age===1)f.strength=m.duration;
+  if(m.effect==="duckDrop" && age===1){
+    const w=84,h=74;
+    shots.push({owner:f,x:enemy.x-w/2,y:Math.min(-h,enemy.y-enemy.cfg.height-h-90),w,h,age:0,v:0,vy:8,
+      art:m.effect,kind:f.state,m:{...m,swingId:f.swingId}});
+  }
   if(m.effect==="energyDrink" && age===1)f.haste=m.duration;
   if(m.effect==="kickChain"){
     if(f.frame===3 && !f.airCast && f.y===FLOOR)f.vy=-10.6;
@@ -108,9 +122,13 @@ function advanceAbility(f,shots){
   const index=m.interval?since/m.interval:0;
   if(index>=m.count)return;
   const sizes={crowd:[38,76],guitar:[27,29],diaper:[25,30],hookah:[40,47],basket:[27,27],mirror:[28,32],cannon:[32,32]};
-  const [w,h]=sizes[m.effect], face=f.face;
+  const [w,h]=m.size??sizes[m.effect], face=f.face;
   let x=f.x+face*f.cfg.width*.5-(face<0?w:0), y=f.y-f.cfg.height*.5-h/2;
-  if(["diaper","basket","mirror","guitar"].includes(m.effect)){
+  if(m.effect==="podCloud"){
+    x=f.x+face*f.cfg.height*.26-(face<0?w:0);
+    y=f.y-f.cfg.height*.88-h/2;
+  }
+  if(["diaper","basket","mirror","guitar","duck"].includes(m.effect)){
     const origin=poseGeometry(f);x=origin.x-w/2;y=origin.y-h/2;
   }
   if(m.effect==="hookah"){
@@ -120,7 +138,7 @@ function advanceAbility(f,shots){
   if(m.effect==="crowd"){x=face>0?-w:WORLD;y=FLOOR-h;}
   if(m.effect==="cannon"){const ship=caravelGeometry(f);x=ship.muzzleX-w/2;y=ship.muzzleY-h/2+index%2*4;}
   const last=index===m.count-1;
-  const diagonal=f.airCast && m.effect!=="crowd" && m.effect!=="cannon";
+  const diagonal=f.airCast && !["crowd","cannon","podCloud"].includes(m.effect);
   const speed=diagonal?m.projectile*Math.SQRT1_2:m.projectile;
   shots.push({owner:f,x,y,w,h,age:0,v:face*speed,vy:diagonal?speed:m.effect==="cannon"?-1:0,kind:f.state,art:m.effect,
     m:{...m,swingId:f.swingId,damage:m.effect==="guitar"?7:m.damage,knockdown:f.state==="super" && last,
@@ -128,10 +146,17 @@ function advanceAbility(f,shots){
 }
 function abilityContact(f,t,hits){
   const m=f.move, age=f.frame-m.startup, effect=m.effect;
-  if(m.effect==="energyDrink" || !active(f) || invulnerable(t))return;
+  if(["energyDrink","transform","duckDrop"].includes(effect) || !active(f) || invulnerable(t))return;
   if(m.projectile && effect!=="guitar")return;
   const add=(changes={},block=t.guard,dir=f.face)=>hits.push([f,t,{...m,...changes},f.state,dir,block]);
   if(!abilityTouches(f,t))return;
+  if(effect==="podWaves"){
+    const wave=Math.floor((age-1)/m.interval);
+    if(f.lastWaveSwing===f.swingId && f.lastWave===wave)return;
+    f.lastWaveSwing=f.swingId;f.lastWave=wave;
+    add({knockdown:wave===2,stagger:8,hitstop:2});
+    return;
+  }
   if(effect==="kickChain"){
     if(f.chainStart===null){
       if(f.hit)return;

@@ -19,7 +19,8 @@ function body(f){
 // Both the renderer and collision detection use the same planted foot and fist landmarks.
 function uppercutPose(f,frame=f.frame){
   const m=f.move, age=frame-m.startup;
-  const frames=f.cfg.sprite?.upperSheet?.frames;
+  const sheet=(f.strength && f.cfg.boostedSprite || f.cfg.sprite)?.upperSheet;
+  const frames=sheet?.frames;
   const footX=f.cfg.width/2+4;
   if(!frames){
     const t=clamp(age/m.active,0,1);
@@ -29,7 +30,7 @@ function uppercutPose(f,frame=f.frame){
   if(age>=1 && age<=m.active+8)index=1;
   if(age>=3 && age<=m.active+3)index=2;
   const drawing=frames[index];
-  const scale=f.cfg.height/frames[1].rect[3];
+  const scale=f.cfg.height/(sheet.referenceHeight??frames[1].rect[3]);
   const left=footX-drawing.foot*scale, height=drawing.rect[3]*scale;
   return {rect:drawing.rect,left,height,width:drawing.rect[2]*scale,
     x:left+drawing.fist[0]*scale,y:height-drawing.fist[1]*scale};

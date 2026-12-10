@@ -9,5 +9,7 @@ const stages = [
   {id:"lounge", name:"Lounge da Brasa"},
   {id:"street", name:"Quadra Street"},
   {id:"uemg", name:"UEMG · Frutal"},
-  {id:"capoeira", name:"Roda de Capoeira"}
+  {id:"capoeira", name:"Roda de Capoeira"},
+  {id:"guarulhos", name:"Aeroporto de Guarulhos"},
+  {id:"academia", name:"Academia de José"}
 ];
