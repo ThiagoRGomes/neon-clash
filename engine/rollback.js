@@ -39,15 +39,21 @@ class RollbackFight{
     item.ko=this.game.f.some(f=>f.hp===0);item.impacts=this.game.impacts;item.result=this.game.result();item.points=this.game.arcadePoints.slice();
   }
   receive(n,mask){
+    return this.receiveBatch([{n,mask}]);
+  }
+  receiveBatch(packets){
     if(this.result!==null)return true;
-    // Canal confiável e ordenado. Limita também o histórico de um par adiantado.
-    if(n!==this.received+1 || n>this.frame+rollbackWindow || !Number.isInteger(mask) || mask<0 || mask>=2**rollbackKeys.length)return false;
-    this.received=n;this.remote.set(n,mask);
-    const past=this.history.get(n);
-    if(past && past.used!==mask){
-      Object.assign(this.game,past.before);
-      this.corrected+=this.frame-n+1;
-      for(let i=n;i<=this.frame;i++)this.simulate(i);
+    let firstMismatch=null;
+    for(const {n,mask} of packets){
+      if(n!==this.received+1 || n>this.frame+rollbackWindow || !Number.isInteger(mask) || mask<0 || mask>=2**rollbackKeys.length)return false;
+      this.received=n;this.remote.set(n,mask);
+      const past=this.history.get(n);
+      if(firstMismatch===null && past && past.used!==mask)firstMismatch=n;
+    }
+    if(firstMismatch!==null){
+      Object.assign(this.game,this.history.get(firstMismatch).before);
+      this.corrected+=this.frame-firstMismatch+1;
+      for(let i=firstMismatch;i<=this.frame;i++)this.simulate(i);
     }
     this.confirm();return true;
   }

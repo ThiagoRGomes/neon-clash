@@ -532,3 +532,18 @@ test("rollback prevê defesa mantida e corrige a soltura atrasada",()=>{
   rb.receive(1,512);rb.step(0);rb.step(0);assert.equal(g.f[1].guard,true);
   rb.receive(2,0);assert.equal(g.f[1].guard,false);assert(rb.corrected>0);
 });
+
+test("12 comandos atrasados juntos exigem uma única ressimulação e preservam o resultado",()=>{
+  const make=()=>new RollbackFight(new Fight(roster[0],roster[1]),0);
+  const one=make(),batch=make(),reference=make(),packets=[];
+  for(let n=1;n<=12;n++){
+    const mask=n%2?1:2;
+    packets.push({n,mask});
+    reference.receive(n,mask);reference.step(0);
+    one.step(0);batch.step(0);
+  }
+  for(const p of packets)assert(one.receive(p.n,p.mask));
+  assert(batch.receiveBatch(packets));
+  assert.equal(one.corrected,78);assert.equal(batch.corrected,12);
+  assert.equal(batch.confirmed,12);assert.deepEqual(batch.game,reference.game);
+});

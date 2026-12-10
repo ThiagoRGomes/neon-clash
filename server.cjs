@@ -88,7 +88,8 @@ signaling.on("connection",ws=>{
       }
       return;
     }
-    if(!room.started){
+    if(p.type==="pick" || p.type==="stage"){
+      if(room.started)return;
       if(p.type==="pick" && !room.picks[side] && fighters.has(p.fighter)){
         room.picks[side]=p.fighter;
         for(const player of room.players)send(player,{type:"picks",picks:room.picks});
@@ -99,6 +100,7 @@ signaling.on("connection",ws=>{
       }
       return;
     }
+    if(!room.started)return;
     if((p.type===(side?"answer":"offer")) && typeof p.sdp==="string")send(peer,{type:p.type,sdp:p.sdp});
     else if(p.type==="ice" && typeof p.candidate?.candidate==="string")send(peer,{type:"ice",candidate:p.candidate});
     else ws.close(1008);

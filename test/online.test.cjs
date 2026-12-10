@@ -37,6 +37,10 @@ test("sala P2P pareia dois jogadores, isola a negociação e termina ao sair",{t
   for(const player of [host,guest]){
     const start=await player.next();assert.equal(start.type,"paired");assert.equal(start.stage,"augusta");
   }
+  // A escolha atrasada não pode encerrar a sala já pareada.
+  guest.send({type:"stage",stage:"laje"});
+  guest.send({type:"ice",candidate:{candidate:"after-selection"}});
+  assert.deepEqual(await host.next(),{type:"ice",candidate:{candidate:"after-selection"}});
   extra.send({type:"join",fighter:"joao",code:room.code});
   assert.equal((await once(extra.ws,"close"))[0],1008);
   for(const [source,target,packet] of [[host,guest,{type:"offer",sdp:"test-offer"}],[guest,host,{type:"answer",sdp:"test-answer"}],[guest,host,{type:"ice",candidate:{candidate:"test-candidate"}}]]){

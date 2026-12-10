@@ -90,7 +90,8 @@ const onlineRoom={
       if(!p)return;
       if(p.type==="round" && Number.isInteger(p.id) && p.id>=this.roundId && p.id<=this.roundId+1)this.peerRound=p.id;
       if(p.type==="frame" && p.id===this.roundId){
-        if(!this.rollback.receive(p.n,p.mask))this.exit("Sequência de comandos incompatível. Abra outra sala.");
+        if(this.pendingFrames.length>=2*rollbackWindow){this.exit("Sequência de comandos incompatível. Abra outra sala.");return;}
+        this.pendingFrames.push(p);
       }
       if(p.type==="vote" && p.id===this.roundId)this.vote(1-this.session.side);
       if(p.type==="ping")this.send({type:"pong",at:p.at});
@@ -101,22 +102,27 @@ const onlineRoom={
   send(packet){if(this.channel?.readyState==="open")this.channel.send(JSON.stringify(packet));},
   startRound(){
     this.roundId++;this.ready=[false,false];
+    this.pendingFrames=[];this.waitedFrames=0;
     this.rollback=new RollbackFight(game,this.session.side);
     this.send({type:"round",id:this.roundId});
   },
   play(){
     const rb=this.rollback,now=performance.now();
+    if(this.pendingFrames.length){
+      if(!rb.receiveBatch(this.pendingFrames)){this.exit("Sequência de comandos incompatível. Abra outra sala.");return;}
+      this.pendingFrames.length=0;
+    }
     if(now>=this.nextPing){
       const fps=Math.round(this.drawCount*1000/Math.max(1,now-this.sampleAt));
       this.drawCount=0;this.sampleAt=now;
       this.nextPing=now+1000;this.pingAt=now;this.send({type:"ping",at:now});
-      byId("status").textContent="P"+(this.session.side+1)+" · "+(this.ping===null?"Medindo ping":this.ping+" ms")+" · "+fps+" FPS · "+rb.corrected+" quadros recalculados";
+      byId("status").textContent="P"+(this.session.side+1)+" · "+(this.ping===null?"Medindo ping":this.ping+" ms")+" · "+fps+" FPS · "+rb.corrected+" quadros recalculados · "+this.waitedFrames+" em espera";
     }
     if(this.peerRound>=this.roundId && rb.canStep){
       const mask=packPad(readPad(0));
       if(!game.stop)pressed.clear();
       rb.step(mask);this.send({type:"frame",id:this.roundId,n:rb.frame,mask});
-    }
+    }else if(this.peerRound>=this.roundId && rb.result===null)this.waitedFrames++;
     for(const hit of rb.impacts){spark(hit);tone(hit.blocked?190:hit.heavy?115:280);}
     rb.impacts.length=0;hud();
     if(rb.result!==null)finish(rb.result);
