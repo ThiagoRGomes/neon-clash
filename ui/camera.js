@@ -33,6 +33,13 @@ function drawFightBackdrop(context,image,camera,viewHeight,stage){
   // Frame the background separately so distant furniture stays in scale with the fighters.
   const viewW=WORLD/camera.zoom,viewH=viewHeight/camera.zoom;
   const top=FLOOR-(camera.floorY+viewHeight-360)/camera.zoom;
+  if(stage==="academia" || stage==="guarulhos"){
+    // O piso acompanha os lutadores no espaço da arena, inclusive durante o zoom.
+    const aspect=muted.width/muted.height;
+    const height=Math.max(320,(WORLD+8)/aspect);
+    context.drawImage(muted,(WORLD-height*aspect)/2,FLOOR-.84*height,height*aspect,height);
+    return;
+  }
   const depth=stage==="laje"?1:stage==="bar"?1.03:1.10;
   const aspect=muted.width/muted.height;
   const h=Math.max(viewHeight,WORLD/aspect)*depth*(1+.25*(camera.zoom-1.5))/camera.zoom+8;
