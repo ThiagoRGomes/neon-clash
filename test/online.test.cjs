@@ -10,6 +10,14 @@ test("sala P2P pareia dois jogadores, isola a negociação e termina ao sair",{t
   t.after(()=>server.kill());
   const [line]=await once(server.stdout,"data");
   const base="127.0.0.1:"+String(line).trim().split(" ").pop();
+  const banner=require("../webp/manifest.json")["assets/menu/rivais.png"].url;
+  const image=await fetch("http://"+base+"/"+banner);
+  assert.equal(image.headers.get("content-type"),"image/webp");
+  assert.match(image.headers.get("cache-control"),/max-age=31536000, immutable/);
+  await image.arrayBuffer();
+  const page=await fetch("http://"+base);
+  assert.equal(page.headers.get("cache-control"),"no-cache");
+  assert.ok((await page.text()).includes(banner));
   async function connect(){
     const ws=new WebSocket("ws://"+base+"/signal");
     await once(ws,"open");t.after(()=>ws.terminate());

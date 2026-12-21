@@ -42,11 +42,15 @@ function readPad(index) {
   const keyboard=!local || localSources[index]==="keyboard" || (localSources[index]==="auto" && !localDevice(index));
   for(const [action,key] of Object.entries(bindings[index])) {
     const keys=["left","right","down","guard"].includes(action)?held:pressed;
-    pad[action]=(keyboard && keys.has(key)) || keys.has("pad"+index+action);
+    pad[action]=(keyboard && keys.has(key)) || keys.has("pad"+index+action) || keys.has("touch"+index+action);
   }
   return pad;
 }
-function clearPad(){ held.clear(); pressed.clear(); }
+function clearPad(){
+  held.clear();
+  pressed.clear();
+  if(typeof resetTouches==="function")resetTouches();
+}
 
 const padDefaults={left:14,right:15,up:12,down:13,light:2,heavy:0,special:3,super:1,dash:5,guard:4};
 const padBindings=[{...padDefaults},{...padDefaults}];

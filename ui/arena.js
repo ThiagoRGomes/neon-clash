@@ -40,10 +40,11 @@ function paintCity(){
 }
 paintCity();
 const sheets=new Map();
+function imageUrl(src){return window.imageUrls?.[src]??src;}
 function spriteImage(src){
   if(!sheets.has(src)){
     const img=new Image();
-    img.src=src;
+    img.src=imageUrl(src);
     sheets.set(src,img);
   }
   return sheets.get(src);
@@ -188,7 +189,10 @@ function drawFighter(f,t,c=ctx){
   c.restore();
 }
 let particles=[],shake=0;
-for(const character of roster){
+function preloadFighter(character){
+  spriteImage(character.sprite.src);
+  if(character.sprite.guardSheet)spriteImage(character.sprite.guardSheet.src);
+  if(character.castFrames)spriteImage("assets/lutadores/"+character.id+"/05-conjuracao.png");
   if(character.sprite?.duckSprite)spriteImage(character.sprite.duckSprite.src);
   if(character.airCastSheet)spriteImage(character.airCastSheet.src);
   if(character.sprite?.motion){
@@ -200,6 +204,10 @@ for(const character of roster){
   if(character.sprite?.upperSheet)spriteImage(character.sprite.upperSheet.src);
   if(character.sprite?.abilitySheet)spriteImage(character.sprite.abilitySheet.src);
   for(const art of [character.sprite,character.boostedSprite]){
+    if(art && art===character.boostedSprite){
+      for(const sheet of [art,art.guardSheet,art.motion,art.upperSheet])if(sheet?.src)spriteImage(sheet.src);
+      if(art.motion?.walkSrc)spriteImage(art.motion.walkSrc);
+    }
     for(const pose of Object.values(art?.abilitySheet?.poses??{})){
       if(pose.src)spriteImage(pose.src);
     }
@@ -252,13 +260,13 @@ const fighterLayer=document.createElement("canvas"), rimLayer=document.createEle
 let displayWidth=canvas.clientWidth;
 new ResizeObserver(entries=>{displayWidth=entries[0].contentRect.width;}).observe(canvas);
 function resizeArena(viewHeight){
-  const width=Math.round(WORLD*clamp(displayWidth*(window.devicePixelRatio||1)/WORLD,1,2.5));
+  const width=Math.round(WORLD*clamp(displayWidth*(window.devicePixelRatio||1)/WORLD,1,touchLayout.matches?1.5:2.5));
   const height=Math.round(width*viewHeight/WORLD);
   if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
   return width/WORLD;
 }
 function outlinedFighter(c,f,t){
-  const density=Math.ceil(Math.min(4,2.15*canvas.width/WORLD));
+  const density=touchLayout.matches?2:Math.ceil(Math.min(4,2.15*canvas.width/WORLD));
   for(const layer of [fighterLayer,rimLayer]){
     if(layer.width!==320*density){layer.width=320*density;layer.height=220*density;}
   }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e19"><title>Neon Clash · Arcade</title><link rel="stylesheet" href="style.css"></head><body>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100e19"><title>Neon Clash · Arcade</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css"></head><body>
 <header><div class="wrap bar"><div class="brand"><span class="brand-icon" aria-hidden="true">✦</span> NEON<span>CLASH</span></div><div class="header-tools"><span class="online"><i></i> ARCADE</span><button id="sound" aria-pressed="false">♪ &nbsp; SOM OFF</button></div></div></header>
 <main class="wrap"><div class="frame"><div class="rail"><span><b>▦</b> &nbsp; ARENA / <span id="arenaName">SÃO PAULO</span></span><span>CANVAS 2D &nbsp; <b>▰ ▰ ▰</b></span></div>
 <div class="display"><canvas id="stage" width="960" height="360" aria-label="Arena de luta"></canvas>
@@ -16,6 +16,7 @@
   <a id="serverLink" href="http://localhost:8080/" hidden>Abrir versão de rede</a><button id="backLobby">Voltar</button>
 </section>
 <section class="overlay panel setup" id="settings" hidden>
+  <p id="touchGuide">Deslize o dedo no direcional para andar ou pular na diagonal. Segure ↓ e toque em Soco para o uppercut ou em Chute para o chute baixo. Segure Defesa para bloquear.</p>
   <h1>Controles</h1><div class="control-tools"><label>Dispositivo <select id="bindingDevice"><option value="keyboard">Teclado</option><option value="pad">Controle</option></select></label><label>Jogador <select id="bindingPlayer"><option value="0">P1</option><option value="1">P2</option></select></label><button id="resetBindings">Restaurar P1 e P2</button><button id="closeSettings">Voltar</button></div>
   <p id="bindingPrompt" role="status">Selecione uma tecla para trocar.</p><div id="bindingList"></div><p id="padStatus"></p><small>Menus · Direcional ou analógico para navegar · A/× confirma e alterna opções · B/○ volta · Start pausa.</small><details id="commandGuide"><summary>Consultar golpes e combinações</summary><div id="controls"></div></details>
 </section>
@@ -60,6 +61,7 @@
 </div></section>
 <div id="resultActions" hidden></div></div><div class="rail bottom"><span><i></i> <span id="status">AGUARDANDO JOGADORES</span></span><button id="leaveRoom" hidden>Sair da sala</button><button id="debug" aria-pressed="false"><kbd>H</kbd> HITBOXES <span id="debugState">OFF</span></button></div></div>
 
+<div id="touchDeck" hidden></div>
 <table id="roomScore" hidden><caption>Placar da sala</caption><thead><tr><th>Jogador</th><th>Pontos</th></tr></thead><tbody></tbody></table>
 </main>
 <script src="characters/base.js"></script>
@@ -67,4 +69,4 @@
 <script src="characters/junior.js"></script><script src="characters/bruno.js"></script><script src="characters/mattew.js"></script><script src="characters/nicolas.js"></script>
 <script src="characters/andre.js"></script><script src="characters/jhonny.js"></script>
 <script src="characters/luca.js"></script><script src="characters/jose.js"></script><script src="characters/karen.js"></script>
-<script src="engine/stages.js"></script><script src="engine/input.js"></script><script src="engine/physics.js"></script><script src="engine/abilities.js"></script><script src="engine/fight.js"></script><script src="engine/loop.js"></script><script src="ai/bot.js"></script><script src="engine/score.js"></script><script src="ai/tower.js"></script><script src="engine/rollback.js"></script><script src="ui/network.js"></script><script src="ui/camera.js"></script><script src="ui/ability-art.js"></script><script src="ui/arena.js"></script><script src="ui/selection.js"></script><script src="ui/gamepad-menu.js"></script><script src="ui/controls.js"></script><script src="ui/tower.js"></script><script src="ui/screens.js"></script></body></html>
+<script src="engine/stages.js"></script><script src="engine/input.js"></script><script src="engine/physics.js"></script><script src="engine/abilities.js"></script><script src="engine/fight.js"></script><script src="engine/loop.js"></script><script src="ai/bot.js"></script><script src="engine/score.js"></script><script src="ai/tower.js"></script><script src="engine/rollback.js"></script><script src="ui/network.js"></script><script src="ui/camera.js"></script><script src="ui/ability-art.js"></script><script src="ui/arena.js"></script><script src="ui/selection.js"></script><script src="ui/gamepad-menu.js"></script><script src="ui/controls.js"></script><script src="ui/tower.js"></script><script src="ui/touch.js"></script><script src="ui/screens.js"></script></body></html>

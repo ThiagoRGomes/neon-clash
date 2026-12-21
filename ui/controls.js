@@ -68,8 +68,9 @@ function initControls(){
 function refreshLocalSources(){
  ["sourceP1","sourceP2"].forEach((id,i)=>{
    const select=byId(id),value=localSources[i];
-   const options=[new Option("Teclado P"+(i+1),"keyboard")];
-   if(i===0)options.unshift(new Option("Automático · "+(localDevice(0)?.id||"teclado P1"),"auto"));
+   const device=touchLayout.matches?"Toque + teclado":"Teclado P"+(i+1);
+   const options=[new Option(device,"keyboard")];
+   if(i===0)options.unshift(new Option(localDevice(0)?.id?"Automático · "+localDevice(0).id:touchLayout.matches?"Toque · Auto":"Automático · teclado P1","auto"));
    for(const p of detectedPads)options.push(new Option((p.index+1)+" · "+p.id,deviceKey(p)));
    if(!options.some(o=>o.value===value))options.push(new Option("Controle desconectado",value));
    select.replaceChildren(...options);select.value=value;

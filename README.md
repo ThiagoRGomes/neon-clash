@@ -8,6 +8,8 @@ Um jogo de luta 2D para navegador em que os doze lutadores são amigos. Escolha 
 
 **[Jogar Neon Clash online](https://neon-clash-hl19.onrender.com/)**. Para enfrentar um amigo, abram **Duelo → ONLINE** e compartilhem o código da sala.
 
+**No celular**, abra o link acima e use os controles de toque. Vire a tela na horizontal para ter mais espaço durante a luta.
+
 **No mesmo computador**, abra `index.html` no navegador. Conecte o controle e aperte um botão para o navegador reconhecê-lo. Dois jogadores também podem dividir o teclado.
 
 Em **Duelo → Dois jogadores locais**, a seleção de lutadores mostra **Entrada P1** e **Entrada P2**. Por padrão, o primeiro controle comanda P1 e P2 usa o teclado. Para inverter, selecione o controle em **Entrada P2**. Para jogar com dois controles, atribua um dispositivo a cada jogador. O navegador salva a escolha.
@@ -88,3 +90,17 @@ Para adicionar alguém ao elenco, siga o [guia de criação de personagens](COMO
 O HUD mostra os pontos de cada lado e o HI-SCORE salvo neste navegador para o modo atual. Golpes limpos rendem 10 pontos por ponto de vida retirado. Quem ganha o round recebe 50 pontos por segundo restante, até 1.000 pela porcentagem de vida conservada e mais 3.000 por PERFECT. Perder vida na defesa também cancela o PERFECT. Ao fechar a melhor de três, cada lado recebe 100 pontos por round vencido; o vencedor ganha mais 500, com 200 extras por 2 × 0.
 
 A torre acumula os andares e o duelo online acumula as revanches da sala. No duelo local os dois jogadores disputam o recorde; contra a CPU conta o lado humano e, no online, o jogador deste navegador. O treino fica fora do placar.
+
+## Imagens da versão online
+
+O servidor usa cópias WebP com cache de até um ano. Cada URL inclui uma versão calculada a partir da imagem. A abertura local pelo arquivo HTML continua usando os PNGs originais.
+
+Ao alterar os PNGs de `assets/`, gere as cópias na raiz do projeto com Node 24. A dependência sharp só é necessária nessa etapa.
+
+```sh
+npm install --no-save --package-lock=false sharp@0.35.5
+node scripts/webp.cjs
+npm test
+```
+
+Inclua as alterações em `webp/` e o manifesto junto com a arte original no commit.

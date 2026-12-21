@@ -1,0 +1,141 @@
+#touchGuide {display:none}
+.mobile #touchGuide {display:block;max-width:580px;color:#a9f6e6;font-size:13px}
+.mobile {
+  --screen:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --pad:min(39vw, 188px, 24dvh);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-text-size-adjust:100%;
+  overscroll-behavior:none;
+}
+.mobile .wrap {width:100%;max-width:1140px}
+.mobile .bar {height:46px;padding:0 12px}
+.mobile .frame {margin:0;border:0;box-shadow:none}
+.mobile .rail {display:none}
+.mobile .display {height:calc(var(--screen) - 48px);min-height:0}
+.mobile #stage {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mobile .overlay {overflow:auto;overscroll-behavior:contain;justify-content:safe center}
+.mobile button,.mobile select {touch-action:manipulation}
+.mobile .title small,.mobile .online {display:none}
+.mobile .title {background-position:60% center}
+.mobile .mode-choices button,.mobile #backTitle,.mobile .actions button {min-height:40px}
+.mobile #maps.setup {justify-content:flex-end}
+.mobile #maps .map-choices button {height:clamp(43px,7dvh,70px)}
+.mobile #maps .map-choices span {overflow-wrap:anywhere}
+.mobile #settings #bindingList button {min-height:42px;white-space:normal}
+.mobile #settings .control-tools button {height:auto;min-height:42px}
+.mobile #rosterGrid button {min-height:45px}
+.mobile #rosterGrid span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mobile #localInputs select {height:42px}
+.mobile .tower-screen {align-items:safe center}
+.mobile .tower-screen .primary {white-space:normal;min-height:42px}
+.mobile #resultActions {overflow:auto;align-items:safe center}
+.mobile:is(.playing,[data-scene="pause"],[data-scene="round"],[data-scene="victory"]) header {display:none}
+.mobile:is([data-scene="pause"],[data-scene="round"],[data-scene="victory"]) .display {height:var(--screen)}
+.mobile:is([data-scene="pause"],[data-scene="round"],[data-scene="victory"]) #stage {object-fit:contain}
+.mobile:is([data-scene="pause"],[data-scene="round"],[data-scene="victory"]) #hud {display:none}
+.mobile.playing main {
+  display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;
+  height:var(--screen);position:relative;touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.mobile.playing .frame {width:100%;background:transparent}
+.mobile.playing .display {aspect-ratio:960/456;width:100%;height:auto}
+.mobile.playing #stage {object-fit:contain}
+.mobile.playing .bottom {
+  display:flex;min-height:38px;gap:6px;padding:0 6px;letter-spacing:0;font-size:10px;
+}
+.mobile .bottom button {min-height:38px;padding:0 8px;white-space:nowrap;color:#ffdd86}
+.mobile:not(.playing) .bottom:has(#leaveRoom:not([hidden])) {
+  position:absolute;right:env(safe-area-inset-right);top:env(safe-area-inset-top);
+  display:flex;padding:0 5px;z-index:6;
+}
+.mobile:not(.playing) .bottom :is(span,#debug) {display:none}
+.mobile .bottom>span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mobile #debug kbd {display:none}
+.mobile #hud {inset:3px 2% 2px;grid-template-columns:1fr 34px 1fr}
+.mobile #hud .fighter-heading {gap:3px;min-height:14px}
+.mobile #hud .player-tag,.mobile #hud .round-pips {font-size:9px;letter-spacing:0}
+.mobile #hud .fighter-name {font-size:clamp(10px,2.6vw,16px)}
+.mobile #hud .arcade-score {font-size:clamp(7px,1.9vw,10px);letter-spacing:0;white-space:nowrap}
+.mobile #hud .hp {height:clamp(7px,1.9vw,12px);border-width:1px;margin-top:1px}
+.mobile #hud .meter {height:6px;border-width:1px}
+.mobile #clock {font-size:19px}
+.mobile .hit-counter {font-size:13px;margin-top:3px}
+#touchDeck {
+  width:100%;display:grid;gap:12px;padding:0 2%;touch-action:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+.touch-pad {
+  display:flex;align-items:center;justify-content:space-between;--ink:#80f2df;
+}
+.touch-pad:nth-child(2) {--ink:#ffa0c6}
+.directions,.attacks {display:grid;width:var(--pad);height:var(--pad);position:relative}
+.directions {
+  grid-template:repeat(3,1fr)/repeat(3,1fr);border-radius:50%;
+  background:radial-gradient(circle,#463150 0 12%,#271e35 13% 49%,#1d1828 50%);
+  box-shadow:inset 0 0 0 2px #514359,0 4px #090711;
+}
+.directions:after {
+  content:"◆";grid-area:2/2;place-self:center;color:var(--ink);pointer-events:none;
+}
+.versus .directions:after {content:"P1";font:bold 13px monospace}
+.versus .touch-pad:nth-child(2) .directions:after {content:"P2"}
+.directions [data-action=up] {grid-area:1/2}
+.directions [data-action=left] {grid-area:2/1}
+.directions [data-action=right] {grid-area:2/3}
+.directions [data-action=down] {grid-area:3/2}
+.attacks {grid-template:repeat(3,1fr)/repeat(2,minmax(0,1fr));gap:5px}
+#touchDeck button {
+  border-radius:12px;padding:0;touch-action:none;color:var(--ink);
+  font:900 clamp(10px,calc(var(--pad) * .077),15px) system-ui;text-transform:uppercase;
+  background:linear-gradient(#392c45,#241e31);border:1px solid #756080;box-shadow:0 3px #090611;
+}
+#touchDeck .directions button {font-size:calc(var(--pad)*.14);background:transparent;border:none;box-shadow:none}
+#touchDeck :is([data-action=light],[data-action=heavy]) {background:var(--ink);color:#23172c}
+#touchDeck [data-action=super] {color:#ffda75;border-color:#da9c4d}
+#touchDeck button.pushed {background:#fff4bc;color:#251328;transform:translateY(2px);box-shadow:0 0 12px var(--ink)}
+@media (orientation:portrait) {
+  .mobile .title {
+    display:flex;align-items:center;justify-content:flex-end;padding:0 0 12%;
+    background:linear-gradient(transparent 35%,#170d20 76%),url("assets/menu/rivais.png") center top/auto 65% no-repeat;
+  }
+  .mobile .arcade-logo {width:80%;margin-bottom:10%}
+  .mobile .title {background-color:#190c22}
+  .mobile #select .roster-layout {grid-template-columns:1fr 1fr;gap:6px}
+  .mobile .roster-center {grid-area:2/1/3/3}
+  .mobile .showcase canvas {height:clamp(75px,18dvh,180px)}
+  .mobile #rosterGrid canvas {height:clamp(34px,6dvh,65px)}
+  .mobile #maps .map-choices {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mobile[data-scene="maps"] #stage {object-fit:contain;object-position:center 12%}
+  .mobile #controls,.mobile .keys {grid-template-columns:1fr}
+  .mobile .tower-screen {grid-template-columns:1fr;align-content:safe center}
+  .mobile #towerFloors li {height:clamp(19px,3.5dvh,32px)}
+  .mobile .tower-screen :is(#champArt,#rivalArt) {height:18dvh}
+  .mobile #touchDeck {--pad:min(43vw,210px,29dvh)}
+  .mobile #touchDeck.versus {--pad:min(42vw,190px,calc((var(--screen) - 48vw - 70px)/2))}
+}
+@media (orientation:landscape) {
+  .mobile {--pad:min(19vw,42dvh,188px)}
+  .mobile .title {background-size:cover;background-position:center;padding-bottom:4%}
+  .mobile header {position:absolute;top:env(safe-area-inset-top);right:env(safe-area-inset-right);z-index:5;background:none;border:0}
+  .mobile header .brand,.mobile:not([data-scene="title"]) header {display:none}
+  .mobile .display {height:var(--screen)}
+  .mobile.playing .frame {width:min(calc(100% - 2 * var(--pad) - 18px),calc((var(--screen) - 40px)*2.105))}
+  .mobile #touchDeck {position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 4px;pointer-events:none}
+  .mobile .touch-pad {width:100%;pointer-events:none}
+  .mobile .versus .touch-pad {width:var(--pad);flex-direction:column;gap:10px}
+  .mobile .directions,.mobile .attacks {pointer-events:auto}
+  .mobile #select.setup {gap:3px;padding:4px 2%}
+  .mobile #select .actions {flex-direction:row;width:auto;align-items:center}
+  .mobile #levelLabel {gap:3px}
+  .mobile #select .actions button {padding:6px;font-size:14px}
+  .mobile #select h1 {font-size:17px}
+  .mobile #select .roster-layout {grid-template-columns:1fr minmax(280px,2.8fr) 1fr}
+  .mobile #rosterGrid canvas {height:clamp(31px,10dvh,65px)}
+  .mobile #rosterGrid {margin:0;padding:2px;gap:3px}
+  .mobile #rosterGrid button {min-height:41px}
+  .mobile #maps .map-choices {grid-template-columns:repeat(7,minmax(0,1fr))}
+  .mobile #maps .actions {flex-direction:row;width:auto;justify-content:center}
+  .mobile #maps .map-choices span {font-size:10px}
+  .mobile #towerFloors li {height:clamp(17px,7dvh,31px)}
+  .mobile #message {gap:4px}
+}

@@ -17,11 +17,11 @@ byId("sound").onclick=()=>{
   audio??=new AudioContext();audio.resume();sound=!sound;byId("sound").textContent=sound?"♪  SOM ON":"♪  SOM OFF";byId("sound").setAttribute("aria-pressed",sound);tone(440);
 };
 for(const stage of stages)byId("arenaPick").add(new Option(stage.name,stage.id));
-initRoster();
+document.body.dataset.scene=scene;
 let mapLocked=false,resultTimer;
 for(const stage of stages){
  const button=document.createElement("button"),label=document.createElement("span");
- button.style.backgroundImage='url("assets/cenarios/'+stage.id+'.png")';label.textContent=stage.name;
+ button.style.backgroundImage='url("'+imageUrl("assets/cenarios/"+stage.id+".png")+'")';label.textContent=stage.name;
  button.dataset.stage=stage.id;button.append(label);
  const preview=()=>{byId("arenaPick").value=stage.id;showStage(stage.id);};
  button.onclick=()=>{mapLocked=true;preview();byId("fightBtn").focus();};
@@ -86,6 +86,7 @@ function screen(name){
  signal.hidden=!(scene==="intro" && name==="fight");
  byId("roomScore").hidden=true;
  scene=name;document.body.dataset.scene=name;clearPad();
+ updateTouchDeck();
  byId("leaveRoom").hidden=!onlineRoom.session || ["select","maps","lobby"].includes(name);
  const actionHost=byId(name==="round" || name==="victory"?"resultActions":"message");
  if(byId("messageActions").parentElement!==actionHost)actionHost.append(byId("messageActions"));
@@ -98,7 +99,11 @@ function screen(name){
 }
 byId("fightSignal").addEventListener("animationend",()=>{byId("fightSignal").hidden=true;});
 function mapMenu(){mapLocked=false;screen("maps");showStage(byId("arenaPick").value);updateMode();byId("mapChoices").querySelector('[aria-pressed="true"]').focus();}
-function selection(){tower=null;screen("select");showStage(byId("arenaPick").value);updateMode();setPicker((onlineRoom.session?.side??0)+1);focusPick();}
+function selection(){
+ if(!byId("rosterGrid").childElementCount)initRoster();
+ tower=null;screen("select");showStage(byId("arenaPick").value);updateMode();
+ setPicker((onlineRoom.session?.side??0)+1);focusPick();
+}
 function message(caption,headline,quote,button,change=false){
  byId("next").disabled=false;
  byId("change").disabled=false;
@@ -112,6 +117,7 @@ function message(caption,headline,quote,button,change=false){
 function newRound(){
  const configs=["p1","p2"].map(id=>roster[Number(byId(id).value)]);
  if(tower)configs[1]=tower.opponent;
+ configs.forEach(preloadFighter);
  game=new Fight(...configs,{training:byId("mode").value==="training"});
  if(onlineRoom.connected)onlineRoom.startRound();
  bot=tower?tower.createBot():byId("mode").value==="cpu"?new Bot(byId("level").selectedIndex):null;
@@ -266,6 +272,7 @@ runLoop(()=>{
 },()=>{
  const ko=onlineRoom.connected?onlineRoom.rollback?.ko:game.winner!==null && game.f.some(f=>f.hp===0);
  byId("koSignal").hidden=scene!=="fight" || !ko;
- if(scene!=="lobby")drawArena(game,debug,ticks);
+ if(["lobby","title","modes","settings","ascent","summit"].includes(scene))return;
+ drawArena(game,debug,ticks);
  if(onlineRoom.connected)onlineRoom.drawCount++;
 });

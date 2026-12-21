@@ -1,0 +1,630 @@
+{
+  "assets/cenarios/academia.png": {
+    "source": "ddbea26143def4ddd5bc",
+    "url": "webp/cenarios/academia.webp?v=efee693373846ed5c0b7"
+  },
+  "assets/cenarios/augusta.png": {
+    "source": "90a27deb96754d8d4385",
+    "url": "webp/cenarios/augusta.webp?v=c109ac43edb28fba5520"
+  },
+  "assets/cenarios/bar.png": {
+    "source": "9393607d1a6071255521",
+    "url": "webp/cenarios/bar.webp?v=d659091591f8dfe21225"
+  },
+  "assets/cenarios/capoeira.png": {
+    "source": "f586089fddac4f30daf5",
+    "url": "webp/cenarios/capoeira.webp?v=a537ad8660a03d6a8564"
+  },
+  "assets/cenarios/caravela.png": {
+    "source": "e64aab111d1c5d5e7335",
+    "url": "webp/cenarios/caravela.webp?v=7392744c0b515e697806"
+  },
+  "assets/cenarios/comida.png": {
+    "source": "4326da14b9bcc449dfd9",
+    "url": "webp/cenarios/comida.webp?v=008cf851d96cf7594ff7"
+  },
+  "assets/cenarios/guarulhos.png": {
+    "source": "2bfc04ea75c2e8130190",
+    "url": "webp/cenarios/guarulhos.webp?v=a490593a10025c0ccf62"
+  },
+  "assets/cenarios/laje.png": {
+    "source": "2d87d48b0c7c62c6bd76",
+    "url": "webp/cenarios/laje.webp?v=e73224de1de2fd9d3316"
+  },
+  "assets/cenarios/liberdade.png": {
+    "source": "57ca613b03d53693b506",
+    "url": "webp/cenarios/liberdade.webp?v=26bb267c00b62859139f"
+  },
+  "assets/cenarios/lounge.png": {
+    "source": "ecabdf292359b67f3339",
+    "url": "webp/cenarios/lounge.webp?v=907a24958268870936c3"
+  },
+  "assets/cenarios/roda.png": {
+    "source": "90692cca985361923d57",
+    "url": "webp/cenarios/roda.webp?v=789acf7e5a30905ee06d"
+  },
+  "assets/cenarios/street.png": {
+    "source": "31368773b2b5576cf1ce",
+    "url": "webp/cenarios/street.webp?v=2489d1556e2466629edf"
+  },
+  "assets/cenarios/uemg.png": {
+    "source": "b00ed672a4feecd248af",
+    "url": "webp/cenarios/uemg.webp?v=524e49f1e8cb62773850"
+  },
+  "assets/lutadores/andre/01-base.png": {
+    "source": "dee288fc51625fd0861a",
+    "url": "webp/lutadores/andre/01-base.webp?v=cb1130f5c9202d0b176d"
+  },
+  "assets/lutadores/andre/02-movimento.png": {
+    "source": "d67531c54044f6b8f79b",
+    "url": "webp/lutadores/andre/02-movimento.webp?v=405a267cfde776463355"
+  },
+  "assets/lutadores/andre/03-golpes.png": {
+    "source": "5ede93b02f21d3394cd1",
+    "url": "webp/lutadores/andre/03-golpes.webp?v=3a867195ab75e5fc8b80"
+  },
+  "assets/lutadores/andre/05-defesa.png": {
+    "source": "5676c41d98c3af201d18",
+    "url": "webp/lutadores/andre/05-defesa.webp?v=814d4a179b79721eac94"
+  },
+  "assets/lutadores/andre/06-uppercut.png": {
+    "source": "d755a58bf9ccaaa784b1",
+    "url": "webp/lutadores/andre/06-uppercut.webp?v=9c1e82232d65a83877c3"
+  },
+  "assets/lutadores/andre/07-soco-aereo.png": {
+    "source": "abdbb3c28aff7de03775",
+    "url": "webp/lutadores/andre/07-soco-aereo.webp?v=91a22f7bf1c9b06c2fdb"
+  },
+  "assets/lutadores/andre/08-reacoes.png": {
+    "source": "e8713343f56565ec0219",
+    "url": "webp/lutadores/andre/08-reacoes.webp?v=9b19d1bbb0c00accbe01"
+  },
+  "assets/lutadores/andre/09-habilidades.png": {
+    "source": "ed2d3d28d2a8e1af2298",
+    "url": "webp/lutadores/andre/09-habilidades.webp?v=eb029f13bffbe8dd5c25"
+  },
+  "assets/lutadores/andre/11-livro-balanca.png": {
+    "source": "c97ec3490b8dd1c885a8",
+    "url": "webp/lutadores/andre/11-livro-balanca.webp?v=fcf1e74ddb8078670398"
+  },
+  "assets/lutadores/andre/12-poderes-aereos-e-protesto.png": {
+    "source": "68fda9d99729ea3309c7",
+    "url": "webp/lutadores/andre/12-poderes-aereos-e-protesto.webp?v=66576ed6398d5294608d"
+  },
+  "assets/lutadores/andre/15-dor.png": {
+    "source": "7cec16ac3f81308f926e",
+    "url": "webp/lutadores/andre/15-dor.webp?v=1416565275e92a7ba174"
+  },
+  "assets/lutadores/bruno/01-base.png": {
+    "source": "7e4565c4e86f7f9a7820",
+    "url": "webp/lutadores/bruno/01-base.webp?v=9d0e37f1e034067cc62f"
+  },
+  "assets/lutadores/bruno/02-movimento.png": {
+    "source": "98a7b3e0f7fd86953819",
+    "url": "webp/lutadores/bruno/02-movimento.webp?v=28468367293d2f3a5079"
+  },
+  "assets/lutadores/bruno/03-golpes.png": {
+    "source": "b17f646074910ec74628",
+    "url": "webp/lutadores/bruno/03-golpes.webp?v=489091f4e72c8a4b7399"
+  },
+  "assets/lutadores/bruno/04-tecnicas.png": {
+    "source": "bd49a817c39387df3abe",
+    "url": "webp/lutadores/bruno/04-tecnicas.webp?v=fcf314f4aac4929ea918"
+  },
+  "assets/lutadores/bruno/05-defesa.png": {
+    "source": "9cbc6ed38de34edcf9ac",
+    "url": "webp/lutadores/bruno/05-defesa.webp?v=3bafe7ac2889ab80d6d2"
+  },
+  "assets/lutadores/bruno/06-uppercut.png": {
+    "source": "46a544ba3ccd119a41cc",
+    "url": "webp/lutadores/bruno/06-uppercut.webp?v=7ad9ad4f313ec911c439"
+  },
+  "assets/lutadores/bruno/07-soco-aereo.png": {
+    "source": "92f949d4fa378d96bfd9",
+    "url": "webp/lutadores/bruno/07-soco-aereo.webp?v=81751b04712af5133507"
+  },
+  "assets/lutadores/bruno/08-reacoes.png": {
+    "source": "3a577683847dd3f2b8e3",
+    "url": "webp/lutadores/bruno/08-reacoes.webp?v=90a7c56b31e21ffaea47"
+  },
+  "assets/lutadores/bruno/09-habilidades.png": {
+    "source": "3fbc59e259ec05c2d016",
+    "url": "webp/lutadores/bruno/09-habilidades.webp?v=c7f6bfc02801f7f37ecf"
+  },
+  "assets/lutadores/bruno/09c-poder-aereo.png": {
+    "source": "7b48d057e0f5ee803da3",
+    "url": "webp/lutadores/bruno/09c-poder-aereo.webp?v=3a5a14cc27b46e500eee"
+  },
+  "assets/lutadores/bruno/10a-corrida.png": {
+    "source": "ef090e4213fb78739150",
+    "url": "webp/lutadores/bruno/10a-corrida.webp?v=f11c056f17ade2e0f6e6"
+  },
+  "assets/lutadores/bruno/10b-freada.png": {
+    "source": "f3655e5486f78468a4fa",
+    "url": "webp/lutadores/bruno/10b-freada.webp?v=b2f8981052396aac40a1"
+  },
+  "assets/lutadores/bruno/15-dor.png": {
+    "source": "aa9b985322c8add8b055",
+    "url": "webp/lutadores/bruno/15-dor.webp?v=ac52ae94998e7193635f"
+  },
+  "assets/lutadores/felipe/01-base.png": {
+    "source": "5d46c711502215fb79fa",
+    "url": "webp/lutadores/felipe/01-base.webp?v=299e78cf4c443d7cbc7a"
+  },
+  "assets/lutadores/felipe/02-movimento.png": {
+    "source": "52b86965d6aacd22de13",
+    "url": "webp/lutadores/felipe/02-movimento.webp?v=ba8292db28df80f7ed3a"
+  },
+  "assets/lutadores/felipe/02b-caminhada.png": {
+    "source": "ecf5937baed77537f7db",
+    "url": "webp/lutadores/felipe/02b-caminhada.webp?v=59eadea528b7dcd87dd2"
+  },
+  "assets/lutadores/felipe/03-golpes.png": {
+    "source": "dbc373371f8cf1310f10",
+    "url": "webp/lutadores/felipe/03-golpes.webp?v=911f4cbf97138235618f"
+  },
+  "assets/lutadores/felipe/04-tecnicas.png": {
+    "source": "509a4bacd6aea6e29075",
+    "url": "webp/lutadores/felipe/04-tecnicas.webp?v=7e9359828423bde118d6"
+  },
+  "assets/lutadores/felipe/05-defesa.png": {
+    "source": "2d339c6b829ce23df134",
+    "url": "webp/lutadores/felipe/05-defesa.webp?v=d2841b03ed1bfef477a8"
+  },
+  "assets/lutadores/felipe/06-uppercut.png": {
+    "source": "5b403a2fa804920f9562",
+    "url": "webp/lutadores/felipe/06-uppercut.webp?v=22a744092d8c923e9a7f"
+  },
+  "assets/lutadores/felipe/07-soco-aereo.png": {
+    "source": "a873e09db100e57ce52a",
+    "url": "webp/lutadores/felipe/07-soco-aereo.webp?v=37a6611266aa36b76c08"
+  },
+  "assets/lutadores/felipe/08-reacoes.png": {
+    "source": "7a99ec020c1523c9de16",
+    "url": "webp/lutadores/felipe/08-reacoes.webp?v=03ee3daa77108a9af38a"
+  },
+  "assets/lutadores/felipe/09-habilidades.png": {
+    "source": "de6cd0454b71e6578651",
+    "url": "webp/lutadores/felipe/09-habilidades.webp?v=1142e4a6e3ad57afc5f9"
+  },
+  "assets/lutadores/felipe/09b-nota.png": {
+    "source": "48d31fc79535dfefc37b",
+    "url": "webp/lutadores/felipe/09b-nota.webp?v=4a43dec15c2a920b41d3"
+  },
+  "assets/lutadores/felipe/09c-poder-aereo.png": {
+    "source": "90b681de275107b34bdc",
+    "url": "webp/lutadores/felipe/09c-poder-aereo.webp?v=01c4bcacc581b685b63d"
+  },
+  "assets/lutadores/felipe/10c-especial-aereo.png": {
+    "source": "1ae55a9abd13f4e49b31",
+    "url": "webp/lutadores/felipe/10c-especial-aereo.webp?v=95749b3c63d16f5e3e0c"
+  },
+  "assets/lutadores/felipe/15-dor.png": {
+    "source": "44a4c59311a0092de469",
+    "url": "webp/lutadores/felipe/15-dor.webp?v=d0c9bdd92954cb5b1fe0"
+  },
+  "assets/lutadores/jhonny/01-base.png": {
+    "source": "fa59ffa89244026c848b",
+    "url": "webp/lutadores/jhonny/01-base.webp?v=7009752a85c111d53444"
+  },
+  "assets/lutadores/jhonny/02-movimento.png": {
+    "source": "3a2ec96f6970447ce0b7",
+    "url": "webp/lutadores/jhonny/02-movimento.webp?v=104e0966b6604c4c51f3"
+  },
+  "assets/lutadores/jhonny/03-golpes.png": {
+    "source": "e36427aacc14e3955881",
+    "url": "webp/lutadores/jhonny/03-golpes.webp?v=1af43e7eaa3bcba34d69"
+  },
+  "assets/lutadores/jhonny/05-defesa.png": {
+    "source": "939ae877c1f2979c5fd1",
+    "url": "webp/lutadores/jhonny/05-defesa.webp?v=a60bca7acc136c932252"
+  },
+  "assets/lutadores/jhonny/06-uppercut.png": {
+    "source": "170a555c84f3b193de00",
+    "url": "webp/lutadores/jhonny/06-uppercut.webp?v=e7f5e61f185e0511dede"
+  },
+  "assets/lutadores/jhonny/07-soco-aereo.png": {
+    "source": "381c3c1f1a87fc0b5c21",
+    "url": "webp/lutadores/jhonny/07-soco-aereo.webp?v=a748e1c1e28f458c2fb1"
+  },
+  "assets/lutadores/jhonny/08-reacoes.png": {
+    "source": "0acc5e593ed61288e658",
+    "url": "webp/lutadores/jhonny/08-reacoes.webp?v=d27c1d1c22c88afeab3d"
+  },
+  "assets/lutadores/jhonny/09-habilidades.png": {
+    "source": "d50c0d58332e716091e1",
+    "url": "webp/lutadores/jhonny/09-habilidades.webp?v=87ece41bfea5b2f5f26a"
+  },
+  "assets/lutadores/jhonny/11-meia-lua-rajada.png": {
+    "source": "5b74b865b9f600ad2079",
+    "url": "webp/lutadores/jhonny/11-meia-lua-rajada.webp?v=3a07f9290ae45e3d6b62"
+  },
+  "assets/lutadores/jhonny/12-impulso-e-mergulho.png": {
+    "source": "2ed704db68994767f193",
+    "url": "webp/lutadores/jhonny/12-impulso-e-mergulho.webp?v=13d86141de471724a448"
+  },
+  "assets/lutadores/jhonny/13-meia-lua-chao-e-ar.png": {
+    "source": "451628693387e0236c27",
+    "url": "webp/lutadores/jhonny/13-meia-lua-chao-e-ar.webp?v=416873ec2c543beb3d8f"
+  },
+  "assets/lutadores/jhonny/14-chute-aereo.png": {
+    "source": "c325d243fe74618027be",
+    "url": "webp/lutadores/jhonny/14-chute-aereo.webp?v=b1dc1f1317ed1345540d"
+  },
+  "assets/lutadores/jhonny/15-dor.png": {
+    "source": "cb59d6cb942f8365248f",
+    "url": "webp/lutadores/jhonny/15-dor.webp?v=4827a06b51d770361f6a"
+  },
+  "assets/lutadores/joao/01-base.png": {
+    "source": "b71e059d573a084f9fca",
+    "url": "webp/lutadores/joao/01-base.webp?v=bd8e19be76d805b9961f"
+  },
+  "assets/lutadores/joao/02-movimento.png": {
+    "source": "a5bb0c2067bd0cc91d9c",
+    "url": "webp/lutadores/joao/02-movimento.webp?v=9408d01a9d5aa8127a25"
+  },
+  "assets/lutadores/joao/03-golpes.png": {
+    "source": "b0f27e2df408334467d3",
+    "url": "webp/lutadores/joao/03-golpes.webp?v=5aae375a19091f262736"
+  },
+  "assets/lutadores/joao/04-tecnicas.png": {
+    "source": "dd1fb73eb48433791016",
+    "url": "webp/lutadores/joao/04-tecnicas.webp?v=d6ec916d7155a7591059"
+  },
+  "assets/lutadores/joao/05-defesa.png": {
+    "source": "09dffeb82b0e477c5ded",
+    "url": "webp/lutadores/joao/05-defesa.webp?v=f357dcfc3732b70a90a5"
+  },
+  "assets/lutadores/joao/06-uppercut.png": {
+    "source": "c521d7ce1eb45fde9d27",
+    "url": "webp/lutadores/joao/06-uppercut.webp?v=37f21b6b1d95ffe63350"
+  },
+  "assets/lutadores/joao/07-soco-aereo.png": {
+    "source": "81e76784d64630d575e3",
+    "url": "webp/lutadores/joao/07-soco-aereo.webp?v=699a27dccd26e449672e"
+  },
+  "assets/lutadores/joao/08-reacoes.png": {
+    "source": "742b09cc13936fed6c13",
+    "url": "webp/lutadores/joao/08-reacoes.webp?v=dbf0a6cb0d8f061f1ac5"
+  },
+  "assets/lutadores/joao/09-habilidades.png": {
+    "source": "9f99464a97451d8144d7",
+    "url": "webp/lutadores/joao/09-habilidades.webp?v=9445e27ae5571480835c"
+  },
+  "assets/lutadores/joao/09c-poder-aereo.png": {
+    "source": "136d8f9b76cce290ab7b",
+    "url": "webp/lutadores/joao/09c-poder-aereo.webp?v=934b6b270c9f9634b2d7"
+  },
+  "assets/lutadores/joao/10c-especial-aereo.png": {
+    "source": "85e0ac829401cff3ef7b",
+    "url": "webp/lutadores/joao/10c-especial-aereo.webp?v=3d417556bfe3caead7f8"
+  },
+  "assets/lutadores/joao/15-dor.png": {
+    "source": "2b542634791d054e0f4d",
+    "url": "webp/lutadores/joao/15-dor.webp?v=254eabcecc122ba8d425"
+  },
+  "assets/lutadores/jose/01-lutador.png": {
+    "source": "359937ef2d329f192be7",
+    "url": "webp/lutadores/jose/01-lutador.webp?v=960d3bf136731d1c2fc0"
+  },
+  "assets/lutadores/jose/02-transformado.png": {
+    "source": "75cd5564411ce9fe2e83",
+    "url": "webp/lutadores/jose/02-transformado.webp?v=111f928f63271d849d36"
+  },
+  "assets/lutadores/jose/03-tecnicas.png": {
+    "source": "3d2446521e50f4093ce4",
+    "url": "webp/lutadores/jose/03-tecnicas.webp?v=702a0affd52668f33db1"
+  },
+  "assets/lutadores/jose/04-tecnicas-transformado.png": {
+    "source": "21be4611467a5c2a0bc9",
+    "url": "webp/lutadores/jose/04-tecnicas-transformado.webp?v=ede2608ffbe8ce841995"
+  },
+  "assets/lutadores/jose/05-conjuracao.png": {
+    "source": "782c17b6631cc758568f",
+    "url": "webp/lutadores/jose/05-conjuracao.webp?v=7721305a6446f8705e9d"
+  },
+  "assets/lutadores/jose/06-caminhada.png": {
+    "source": "0c26d21c4147f165961b",
+    "url": "webp/lutadores/jose/06-caminhada.webp?v=5f06ac1bc0f80e3f709a"
+  },
+  "assets/lutadores/jose/07-caminhada-transformado.png": {
+    "source": "4fda4ac1092ea44d39cb",
+    "url": "webp/lutadores/jose/07-caminhada-transformado.webp?v=a869447611a04e95c919"
+  },
+  "assets/lutadores/jose/08-barra.png": {
+    "source": "ba220e5105f8733dde05",
+    "url": "webp/lutadores/jose/08-barra.webp?v=727b5dda9ebe4f8e6e11"
+  },
+  "assets/lutadores/jose/09-barra-transformado.png": {
+    "source": "88d6469b0ff6c33594d7",
+    "url": "webp/lutadores/jose/09-barra-transformado.webp?v=b8ab1ba3f69ab3234191"
+  },
+  "assets/lutadores/jose/10-barra-aerea.png": {
+    "source": "7e74fab061228f84126e",
+    "url": "webp/lutadores/jose/10-barra-aerea.webp?v=1a55013b7d86949e0c2c"
+  },
+  "assets/lutadores/jose/11-barra-aerea-transformado.png": {
+    "source": "b5ff032f65aadda97f4d",
+    "url": "webp/lutadores/jose/11-barra-aerea-transformado.webp?v=a0e3f47de6e75c11143d"
+  },
+  "assets/lutadores/jose/12-defesa.png": {
+    "source": "6b5c87cd5976a9e71785",
+    "url": "webp/lutadores/jose/12-defesa.webp?v=d29aed77bd69894b6de8"
+  },
+  "assets/lutadores/jose/13-defesa-transformado.png": {
+    "source": "e77f74b17c0d05c9f108",
+    "url": "webp/lutadores/jose/13-defesa-transformado.webp?v=7982021922ebdcc42fe1"
+  },
+  "assets/lutadores/junior/01-base.png": {
+    "source": "aaa1f6e8ad3feabd08d4",
+    "url": "webp/lutadores/junior/01-base.webp?v=1efad5d3ec7740d5f3d3"
+  },
+  "assets/lutadores/junior/02-movimento.png": {
+    "source": "ebe42047e13219084bca",
+    "url": "webp/lutadores/junior/02-movimento.webp?v=49c4526eb1cb4b9992fc"
+  },
+  "assets/lutadores/junior/03-golpes.png": {
+    "source": "b4a4c1e10d5b1caaaaa2",
+    "url": "webp/lutadores/junior/03-golpes.webp?v=7505c0bac10db188691f"
+  },
+  "assets/lutadores/junior/04-tecnicas.png": {
+    "source": "de139d03d884acc6b46c",
+    "url": "webp/lutadores/junior/04-tecnicas.webp?v=f0876c3c4e248824d208"
+  },
+  "assets/lutadores/junior/05-defesa.png": {
+    "source": "31f55f1c4a06107bd682",
+    "url": "webp/lutadores/junior/05-defesa.webp?v=6031e5d50dfd5eebc903"
+  },
+  "assets/lutadores/junior/06-uppercut.png": {
+    "source": "d5aa1334a7adadbd6044",
+    "url": "webp/lutadores/junior/06-uppercut.webp?v=4ab8c416dcbc1db2a89f"
+  },
+  "assets/lutadores/junior/07-soco-aereo.png": {
+    "source": "d38086ad6ecd38645d01",
+    "url": "webp/lutadores/junior/07-soco-aereo.webp?v=bda3c2579c1048acaa60"
+  },
+  "assets/lutadores/junior/08-reacoes.png": {
+    "source": "17b5e862e5d2d6e3995c",
+    "url": "webp/lutadores/junior/08-reacoes.webp?v=451bf778ba3064a01b73"
+  },
+  "assets/lutadores/junior/09-habilidades.png": {
+    "source": "351f649c069d1ec1a0aa",
+    "url": "webp/lutadores/junior/09-habilidades.webp?v=a036d68b7ad850932708"
+  },
+  "assets/lutadores/junior/09c-poder-aereo.png": {
+    "source": "20f7af5c5c492663310b",
+    "url": "webp/lutadores/junior/09c-poder-aereo.webp?v=b4672135eeafd2850216"
+  },
+  "assets/lutadores/junior/10a-sopro.png": {
+    "source": "e7b92adc2814ce44c6ab",
+    "url": "webp/lutadores/junior/10a-sopro.webp?v=125e647895899605bc47"
+  },
+  "assets/lutadores/junior/10c-tragada-aerea.png": {
+    "source": "175fe610a8a1f485ac68",
+    "url": "webp/lutadores/junior/10c-tragada-aerea.webp?v=2aa929aa88b840a455e2"
+  },
+  "assets/lutadores/junior/10d-sopro-aereo.png": {
+    "source": "26e589bbd8842acaf0fc",
+    "url": "webp/lutadores/junior/10d-sopro-aereo.webp?v=1f656c7d2fa5fa47370c"
+  },
+  "assets/lutadores/junior/15-dor.png": {
+    "source": "9ca18b5cfe701f5e7652",
+    "url": "webp/lutadores/junior/15-dor.webp?v=e1bc90da0f0044f0d326"
+  },
+  "assets/lutadores/karen/01-lutador.png": {
+    "source": "b4f2f541414f277c2a58",
+    "url": "webp/lutadores/karen/01-lutador.webp?v=a1ee90cc4f50a5de5a63"
+  },
+  "assets/lutadores/karen/02-caminhada.png": {
+    "source": "5c8dd46c00b0c603c1aa",
+    "url": "webp/lutadores/karen/02-caminhada.webp?v=6bc635c1569f2146e567"
+  },
+  "assets/lutadores/karen/03-tecnicas.png": {
+    "source": "d0204c447d4696c404e2",
+    "url": "webp/lutadores/karen/03-tecnicas.webp?v=3d3a0d5e106a438f53a5"
+  },
+  "assets/lutadores/karen/04-pulo.png": {
+    "source": "231d74e16a643c7eb6fa",
+    "url": "webp/lutadores/karen/04-pulo.webp?v=caad756daf8b3131ad67"
+  },
+  "assets/lutadores/karen/05-conjuracao.png": {
+    "source": "a6922dbaef76250602a0",
+    "url": "webp/lutadores/karen/05-conjuracao.webp?v=77f5f2cb3aa46cbeadab"
+  },
+  "assets/lutadores/karen/06-pod-aereo.png": {
+    "source": "2dc41fe3c2206f3f88fa",
+    "url": "webp/lutadores/karen/06-pod-aereo.webp?v=70e870ab0641e1dc9c3a"
+  },
+  "assets/lutadores/karen/07-defesa.png": {
+    "source": "877d8b701a87cbb94beb",
+    "url": "webp/lutadores/karen/07-defesa.webp?v=653b63f138b64fec9ee0"
+  },
+  "assets/lutadores/luca/arremesso.png": {
+    "source": "f78417e481bf63953117",
+    "url": "webp/lutadores/luca/arremesso.webp?v=ef05145526136fb2bb75"
+  },
+  "assets/lutadores/luca/ataques.png": {
+    "source": "efc8fa83f85553323bca",
+    "url": "webp/lutadores/luca/ataques.webp?v=f94fd8663138e61a701a"
+  },
+  "assets/lutadores/luca/base-caminhada.png": {
+    "source": "8f4d717dee3faee0b3b2",
+    "url": "webp/lutadores/luca/base-caminhada.webp?v=30083be3e56c8d626f5f"
+  },
+  "assets/lutadores/luca/chamado.png": {
+    "source": "7120b4b6f4a3b5f9d128",
+    "url": "webp/lutadores/luca/chamado.webp?v=f240e69c533dd8e192bd"
+  },
+  "assets/lutadores/luca/dor.png": {
+    "source": "d69e0d520e0bc119d632",
+    "url": "webp/lutadores/luca/dor.webp?v=539f3d737a580133952a"
+  },
+  "assets/lutadores/luca/patinho.png": {
+    "source": "14ac1076030d7f1cf095",
+    "url": "webp/lutadores/luca/patinho.webp?v=f0c31d12019534c7bad0"
+  },
+  "assets/lutadores/luca/pulo-agachado-defesa.png": {
+    "source": "d998b8ad44bf582d2087",
+    "url": "webp/lutadores/luca/pulo-agachado-defesa.webp?v=319d3e9b2bb815f6d680"
+  },
+  "assets/lutadores/luca/queda-e-resultado.png": {
+    "source": "9d249e3f8ee8054de264",
+    "url": "webp/lutadores/luca/queda-e-resultado.webp?v=3e8e7ae0c72125c1012e"
+  },
+  "assets/lutadores/mattew/01-base.png": {
+    "source": "b9480e844bc5e05e3cdd",
+    "url": "webp/lutadores/mattew/01-base.webp?v=9f40d12f25ed1e5113cb"
+  },
+  "assets/lutadores/mattew/02-movimento.png": {
+    "source": "33632c5e5390bff00a81",
+    "url": "webp/lutadores/mattew/02-movimento.webp?v=e2d0592f96967dd7dfd2"
+  },
+  "assets/lutadores/mattew/03-golpes.png": {
+    "source": "bc5072dd75a92dbe4e41",
+    "url": "webp/lutadores/mattew/03-golpes.webp?v=b05d54e0f623f00dd44e"
+  },
+  "assets/lutadores/mattew/04-tecnicas.png": {
+    "source": "75d0497e600dd0880215",
+    "url": "webp/lutadores/mattew/04-tecnicas.webp?v=e43a521b136573867f30"
+  },
+  "assets/lutadores/mattew/05-defesa.png": {
+    "source": "ee22606b4889001ebf04",
+    "url": "webp/lutadores/mattew/05-defesa.webp?v=67e4b639d41c0b38e2b3"
+  },
+  "assets/lutadores/mattew/06-uppercut.png": {
+    "source": "0126eb62534db40784ae",
+    "url": "webp/lutadores/mattew/06-uppercut.webp?v=70bb3bd24275b884e372"
+  },
+  "assets/lutadores/mattew/07-soco-aereo.png": {
+    "source": "b51e9a0039ed22e6f06f",
+    "url": "webp/lutadores/mattew/07-soco-aereo.webp?v=ef562fe1d739aac4d36f"
+  },
+  "assets/lutadores/mattew/08-reacoes.png": {
+    "source": "dfdf54c7cbe844c7b77f",
+    "url": "webp/lutadores/mattew/08-reacoes.webp?v=85064555757709b4948c"
+  },
+  "assets/lutadores/mattew/09-habilidades.png": {
+    "source": "337132b34ae51c9dd98b",
+    "url": "webp/lutadores/mattew/09-habilidades.webp?v=642d3ab5f6b744a95b64"
+  },
+  "assets/lutadores/mattew/09b-espelho.png": {
+    "source": "58462f03697c6cd03d6e",
+    "url": "webp/lutadores/mattew/09b-espelho.webp?v=1e4ded6622ca31b0ca2a"
+  },
+  "assets/lutadores/mattew/09c-poder-aereo.png": {
+    "source": "8aaaaa5c71449d36ec01",
+    "url": "webp/lutadores/mattew/09c-poder-aereo.webp?v=c0f9dcc8358d584f7f1a"
+  },
+  "assets/lutadores/mattew/10c-especial-aereo.png": {
+    "source": "72366cf9e59d1a7f8daf",
+    "url": "webp/lutadores/mattew/10c-especial-aereo.webp?v=43f900f1f54253695cd1"
+  },
+  "assets/lutadores/mattew/15-dor.png": {
+    "source": "9c971e6f5e5dc1b2b640",
+    "url": "webp/lutadores/mattew/15-dor.webp?v=31f5fab6ad7e2e613f5d"
+  },
+  "assets/lutadores/nicolas/01-base.png": {
+    "source": "8e43d4473304c2b067be",
+    "url": "webp/lutadores/nicolas/01-base.webp?v=87f6bbcdd45e21cb2832"
+  },
+  "assets/lutadores/nicolas/02-movimento.png": {
+    "source": "204bbaf4e201b1ed11a4",
+    "url": "webp/lutadores/nicolas/02-movimento.webp?v=47fba83cab4ef4b601dc"
+  },
+  "assets/lutadores/nicolas/03-golpes.png": {
+    "source": "96aaa90d8edd8de47bd7",
+    "url": "webp/lutadores/nicolas/03-golpes.webp?v=67f898251c40ffd5233f"
+  },
+  "assets/lutadores/nicolas/04-tecnicas.png": {
+    "source": "6dbc129d09b326e593f5",
+    "url": "webp/lutadores/nicolas/04-tecnicas.webp?v=7aac3afbc964e1116550"
+  },
+  "assets/lutadores/nicolas/05-defesa.png": {
+    "source": "0197491dc13ead8e620c",
+    "url": "webp/lutadores/nicolas/05-defesa.webp?v=6a4b44f78f4a39610cd5"
+  },
+  "assets/lutadores/nicolas/06-uppercut.png": {
+    "source": "45f5c906a3738764c9fe",
+    "url": "webp/lutadores/nicolas/06-uppercut.webp?v=615ebdb1a9fc0085edae"
+  },
+  "assets/lutadores/nicolas/07-soco-aereo.png": {
+    "source": "8792565538c260e39b3a",
+    "url": "webp/lutadores/nicolas/07-soco-aereo.webp?v=65c9f1e4f00d5aee7718"
+  },
+  "assets/lutadores/nicolas/08-reacoes.png": {
+    "source": "daa053bd9a14b8c0f27d",
+    "url": "webp/lutadores/nicolas/08-reacoes.webp?v=8d292b4275b5ade42f99"
+  },
+  "assets/lutadores/nicolas/09-habilidades.png": {
+    "source": "33508a494d35a6011d36",
+    "url": "webp/lutadores/nicolas/09-habilidades.webp?v=78136080e55853593ac2"
+  },
+  "assets/lutadores/nicolas/09c-poder-aereo.png": {
+    "source": "3980735b8d615fb8885f",
+    "url": "webp/lutadores/nicolas/09c-poder-aereo.webp?v=8d3ed7673231aada4f81"
+  },
+  "assets/lutadores/nicolas/10-especial.png": {
+    "source": "8b35d187c96ee6f55053",
+    "url": "webp/lutadores/nicolas/10-especial.webp?v=999a2504710ed8dadd8d"
+  },
+  "assets/lutadores/nicolas/10c-especial-aereo.png": {
+    "source": "0f4caac702c369469b79",
+    "url": "webp/lutadores/nicolas/10c-especial-aereo.webp?v=c79c58d96d9faf10c5d5"
+  },
+  "assets/lutadores/nicolas/15-dor.png": {
+    "source": "05f7feb6de767c48b592",
+    "url": "webp/lutadores/nicolas/15-dor.webp?v=94a83c1764a61212187e"
+  },
+  "assets/lutadores/thiago/01-base.png": {
+    "source": "2cfacfef148885509aec",
+    "url": "webp/lutadores/thiago/01-base.webp?v=2ec0de648ebc7b7f4fd8"
+  },
+  "assets/lutadores/thiago/02-movimento.png": {
+    "source": "6375fdea9798d2a51d64",
+    "url": "webp/lutadores/thiago/02-movimento.webp?v=12f3b1f88ff274e5136a"
+  },
+  "assets/lutadores/thiago/03-golpes.png": {
+    "source": "68eb31084827286e97b6",
+    "url": "webp/lutadores/thiago/03-golpes.webp?v=3e43575b4a17fbed33bd"
+  },
+  "assets/lutadores/thiago/04-tecnicas.png": {
+    "source": "8f5fc7283106764a598b",
+    "url": "webp/lutadores/thiago/04-tecnicas.webp?v=eb5108cf376f5480e143"
+  },
+  "assets/lutadores/thiago/05-defesa.png": {
+    "source": "8aaef1a70ea3c6baef54",
+    "url": "webp/lutadores/thiago/05-defesa.webp?v=d7fe51226fe39b0842ee"
+  },
+  "assets/lutadores/thiago/06-uppercut.png": {
+    "source": "2b884ad45001ea5992bb",
+    "url": "webp/lutadores/thiago/06-uppercut.webp?v=c536e5553aeba79ac131"
+  },
+  "assets/lutadores/thiago/07-soco-aereo.png": {
+    "source": "2f533e78bb8f8f0854ab",
+    "url": "webp/lutadores/thiago/07-soco-aereo.webp?v=696718c7d6bdf9671eda"
+  },
+  "assets/lutadores/thiago/08-reacoes.png": {
+    "source": "956e9af6a4c0bc9ae58d",
+    "url": "webp/lutadores/thiago/08-reacoes.webp?v=60c62e7a6cb601376671"
+  },
+  "assets/lutadores/thiago/09-habilidades.png": {
+    "source": "5382f14d0ded6a98d16e",
+    "url": "webp/lutadores/thiago/09-habilidades.webp?v=6e6e3f161eb04242eb8e"
+  },
+  "assets/lutadores/thiago/09b-arranque.png": {
+    "source": "423b506547936dfa1d44",
+    "url": "webp/lutadores/thiago/09b-arranque.webp?v=1bc2096d32e2624b195e"
+  },
+  "assets/lutadores/thiago/10b-salto.png": {
+    "source": "c534178b461c87dfe11e",
+    "url": "webp/lutadores/thiago/10b-salto.webp?v=0e45eeaf9e2c24aec817"
+  },
+  "assets/lutadores/thiago/15-dor.png": {
+    "source": "fd5d4a24fd85879518f1",
+    "url": "webp/lutadores/thiago/15-dor.webp?v=06760a9756b164f28ea6"
+  },
+  "assets/menu/rivais.png": {
+    "source": "293ca2379dab9d385f69",
+    "url": "webp/menu/rivais.webp?v=4b59136daea697340494"
+  }
+}

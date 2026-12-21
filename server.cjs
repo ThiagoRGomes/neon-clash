@@ -16,13 +16,33 @@ function publicPngs(directory) {
   }
   return files;
 }
-const publicFiles = new Set(["index.html", "style.css", ...scripts, ...publicPngs("assets")]);
+const publicFiles = new Set(["index.html", "style.css", "mobile.css", ...scripts, ...publicPngs("assets")]);
+const images = {};
+const immutable = new Set();
+for(const [png,{url}] of Object.entries(require("./webp/manifest.json"))){
+  if(!publicFiles.has(png))continue;
+  images[png]=url;
+  publicFiles.add(url.split("?")[0]);
+  immutable.add("/"+url);
+}
+// Keep file:// playable from the original PNGs. Only HTTP uses the WebP bundle.
+const responses = new Map();
+const urls = JSON.stringify(images).replaceAll("<","\\u003c");
+responses.set("index.html",html.replace("</head>","<script>window.imageUrls="+urls+"</script></head>"));
+for(const css of ["style.css","mobile.css"]){
+  const source=fs.readFileSync(path.join(root,css),"utf8");
+  responses.set(css,source.replaceAll("assets/menu/rivais.png",images["assets/menu/rivais.png"]));
+}
 async function handle(req,res){
   const route=new URL(req.url,"http://localhost").pathname;
   const file=route==="/"?"index.html":route.slice(1);
   if(req.method!=="GET" || !publicFiles.has(file))return res.writeHead(404).end();
   const mime={".png":"image/png",".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8"};
-  res.writeHead(200,{"Content-Type":mime[path.extname(file)],"Referrer-Policy":"no-referrer"});fs.createReadStream(path.join(root,file)).on("error",()=>res.destroy()).pipe(res);
+  mime[".webp"]="image/webp";
+  const cache=immutable.has(req.url)?"public, max-age=31536000, immutable":"no-cache";
+  res.writeHead(200,{"Content-Type":mime[path.extname(file)],"Referrer-Policy":"no-referrer","Cache-Control":cache});
+  if(responses.has(file))return res.end(responses.get(file));
+  fs.createReadStream(path.join(root,file)).on("error",()=>res.destroy()).pipe(res);
 }
 const server=http.createServer((req,res)=>handle(req,res).catch(()=>{if(!res.headersSent)res.writeHead(400).end();else res.end();}));
 
