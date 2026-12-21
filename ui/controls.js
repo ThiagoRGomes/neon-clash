@@ -45,7 +45,7 @@ function captureBinding(e){
  byId("bindingPrompt").textContent=commands[action]+" de P"+(i+1)+" · "+keyName(e.code);
  capture=null;updateLegend();return true;
 }
-function openControls(){capture=null;screen("settings");bindingButtons();byId("bindingPrompt").textContent="Escolha o dispositivo, o jogador e o comando.";byId("bindingPlayer").focus();}
+function openControls(){capture=null;showScreen("settings");bindingButtons();byId("bindingPrompt").textContent="Escolha o dispositivo, o jogador e o comando.";byId("bindingPlayer").focus();}
 function initControls(){
  updateLegend();
  refreshLocalSources();

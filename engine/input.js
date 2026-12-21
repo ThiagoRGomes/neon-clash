@@ -44,6 +44,12 @@ function readPad(index) {
     const keys=["left","right","down","guard"].includes(action)?held:pressed;
     pad[action]=(keyboard && keys.has(key)) || keys.has("pad"+index+action) || keys.has("touch"+index+action);
   }
+  const dashLeft=pressed.has("touch"+index+"dashLeft");
+  if(dashLeft || pressed.has("touch"+index+"dashRight")){
+    pad.dash=true;
+    pad.left=dashLeft;
+    pad.right=!dashLeft;
+  }
   return pad;
 }
 function clearPad(){

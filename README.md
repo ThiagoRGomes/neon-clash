@@ -8,7 +8,7 @@ Um jogo de luta 2D para navegador em que os doze lutadores são amigos. Escolha 
 
 **[Jogar Neon Clash online](https://neon-clash-hl19.onrender.com/)**. Para enfrentar um amigo, abram **Duelo → ONLINE** e compartilhem o código da sala.
 
-**No celular**, abra o link acima e use os controles de toque. Vire a tela na horizontal para ter mais espaço durante a luta.
+**No celular**, toque em Iniciar jogo. O jogo solicita tela cheia em paisagem. Se o navegador não girar a tela automaticamente, vire o celular na horizontal. Use Pausa para voltar ao menu ou Sair da sala em partidas online. O VERSUS local fica disponível no computador.
 
 **No mesmo computador**, abra `index.html` no navegador. Conecte o controle e aperte um botão para o navegador reconhecê-lo. Dois jogadores também podem dividir o teclado.
 

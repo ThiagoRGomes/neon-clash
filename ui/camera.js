@@ -21,7 +21,7 @@ function specialCamera(fight){
 }
 // Tone the scenery once. Characters, impacts and HUD retain their own palette.
 const mutedBackdrops=new WeakMap();
-function drawFightBackdrop(context,image,camera,viewHeight,stage){
+function drawFightBackdrop(context,image,camera,viewHeight,stage,portrait=false){
   let muted=mutedBackdrops.get(image);
   if(!muted){
     muted=document.createElement("canvas");
@@ -33,6 +33,16 @@ function drawFightBackdrop(context,image,camera,viewHeight,stage){
   // Frame the background separately so distant furniture stays in scale with the fighters.
   const viewW=WORLD/camera.zoom,viewH=viewHeight/camera.zoom;
   const top=FLOOR-(camera.floorY+viewHeight-360)/camera.zoom;
+  if(portrait){
+    // Anchor the ground to the feet. Keep the horizon stable as the fighters approach.
+    const aspect=muted.width/muted.height;
+    const h=Math.max(viewH*.71,(viewW+8)/aspect);
+    const w=h*aspect;
+    const mid=camera.x+viewW/2;
+    const offset=clamp((WORLD/2-mid)*.45,(viewW-w)/2+4,(w-viewW)/2-4);
+    context.drawImage(muted,mid-w/2+offset,FLOOR-h*.84,w,h);
+    return;
+  }
   if(stage==="academia" || stage==="guarulhos"){
     // O piso acompanha os lutadores no espaço da arena, inclusive durante o zoom.
     const aspect=muted.width/muted.height;

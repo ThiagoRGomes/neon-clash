@@ -57,7 +57,7 @@ function updateMode(){
  byId("serverLink").hidden=!offline;
 }
 function showLobby(status="",join=false){
- screen("lobby");updateMode();byId("arenaName").textContent="SALA ONLINE";
+ showScreen("lobby");updateMode();byId("arenaName").textContent="SALA ONLINE";
  const session=onlineRoom.session;
  byId("roomChoices").hidden=!!session || join;
  byId("joinForm").hidden=!!session || !join;
@@ -79,7 +79,7 @@ byId("leaveRoom").onclick=()=>onlineRoom.exit();
 initControls();
 function toggleDebug(){debug=!debug;byId("debugState").textContent=debug?"ON":"OFF";byId("debug").setAttribute("aria-pressed",debug);}
 byId("debug").onclick=toggleDebug;
-function screen(name){
+function showScreen(name){
  clearTimeout(resultTimer);byId("resultActions").hidden=true;
  stopSelectionRoll?.();
  const signal=byId("fightSignal");
@@ -98,10 +98,10 @@ function screen(name){
  if(name==="fight" && game.training)byId("status").textContent="TREINO · P2 REGENERA VIDA · ESPECIAL INFINITO";
 }
 byId("fightSignal").addEventListener("animationend",()=>{byId("fightSignal").hidden=true;});
-function mapMenu(){mapLocked=false;screen("maps");showStage(byId("arenaPick").value);updateMode();byId("mapChoices").querySelector('[aria-pressed="true"]').focus();}
+function mapMenu(){mapLocked=false;showScreen("maps");showStage(byId("arenaPick").value);updateMode();byId("mapChoices").querySelector('[aria-pressed="true"]').focus();}
 function selection(){
  if(!byId("rosterGrid").childElementCount)initRoster();
- tower=null;screen("select");showStage(byId("arenaPick").value);updateMode();
+ tower=null;showScreen("select");showStage(byId("arenaPick").value);updateMode();
  setPicker((onlineRoom.session?.side??0)+1);focusPick();
 }
 function message(caption,headline,quote,button,change=false){
@@ -123,7 +123,7 @@ function newRound(){
  bot=tower?tower.createBot():byId("mode").value==="cpu"?new Bot(byId("level").selectedIndex):null;
  showStage(tower?tower.stage:byId("arenaPick").value);
  particles=[];shake=0;
- countdown=75;screen("intro");message(tower?tower.label:game.training?"TREINO":"MELHOR DE TRÊS","ROUND "+round,tower?"Contra "+tower.opponent.name:"");hud();tone(320);
+ countdown=75;showScreen("intro");message(tower?tower.label:game.training?"TREINO":"MELHOR DE TRÊS","ROUND "+round,tower?"Contra "+tower.opponent.name:"");hud();tone(320);
 }
 function match(){carriedPoints=[tower?.score??0,0];if(onlineRoom.connected)carriedPoints=onlineRoom.total.slice();wins=[0,0];round=1;newRound();}
 const recordCache=new Map();
@@ -187,7 +187,7 @@ function finish(w){
    tower.recordWin(wins,combatTotal);
    if(tower.last){showSummit();return;}
  }
- screen(victory?"victory":"round");
+ showScreen(victory?"victory":"round");
  let button=victory?"REVANCHE":"PRÓXIMO ROUND";
  if(w>=0)round++;
  if(tower && victory){
@@ -206,7 +206,7 @@ function finish(w){
 function resultMessage(winner,button,change=false){
  message("",winnerLabel(winner),"",button,change);
 }
-function pause(){if(!onlineRoom.session && (scene==="fight"||scene==="intro")){pausedFrom=scene;screen("pause");message("PAUSA","Jogo pausado","","CONTINUAR",game.training);}}
+function pause(){if(!onlineRoom.session && (scene==="fight"||scene==="intro")){pausedFrom=scene;showScreen("pause");message("PAUSA","Jogo pausado","","CONTINUAR",game.training);}}
 function proceed(){
  if(onlineRoom.session){
    if(scene==="victory")onlineRoom.vote(onlineRoom.session.side);
@@ -217,9 +217,9 @@ function proceed(){
    else tower=new Tower(tower.player);
    showAscent();return;
  }
- if(scene==="victory")match();else if(scene==="round"){carriedPoints=carriedPoints.map((p,i)=>p+game.arcadePoints[i]);newRound();}else if(scene==="pause"){screen(pausedFrom);if(scene==="intro")message("MELHOR DE TRÊS","ROUND "+round,"Prepare-se!");}
+ if(scene==="victory")match();else if(scene==="round"){carriedPoints=carriedPoints.map((p,i)=>p+game.arcadePoints[i]);newRound();}else if(scene==="pause"){showScreen(pausedFrom);if(scene==="intro")message("MELHOR DE TRÊS","ROUND "+round,"Prepare-se!");}
 }
-byId("start").onclick=()=>modeMenu();
+byId("start").onclick=()=>{mobileFullscreen();modeMenu();};
 
 byId("backModes").onclick=()=>onlineRoom.session?onlineRoom.exit():modeMenu(isDuel());byId("pickMap").onclick=()=>{
  if(onlineRoom.session){
@@ -244,13 +244,13 @@ byId("restart").onclick=match;
 byId("mainMenu").onclick=mainMenu;
 function mainMenu(){
   game=titleArena();tower=null;particles=[];shake=0;
-  screen("title");byId("arenaName").textContent="SÃO PAULO";byId("start").focus();
+  showScreen("title");byId("arenaName").textContent="SÃO PAULO";byId("start").focus();
 };
 window.addEventListener("blur",()=>{clearPad();pause();});
 window.addEventListener("keydown",e=>{
  if(scene==="settings" && captureBinding(e))return;
  if(e.code==="KeyH"&&!e.repeat){toggleDebug();return;}
- if(e.code==="Enter" && scene==="title" && (document.activeElement===document.body||document.activeElement===byId("start"))){e.preventDefault();modeMenu();return;}
+ if(e.code==="Enter" && scene==="title" && (document.activeElement===document.body||document.activeElement===byId("start"))){e.preventDefault();byId("start").click();return;}
  if(!["fight","intro"].includes(scene))return;
  if(e.code==="Escape"){pause();return;}
  if(!bindings.some(map=>Object.values(map).includes(e.code)))return;
@@ -262,7 +262,7 @@ runLoop(()=>{
  if(onlineRoom.connected && scene==="round" && --countdown<=0){carriedPoints=livePoints();newRound();return;}
  if(scene==="pause")return;
  if(!game.focusMask){ticks++;ageEffects();}
- if(scene==="intro" && --countdown<=0){screen("fight");if(tower)byId("status").textContent=tower.label;tone(620);return;}
+ if(scene==="intro" && --countdown<=0){showScreen("fight");if(tower)byId("status").textContent=tower.label;tone(620);return;}
  if(scene!=="fight")return;
  if(onlineRoom.connected){onlineRoom.play();return;}
  const pads=[readPad(0),bot?bot.read(game.f[1],game.f[0]):readPad(1)];

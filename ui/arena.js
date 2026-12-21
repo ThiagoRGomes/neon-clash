@@ -257,10 +257,13 @@ function drawUppercutSlash(c,f){
 }
 // Composite just the fighter, so sparks and scenery keep their own edges.
 const fighterLayer=document.createElement("canvas"), rimLayer=document.createElement("canvas");
-let displayWidth=canvas.clientWidth;
-new ResizeObserver(entries=>{displayWidth=entries[0].contentRect.width;}).observe(canvas);
-function resizeArena(viewHeight){
-  const width=Math.round(WORLD*clamp(displayWidth*(window.devicePixelRatio||1)/WORLD,1,touchLayout.matches?1.5:2.5));
+let displayWidth=canvas.clientWidth,displayHeight=canvas.clientHeight;
+new ResizeObserver(([entry])=>{
+  displayWidth=entry.contentRect.width;displayHeight=entry.contentRect.height;
+}).observe(canvas);
+function resizeArena(viewHeight,portrait){
+  const pixels=displayWidth*(window.devicePixelRatio||1);
+  const width=Math.round(portrait?clamp(pixels,540,900):clamp(pixels,WORLD,WORLD*(touchLayout.matches?1.5:2.5)));
   const height=Math.round(width*viewHeight/WORLD);
   if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
   return width/WORLD;
@@ -288,9 +291,23 @@ function outlinedFighter(c,f,t){
   for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])c.drawImage(rimLayer,x+dx,y+dy,320,220);
   c.drawImage(fighterLayer,x,y,320,220);
 }
+// Crop unused side margins in portrait without changing physics or stretching the art.
+function framePortrait(fight,camera,height){
+  const [a,b]=fight.f;
+  const span=Math.abs(a.x-b.x)*camera.zoom;
+  const width=clamp(span+215,Math.max(485,760*WORLD/height),WORLD);
+  const center=((a.x+b.x)/2-camera.x)*camera.zoom;
+  const left=clamp(center-width/2,0,WORLD-width);
+  camera.x+=left/camera.zoom;
+  camera.zoom*=WORLD/width;
+  camera.floorY=360-height*.42;
+}
 function drawArena(fight,debug,t){
-  const viewHeight=["intro","fight","pause","round","victory"].includes(scene)?456:360;
-  const density=resizeArena(viewHeight);ctx.save();ctx.scale(density,canvas.height/viewHeight);ctx.translate(0,viewHeight-360);ctx.translate(Math.round(Math.sin(t*2)*shake),Math.round(Math.cos(t)*shake*.5));
+  if(!displayWidth || !displayHeight)return;
+  const portrait=touchLayout.matches && portraitLayout.matches && (scene==="intro" || scene==="fight");
+  const viewHeight=portrait?WORLD*displayHeight/displayWidth:["intro","fight","pause","round","victory"].includes(scene)?456:360;
+  const density=resizeArena(viewHeight,portrait);ctx.save();ctx.scale(density,canvas.height/viewHeight);ctx.translate(0,viewHeight-360);ctx.translate(Math.round(Math.sin(t*2)*shake),Math.round(Math.cos(t)*shake*.5));
+  if(portrait)ctx.clearRect(-20,340-viewHeight,WORLD+40,viewHeight+40);
   const background=fight.stage && spriteImage("assets/cenarios/"+fight.stage+".png");
   const loaded=background?.complete && background.naturalWidth;
   if(["modes","select","maps"].includes(scene)){
@@ -300,9 +317,10 @@ function drawArena(fight,debug,t){
   }
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   const camera=specialCamera(fight);
+  if(portrait)framePortrait(fight,camera,viewHeight);
   ctx.translate(-camera.x*camera.zoom,camera.floorY-FLOOR*camera.zoom);
   ctx.scale(camera.zoom,camera.zoom);
-  drawFightBackdrop(ctx,loaded?background:scenery,camera,viewHeight,fight.stage);
+  drawFightBackdrop(ctx,loaded?background:scenery,camera,viewHeight,fight.stage,portrait);
   if(fight.f.some(stoppingTime)){ctx.fillStyle="#39446e88";ctx.fillRect(0,0,WORLD,360);}
   superFocus(ctx,fight,camera);
   for(const f of fight.f)groundCracks(ctx,f,fight.tick);

@@ -26,13 +26,7 @@ for(const [png,{url}] of Object.entries(require("./webp/manifest.json"))){
   immutable.add("/"+url);
 }
 // Keep file:// playable from the original PNGs. Only HTTP uses the WebP bundle.
-const responses = new Map();
 const urls = JSON.stringify(images).replaceAll("<","\\u003c");
-responses.set("index.html",html.replace("</head>","<script>window.imageUrls="+urls+"</script></head>"));
-for(const css of ["style.css","mobile.css"]){
-  const source=fs.readFileSync(path.join(root,css),"utf8");
-  responses.set(css,source.replaceAll("assets/menu/rivais.png",images["assets/menu/rivais.png"]));
-}
 async function handle(req,res){
   const route=new URL(req.url,"http://localhost").pathname;
   const file=route==="/"?"index.html":route.slice(1);
@@ -41,7 +35,13 @@ async function handle(req,res){
   mime[".webp"]="image/webp";
   const cache=immutable.has(req.url)?"public, max-age=31536000, immutable":"no-cache";
   res.writeHead(200,{"Content-Type":mime[path.extname(file)],"Referrer-Policy":"no-referrer","Cache-Control":cache});
-  if(responses.has(file))return res.end(responses.get(file));
+  // Read the current layout with the scripts instead of retaining stale preview styles.
+  if(file==="index.html" || file.endsWith(".css")){
+    const source=await fs.promises.readFile(path.join(root,file),"utf8");
+    return res.end(file==="index.html"
+      ?source.replace("</head>","<script>window.imageUrls="+urls+"</script></head>")
+      :source.replaceAll("assets/menu/rivais.png",images["assets/menu/rivais.png"]));
+  }
   fs.createReadStream(path.join(root,file)).on("error",()=>res.destroy()).pipe(res);
 }
 const server=http.createServer((req,res)=>handle(req,res).catch(()=>{if(!res.headersSent)res.writeHead(400).end();else res.end();}));

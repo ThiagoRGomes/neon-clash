@@ -7,7 +7,7 @@ function scoreRows(body,rows){
 }
 
 function showAscent(){
-  screen("ascent");
+  showScreen("ascent");
   showStage(tower.stage);
   const floors=tower.opponents.map((rival,index)=>{
     const floor=document.createElement("li");
@@ -29,7 +29,7 @@ function showAscent(){
 }
 
 function showSummit(){
-  screen("summit");
+  showScreen("summit");
   const {player,results,score}=tower;
   byId("champName").textContent=winnerLabel(0);
   byId("finalScore").textContent=score.toLocaleString("pt-BR")+" pts";

@@ -1,6 +1,28 @@
-const touchLayout=matchMedia("(any-pointer: coarse), (max-width: 720px), (max-height: 500px) and (max-width: 1024px)");
+const touchLayout=matchMedia("(pointer: coarse), (max-width: 720px), (max-height: 500px) and (max-width: 1024px)");
+const portraitLayout=matchMedia("(orientation: portrait)");
+function syncVersusLock(){
+  const button=document.querySelector('#modeChoices [data-mode="local"]');
+  if(!button)return;
+  button.disabled=touchLayout.matches;
+  button.textContent=button.disabled?"🔒 VERSUS · Só no PC":"VERSUS";
+}
+async function mobileFullscreen(){
+  if(!touchLayout.matches || window.self!==window.top)return;
+  try{
+    const root=document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(root.requestFullscreen)await root.requestFullscreen({navigationUI:"hide"});
+      else root.webkitRequestFullscreen?.();
+    }
+  }catch{/* A orientação ainda pode estar disponível sem tela cheia. */}
+  try{
+    await window.screen.orientation?.lock?.("landscape");
+  }catch{/* O menu orienta a girar o aparelho quando o bloqueio não está disponível. */}
+}
 const touchDeck=document.getElementById("touchDeck");
 const fingers=new Map();
+let firstTap=null;
+const doubleTapMs=260;
 const touchButtons=new Map();
 const pauseTouch=document.createElement("button");
 pauseTouch.id="pauseTouch";
@@ -10,6 +32,9 @@ pauseTouch.onclick=()=>pause();
 document.querySelector(".bottom").prepend(pauseTouch);
 
 function resetTouches(){
+  firstTap=null;
+  pressed.delete("touch0dashLeft");
+  pressed.delete("touch0dashRight");
   fingers.clear();
   for(const [key,button] of touchButtons){
     held.delete(key);
@@ -20,12 +45,10 @@ function resetTouches(){
 
 function updateTouchDeck(){
   const playing=scene==="intro" || scene==="fight";
-  const versus=byId("mode").value==="local";
   document.body.classList.toggle("mobile",touchLayout.matches);
   document.body.classList.toggle("playing",playing);
   touchDeck.hidden=!touchLayout.matches || !playing;
-  touchDeck.classList.toggle("versus",versus);
-  touchDeck.lastElementChild.hidden=!versus;
+  if(playing)document.body.style.setProperty("--arena-art",'url("'+imageUrl("assets/cenarios/"+game.stage+".png")+'")');
   pauseTouch.hidden=touchDeck.hidden || !!onlineRoom.session;
 }
 
@@ -56,7 +79,7 @@ function makeTouchPad(index){
     zone.className=group;
     pad.append(zone);
     const directional=group==="directions";
-    const actions=directional?Object.keys(directions):["special","super","light","heavy","dash","guard"];
+    const actions=directional?Object.keys(directions):["special","super","light","heavy","guard"];
     for(const action of actions){
       const button=document.createElement("button");
       button.dataset.action=action;
@@ -72,6 +95,16 @@ function makeTouchPad(index){
       const keys=[];
       if(Math.abs(dx)>Math.max(.105,Math.abs(dy)*.45))keys.push(prefix+(dx<0?"left":"right"));
       if(Math.abs(dy)>Math.max(.105,Math.abs(dx)*.45))keys.push(prefix+(dy<0?"up":"down"));
+      const side=keys.length===1 && (keys[0]===prefix+"left" || keys[0]===prefix+"right")?keys[0]:null;
+      if(event.type==="pointerdown"){
+        if(side && firstTap?.released && firstTap.side===side && event.timeStamp-firstTap.time<=doubleTapMs){
+          // Preserve direction even when both taps finish between simulation ticks.
+          pressed.add(prefix+(dx<0?"dashLeft":"dashRight"));
+          firstTap=null;
+        }else{
+          firstTap=side?{id:event.pointerId,side,time:event.timeStamp}:null;
+        }
+      }else if(firstTap?.id===event.pointerId && firstTap.side!==side)firstTap=null;
       setFinger(event.pointerId,keys);
     }
     zone.onpointerdown=event=>{
@@ -86,14 +119,20 @@ function makeTouchPad(index){
     if(directional)zone.onpointermove=event=>{
       if(scene==="fight" && zone.hasPointerCapture(event.pointerId))steer(event);
     };
-    zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=event=>setFinger(event.pointerId,[]);
+    zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=event=>{
+      if(directional && firstTap?.id===event.pointerId && !firstTap.released){
+        if(event.type==="pointerup" && event.timeStamp-firstTap.time<175)firstTap.released=true;
+        else firstTap=null;
+      }
+      setFinger(event.pointerId,[]);
+    };
   }
   return pad;
 }
-touchDeck.append(makeTouchPad(0),makeTouchPad(1));
+touchDeck.append(makeTouchPad(0));
 touchDeck.oncontextmenu=event=>event.preventDefault();
 document.body.classList.toggle("mobile",touchLayout.matches);
-touchLayout.addEventListener("change",()=>{resetTouches();updateTouchDeck();refreshLocalSources();});
+touchLayout.addEventListener("change",()=>{resetTouches();syncVersusLock();updateTouchDeck();refreshLocalSources();});
 window.addEventListener("orientationchange",resetTouches);
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){clearPad();pause();}

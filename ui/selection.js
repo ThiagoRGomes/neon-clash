@@ -4,7 +4,7 @@ const mainModes=[["tower","Torre"],["duel","Duelo"],["training","Treino"],["sett
 const duelModes=[["cpu","SOLO"],["local","VERSUS"],["online","ONLINE"]];
 function isDuel(){return duelModes.some(([id])=>id===byId("mode").value);}
 function modeMenu(duel=false){
- screen("modes");
+ showScreen("modes");
  byId("menuTitle").textContent=duel?"Duelo":"Modo de jogo";
  const list=byId("modeChoices");list.replaceChildren();
  for(const [id,name] of duel?duelModes:mainModes){
@@ -13,10 +13,11 @@ function modeMenu(duel=false){
      if(id==="duel"){modeMenu(true);return;}
      if(id==="settings"){openControls();return;}
      byId("mode").value=id;if(id==="online")showLobby();else selection();
-   };list.append(b);
+ };list.append(b);
  }
+ syncVersusLock();
  list.onkeydown=e=>{
-   const buttons=[...list.children],i=buttons.indexOf(document.activeElement);
+   const buttons=[...list.querySelectorAll("button:enabled")],i=buttons.indexOf(document.activeElement);
    if(["ArrowUp","ArrowDown"].includes(e.code)){e.preventDefault();buttons[(i+(e.code==="ArrowDown"?1:-1)+buttons.length)%buttons.length].focus();}
  };
  byId("backTitle").onclick=duel?()=>modeMenu():mainMenu;
