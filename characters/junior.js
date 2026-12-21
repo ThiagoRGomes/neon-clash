@@ -10,7 +10,7 @@ character({ id:"junior", name:"Junior", type:"Potência", color:"#ffe294", shade
     airSheet:{src:"assets/lutadores/junior/07-soco-aereo.png", airPunch:[0,0,514,489], referenceHeight:611},
     hurt:{src:"assets/lutadores/junior/15-dor.png",frames:3,referenceHeight:300},
     reactions:{src:"assets/lutadores/junior/08-reacoes.png", fall:[0,0,428,348], down:[432,0,440,176], defeat:[876,0,436,172], win:[1316,0,248,432]},
-    guardSheet:{src:"assets/lutadores/junior/05-defesa.png", block:[0,0,226,480], crouchBlock:[230,0,253,354]},
+    guardSheet:{src:"assets/lutadores/junior/05-defesa.png", block:[32,32,520,1152], crouchBlock:[630,338,570,846], referenceHeight:1170, crouchReferenceHeight:1160, brightness:.98},
     techniques:{src:"assets/lutadores/junior/04-tecnicas.png", lowKick:[34,201,588,375], uppercut:[750,34,375,568], flyingKick:[26,674,592,426], block:[777,678,360,553]},
     strikes:{src:"assets/lutadores/junior/03-golpes.png", kick:[0,0,400,369], uppercut:[404,0,323,376]},
     motion:{src:"assets/lutadores/junior/02-movimento.png", referenceHeight:406,

@@ -23,6 +23,25 @@ try{
 }catch{}
 function saveBindings(){try{localStorage.setItem(bindingsKey,JSON.stringify(bindings));}catch{}}
 const held = new Set(), pressed = new Set();
+const doubleTapMs=260, tapHoldMs=175;
+const directionTaps=new Map();
+function directionChange(source,side,down,time){
+  const first=directionTaps.get(source);
+  if(!down){
+    if(first?.side===side)first.released=time-first.time<tapHoldMs;
+    return;
+  }
+  if(first?.released && first.side===side && time-first.time<=doubleTapMs){
+    pressed.add(source+(side==="left"?"dashLeft":"dashRight"));
+    directionTaps.delete(source);
+  }else directionTaps.set(source,{side,time});
+}
+function keyboardDirection(code,down,time){
+  bindings.forEach((map,i)=>{
+    if(code===map.left || code===map.right)
+      directionChange("keyboard"+i,code===map.left?"left":"right",down,time);
+  });
+}
 const localSources=["auto","keyboard"];
 const sourceStorage="neon-clash.local-inputs.v1";
 try{
@@ -44,8 +63,10 @@ function readPad(index) {
     const keys=["left","right","down","guard"].includes(action)?held:pressed;
     pad[action]=(keyboard && keys.has(key)) || keys.has("pad"+index+action) || keys.has("touch"+index+action);
   }
-  const dashLeft=pressed.has("touch"+index+"dashLeft");
-  if(dashLeft || pressed.has("touch"+index+"dashRight")){
+  const tapped=side=>pressed.has("touch"+index+side) || pressed.has("pad"+index+side) ||
+    (keyboard && pressed.has("keyboard"+index+side));
+  const dashLeft=tapped("dashLeft");
+  if(dashLeft || tapped("dashRight")){
     pad.dash=true;
     pad.left=dashLeft;
     pad.right=!dashLeft;
@@ -53,6 +74,7 @@ function readPad(index) {
   return pad;
 }
 function clearPad(){
+  directionTaps.clear();
   held.clear();
   pressed.clear();
   if(typeof resetTouches==="function")resetTouches();
@@ -86,6 +108,8 @@ function pollControllers(){
  for(let i=0;i<2;i++){
    if(controllerSlots[i]!==null && assigned[i]?.index!==controllerSlots[i]){
      controllerSlots[i]=null;
+     directionTaps.delete("pad"+i);
+     pressed.delete("pad"+i+"dashLeft");pressed.delete("pad"+i+"dashRight");
      for(const action of Object.keys(padDefaults)){const key="pad"+i+action;held.delete(key);pressed.delete(key);}
      previousButtons[i].clear();previousRaw[i].clear();previousMenu[i].clear();
    }
@@ -104,6 +128,8 @@ function pollControllers(){
    const fighting=scene==="fight" || scene==="intro";
    for(const [action,n] of Object.entries(padBindings[i])){
      const key="pad"+i+action,down=raw.has(n)||axis[action];
+     if(scene==="fight" && (action==="left" || action==="right") && !!down!==previousButtons[i].has(key))
+       directionChange("pad"+i,action,down,performance.now());
      if(down){
        if(fighting){held.add(key);if(!previousButtons[i].has(key))pressed.add(key);}
        previousButtons[i].add(key);

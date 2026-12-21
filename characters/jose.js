@@ -8,10 +8,10 @@ const joseTransformado=streetSprite("jose",[[2,2,164,296],[302,2,274,275],[602,2
 configurarCaminhadaJose(joseTransformado,"07-caminhada-transformado.png");
 const joseSprite=streetSprite("jose",[[2,2,160,289],[320,2,255,278],[638,2,241,287],[956,2,178,208],[2,318,201,296],[320,318,208,295],[638,318,167,204],[956,318,214,280],[2,634,172,287],[320,634,181,234],[638,634,185,286],[956,634,267,197],[2,950,292,82],[320,950,186,293],[638,950,314,263],[956,950,291,312]],[[2,2,210,250],[349,2,205,308],[696,2,237,360],[2,366,343,256],[349,366,295,234],[696,366,313,234]]);
 configurarCaminhadaJose(joseSprite,"06-caminhada.png");
-joseSprite.guardSheet={src:"assets/lutadores/jose/12-defesa.png",referenceHeight:joseSprite.stand[3],
-  block:[2,2,156,282],crouchBlock:[162,2,148,204]};
-joseTransformado.guardSheet={src:"assets/lutadores/jose/13-defesa-transformado.png",referenceHeight:joseTransformado.stand[3],
-  block:[2,2,157,289],crouchBlock:[163,2,166,213]};
+joseSprite.guardSheet={src:"assets/lutadores/jose/12-defesa.png",referenceHeight:630,
+  crouchReferenceHeight:650,block:[150,0,378,615],crouchBlock:[730,76,355,475]};
+joseTransformado.guardSheet={src:joseSprite.guardSheet.src,referenceHeight:630,
+  crouchReferenceHeight:690,block:[150,624,378,625],crouchBlock:[717,701,375,480]};
 for (const forma of [joseSprite, joseTransformado]) {
   const upper = forma.upperSheet;
   upper.referenceHeight = upper.frames[0].rect[3] * forma.stand[3] / forma.crouch[3];

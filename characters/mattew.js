@@ -8,7 +8,7 @@ character({ id:"mattew", name:"Mattew “Hi”", type:"Equilibrado", color:"#afd
     airSheet:{src:"assets/lutadores/mattew/07-soco-aereo.png", airPunch:[0,0,562,582], referenceHeight:728},
     hurt:{src:"assets/lutadores/mattew/15-dor.png",frames:3,referenceHeight:300},
     reactions:{src:"assets/lutadores/mattew/08-reacoes.png", fall:[0,0,344,308], down:[348,0,348,144], defeat:[700,0,348,132], win:[1052,0,204,356]},
-    guardSheet:{src:"assets/lutadores/mattew/05-defesa.png", block:[0,0,229,486], crouchBlock:[233,0,253,365]},
+    guardSheet:{src:"assets/lutadores/mattew/05-defesa.png", block:[45,36,570,1173], crouchBlock:[688,376,486,806], referenceHeight:1180, crouchReferenceHeight:1050, brightness:.95},
     techniques:{src:"assets/lutadores/mattew/04-tecnicas.png", lowKick:[14,197,586,371], uppercut:[749,28,421,556], flyingKick:[42,660,574,410], block:[817,667,318,564]},
     strikes:{src:"assets/lutadores/mattew/03-golpes.png", kick:[0,0,445,473], uppercut:[449,0,324,490]},
     motion:{src:"assets/lutadores/mattew/02-movimento.png", referenceHeight:387,

@@ -132,6 +132,7 @@ function drawIllustration(c,f,t){
   if(frame && extra.complete && extra.naturalWidth){
     rect=frame; img=extra;
     reference=sheet.referenceHeight??(sheet===art.guardSheet?sheet.block[3]:sheet===art.techniques?sheet.uppercut[3]:sheet.kick[3]);
+    if(technique==="crouchBlock")reference=sheet.crouchReferenceHeight??reference;
     if(attack && !blocking){
       anchor=({kick:.18,lowKick:.26,flyingKick:.28,airPunch:.36,uppercut:.44})[attack]??.4;
       stretch=attack!=="uppercut" && !sheet.naturalWidth;
@@ -164,7 +165,8 @@ function drawIllustration(c,f,t){
     const lean=f.stun>0?-.08:f.state==="dash"?.14:0;
     c.transform(1,0,-lean,1,0,0);
   }
-  if(f.flash) c.filter=blocking?"brightness(1.45)":"brightness(2.3)";
+  if(blocking && img===extra && sheet?.brightness)c.filter="brightness("+sheet.brightness+")";
+  else if(f.flash) c.filter=blocking?"brightness(1.45)":"brightness(2.3)";
   c.drawImage(img,x,y,w,h,-width*anchor,-poseHeight+bob,width,poseHeight-bob);
   c.restore();
   return true;

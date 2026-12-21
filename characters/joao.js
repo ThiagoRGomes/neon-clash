@@ -9,7 +9,7 @@ character({ id:"joao", name:"João", type:"Boxeador móvel", color:"#efbc73", sh
     airSheet:{src:"assets/lutadores/joao/07-soco-aereo.png", airPunch:[0,0,495,493], referenceHeight:616},
     hurt:{src:"assets/lutadores/joao/15-dor.png",frames:3,referenceHeight:300},
     reactions:{src:"assets/lutadores/joao/08-reacoes.png", fall:[0,0,432,380], down:[436,0,440,188], defeat:[880,0,452,180], win:[1336,0,224,440]},
-    guardSheet:{src:"assets/lutadores/joao/05-defesa.png", block:[0,0,245,583], crouchBlock:[249,0,285,442]},
+    guardSheet:{src:"assets/lutadores/joao/05-defesa.png", block:[94,14,450,1181], crouchBlock:[704,302,456,765], referenceHeight:1200, crouchReferenceHeight:1040, brightness:.95},
     techniques:{src:"assets/lutadores/joao/04-tecnicas.png", lowKick:[33,177,579,386], uppercut:[752,17,405,579], flyingKick:[36,664,580,436], block:[751,678,423,562]},
     strikes:{src:"assets/lutadores/joao/03-golpes.png", kick:[0,0,394,343], uppercut:[398,0,289,364]},
     motion:{src:"assets/lutadores/joao/02-movimento.png", referenceHeight:387,

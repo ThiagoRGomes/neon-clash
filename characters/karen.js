@@ -9,8 +9,8 @@ Object.assign(karenSprite.motion,{
   walk:[[0,2,260,294],[260,2,260,294],[520,2,260,294],[780,2,260,294]]
 });
 karenSprite.techniques.crouchScaledPose="lowKick";
-karenSprite.guardSheet={src:"assets/lutadores/karen/07-defesa.png",referenceHeight:karenSprite.stand[3],
-  block:[2,2,171,288],crouchBlock:[177,2,153,212]};
+karenSprite.guardSheet={src:"assets/lutadores/karen/07-defesa.png",referenceHeight:1200,
+  crouchReferenceHeight:1120,block:[19,10,635,1180],crouchBlock:[651,200,578,832]};
 karenSprite.hideAirShadow=true;
 character({id:"karen", name:"Karen", type:"Controle de espaço", homeStage:"bar", heightCm:187, width:29, hp:99, speed:3.3, airSpeed:3.6, jump:12.5,
   power:.98, cooldown:155, color:"#d391cf", shade:"#743755",

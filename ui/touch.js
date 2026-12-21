@@ -22,7 +22,6 @@ async function mobileFullscreen(){
 const touchDeck=document.getElementById("touchDeck");
 const fingers=new Map();
 let firstTap=null;
-const doubleTapMs=260;
 const touchButtons=new Map();
 const pauseTouch=document.createElement("button");
 pauseTouch.id="pauseTouch";
@@ -121,7 +120,7 @@ function makeTouchPad(index){
     };
     zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=event=>{
       if(directional && firstTap?.id===event.pointerId && !firstTap.released){
-        if(event.type==="pointerup" && event.timeStamp-firstTap.time<175)firstTap.released=true;
+        if(event.type==="pointerup" && event.timeStamp-firstTap.time<tapHoldMs)firstTap.released=true;
         else firstTap=null;
       }
       setFinger(event.pointerId,[]);

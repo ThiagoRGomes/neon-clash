@@ -66,6 +66,8 @@ Na torre, cada rival recebe o jogador em sua arena. Nos duelos e no treino é po
 | Dash | Shift esquerdo | Shift direito | RB / R1 |
 | Pausa local | Esc | Esc | Start |
 
+Para dar um dash, também vale tocar duas vezes na mesma direção horizontal pelo teclado, direcional, analógico ou tela. Solte a direção entre os toques.
+
 Nos menus, navegue com o direcional ou analógico, confirme com **A / ×** e volte com **B / ○**. Em **Controles**, escolha o dispositivo e o jogador, selecione um comando e pressione a nova tecla ou botão. Os ajustes ficam salvos no navegador. O remapeamento do controle vale para a luta.
 
 Segure **E** (P1), **I** (P2) ou **L1/LB** (controle) para defender, combine agachar + soco para um uppercut ou chute durante o pulo para uma voadora. A tecla **H** mostra as caixas de ataque e colisão.

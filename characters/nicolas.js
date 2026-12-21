@@ -9,7 +9,7 @@ character({ id:"nicolas", name:"Nicolas", type:"Longilíneo", color:"#b4d38c", s
     airSheet:{src:"assets/lutadores/nicolas/07-soco-aereo.png", airPunch:[0,0,573,581], referenceHeight:726},
     hurt:{src:"assets/lutadores/nicolas/15-dor.png",frames:3,referenceHeight:300},
     reactions:{src:"assets/lutadores/nicolas/08-reacoes.png", fall:[0,0,352,320], down:[356,0,352,140], defeat:[712,0,360,144], win:[1076,0,220,360]},
-    guardSheet:{src:"assets/lutadores/nicolas/05-defesa.png", block:[0,0,245,498], crouchBlock:[249,0,268,386], uppercut:[521,0,322,501]},
+    guardSheet:{src:"assets/lutadores/nicolas/05-defesa.png", block:[28,44,567,1146], crouchBlock:[683,378,485,808], referenceHeight:1150, crouchReferenceHeight:1100, brightness:.95},
     techniques:{src:"assets/lutadores/nicolas/04-tecnicas.png", lowKick:[51,233,557,346], uppercut:[791,22,353,567], flyingKick:[43,659,571,396], block:[785,702,335,512]},
     strikes:{src:"assets/lutadores/nicolas/03-golpes.png", kick:[0,0,462,474], uppercut:[466,0,339,487]},
     motion:{src:"assets/lutadores/nicolas/02-movimento.png", referenceHeight:387,

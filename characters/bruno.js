@@ -6,7 +6,7 @@ character({ id:"bruno", name:"Bruno", type:"Pressão", color:"#76b7ff", shade:"#
     airSheet:{src:"assets/lutadores/bruno/07-soco-aereo.png", airPunch:[0,0,598,585], referenceHeight:731},
     hurt:{src:"assets/lutadores/bruno/15-dor.png",frames:3,referenceHeight:300},
     reactions:{src:"assets/lutadores/bruno/08-reacoes.png", fall:[0,0,356,300], down:[360,0,348,136], defeat:[712,0,348,132], win:[1064,0,204,356]},
-    guardSheet:{src:"assets/lutadores/bruno/05-defesa.png", block:[0,0,233,493], crouchBlock:[237,0,264,366]},
+    guardSheet:{src:"assets/lutadores/bruno/05-defesa.png", block:[56,20,500,1205], crouchBlock:[656,376,530,848], referenceHeight:1220, crouchReferenceHeight:1160, brightness:.98},
     techniques:{src:"assets/lutadores/bruno/04-tecnicas.png", lowKick:[19,197,597,372], uppercut:[779,23,368,575], flyingKick:[40,654,574,410], block:[779,666,368,564]},
     strikes:{src:"assets/lutadores/bruno/03-golpes.png", kick:[0,0,451,487], uppercut:[455,0,343,499]},
     motion:{src:"assets/lutadores/bruno/02-movimento.png", referenceHeight:471,

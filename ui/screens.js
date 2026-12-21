@@ -254,9 +254,14 @@ window.addEventListener("keydown",e=>{
  if(!["fight","intro"].includes(scene))return;
  if(e.code==="Escape"){pause();return;}
  if(!bindings.some(map=>Object.values(map).includes(e.code)))return;
- e.preventDefault();if(!e.repeat){held.add(e.code);pressed.add(e.code);}
+ e.preventDefault();
+ if(e.repeat || held.has(e.code))return;
+ if(scene==="fight")keyboardDirection(e.code,true,e.timeStamp);
+ held.add(e.code);pressed.add(e.code);
 });
-window.addEventListener("keyup",e=>held.delete(e.code));
+window.addEventListener("keyup",e=>{
+ if(held.delete(e.code) && scene==="fight")keyboardDirection(e.code,false,e.timeStamp);
+});
 runLoop(()=>{
  pollControllers();
  if(onlineRoom.connected && scene==="round" && --countdown<=0){carriedPoints=livePoints();newRound();return;}
