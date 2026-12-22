@@ -1,5 +1,7 @@
 # Como criar um personagem
 
+Antes de desenhar, use o [guia de sprites](GUIA_DE_SPRITES.md) e compare as poses com o [inventário do elenco](INVENTARIO_DE_SPRITES.md). Repita a conferência para cada transformação jogável.
+
 Abra `index.html` no navegador para jogar. Os scripts clássicos carregam em ordem e funcionam por arquivo, inclusive offline. Escolha o modo, selecione os lutadores no quadro e confirme o cenário. Em Duelo contra a CPU, você também escolhe a dificuldade. Vence quem ganhar dois rounds. O timer começa em 99 segundos e compara a **porcentagem de vida restante** ao esgotar. Empates repetem o round.
 
 ## Adicionar alguém à seleção
@@ -37,7 +39,7 @@ Para balancear o porte, configure `hp` (vida), `speed` (pixels por passo ao anda
 | advance | Deslocamento para a frente por passo ativo. Use para investidas. |
 | projectile | Velocidade do projétil em pixels por passo. Ele nasce no primeiro passo ativo e desaparece ao acertar ou sair da arena. |
 
-Em `moves`, `light` define o soco, `heavy` o chute e `uppercut` o gancho. A postura seleciona `lowKick` (chute agachado) ou `flyingKick` (voadora). Em `sprite.strikes`, indique a folha do chute em pé. Em `sprite.techniques`, indique `src` e os quatro recortes `lowKick`, `uppercut`, `flyingKick` e `block`. A altura do recorte de uppercut define a escala dessa folha. Use `sprite.guardSheet` para as poses de defesa: configure `src`, `block` e `crouchBlock`. Os dois desenhos usam a altura de `block` como referência e a mesma escala nos dois eixos. Um recorte opcional `uppercut` nesta folha substitui o da folha de técnicas. Ajuste `boxTop` e `boxHeight` como frações da altura do corpo e `launch` como impulso vertical no acerto. Para um golpe parado, omita `advance` e `projectile`. Para personalizar apenas o forte, inclua `moves: { ...moves, heavy: { ...moves.heavy, damage: 16, startup: 12 } }` na ficha. O poder usa cooldown. O especial consome 100 de energia. O alvo ganha energia ao receber dano. O atacante ganha energia com golpes comuns e poderes. A resolução de acertos, hitstop e recuperação fica em `engine/fight.js`. As chaves internas `special` e `super` correspondem respectivamente a Poder (R/O) e Especial (T/P). As mecânicas temáticas ficam em `engine/abilities.js`, e a arte em `ui/ability-art.js`. Na ficha, `effect` seleciona o comportamento. Em `sprite.abilitySheet`, informe `src` e os recortes `power`, `ultimate` e `prop`. Cada recorte usa [x, y, largura, altura].
+Em `moves`, `light` define o soco, `heavy` o chute e `uppercut` o gancho. A postura seleciona `lowKick` (chute agachado) ou `flyingKick` (voadora). Em `sprite.strikes`, indique a folha do chute em pé. Em `sprite.techniques`, informe `src`, `referenceHeight`, `lowKick` e `flyingKick`. Use `sprite.upperSheet` para o uppercut e `sprite.guardSheet` para `block` e `crouchBlock`. Ajuste `boxTop` e `boxHeight` como frações da altura do corpo e `launch` como impulso vertical no acerto. Para um golpe parado, omita `advance` e `projectile`. Para personalizar apenas o forte, inclua `moves: { ...moves, heavy: { ...moves.heavy, damage: 16, startup: 12 } }` na ficha. O poder usa cooldown. O especial consome 100 de energia. O alvo ganha energia ao receber dano. O atacante ganha energia com golpes comuns e poderes. A resolução de acertos, hitstop e recuperação fica em `engine/fight.js`. As chaves internas `special` e `super` correspondem respectivamente a Poder (R/O) e Especial (T/P). As mecânicas temáticas ficam em `engine/abilities.js`, e a arte em `ui/ability-art.js`. Na ficha, `effect` seleciona o comportamento. Em `sprite.abilitySheet`, informe `src` e os recortes `power`, `ultimate` e `prop`. Cada recorte usa [x, y, largura, altura].
 
 Para alinhar um projétil à mão ou à boca, configure `pivot` (posição horizontal dos pés) e `outlet: [x, y]` em `sprite.abilitySheet`. As coordenadas vão de 0 a 1 dentro do recorte completo de `power`, com origem no canto superior esquerdo e o personagem olhando para a direita. A simulação espelha o ponto automaticamente. `powerHeight` ajusta a altura visual em relação à pose em pé. Use `trim` quando a ilustração já contiver parte do projétil à direita da mão. Para usar outro arquivo de arte para o projétil, defina `propSrc` e seu recorte `prop`.
 
@@ -60,9 +62,9 @@ A altura da guarda define a escala. O motor espelha a figura, ancora os pés, es
 
 ### Caminhada e pulo
 
-Cada lutador tem uma folha `02-movimento.png` na própria pasta. Na ficha, `sprite.motion.src` identifica o PNG e `referenceHeight` indica a altura em pixels de uma pose ereta nessa folha. Use a mesma escala para os desenhos da folha. A caminhada aceita quatro quadros distintos ou três em sequência 0–1–2–1. Felipe usa uma folha separada para os passos, indicada por `walkSrc` e `walkReferenceHeight`.
+Em `sprite.motion`, use `src` e `referenceHeight` para a folha de movimento e sua altura de referência. Para uma caminhada em outra folha, defina `walkSrc` e `walkReferenceHeight`.
 
-- Em `walk`, informe três recortes: primeiro pé à frente, pés passando um pelo outro, outro pé à frente. O ciclo usa os índices 0, 1, 2, 1 e avança conforme a distância percorrida.
+- Em `walk`, informe seis recortes na ordem de reprodução. O ciclo avança pela distância percorrida. Use `stepLength: .88/6` para cobrir 88% da altura por ciclo, como Karen. As fichas antigas com três recortes ainda usam 0, 1, 2, 1.
 - Em `jump`, informe os três recortes de subida, ápice e queda. O motor usa a velocidade vertical para escolher o quadro e eleva os pés quando os joelhos se recolhem.
 
 Cada recorte usa o mesmo formato de quatro números do exemplo acima. Para implementar animações adicionais específicas de um lutador, use o método abaixo.

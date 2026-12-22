@@ -7,6 +7,32 @@ const root=path.join(__dirname,"..");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(p=>p.startsWith("characters/")||["engine/score.js","engine/stages.js","engine/physics.js","engine/abilities.js","engine/fight.js","engine/rollback.js","ai/bot.js","ai/tower.js","ui/camera.js"].includes(p));
 const {roster,Fight,RollbackFight,unpackPad,Tower,uppercutPose,fightCamera,specialCamera}=vm.runInNewContext(scripts.map(p=>fs.readFileSync(path.join(root,p),"utf8")).join("\n")+"\n;({roster,Fight,RollbackFight,unpackPad,Tower,uppercutPose,fightCamera,specialCamera})");
+test("Thiago rola 108 unidades em 21 quadros nos dois sentidos e lados",()=>{
+  const cfg=roster.find(c=>c.id==="thiago");
+  for(const i of [0,1])for(const dir of [-1,1]){
+    const g=new Fight(cfg,cfg),f=g.f[i];
+    g.f[0].x=360;g.f[1].x=600;
+    const start=f.x, face=f.face;
+    const pads=[{},{}];
+    pads[i]={dash:true,left:dir<0,right:dir>0};
+    for(let n=0;n<21;n++){
+      g.step(n?[{},{}]:pads);
+      assert.equal(f.state,"dash");
+      assert.equal(f.face,face);
+      assert.equal(f.dash,20-n);
+    }
+    assert.equal(f.x,start+dir*108);
+    g.step([{},{}]);assert.equal(f.state,"idle");
+  }
+});
+test("demais personagens mantêm o dash de 56 unidades",()=>{
+  for(const cfg of roster.filter(c=>c.id!=="thiago")){
+    const g=new Fight(cfg,cfg),f=g.f[0],start=f.x;
+    g.step([{dash:true},{}]);assert.equal(f.x,start);
+    for(let n=1;n<=7;n++){g.step([{},{}]);assert.equal(f.x,start+n*8);}
+    g.step([{},{}]);assert.equal(f.state,"idle");
+  }
+});
 test("o pato gigante marca a posição uma vez e pode ser evitado",()=>{
   const cfg=roster.find(c=>c.id==="luca"),g=new Fight(cfg,cfg),[f,t]=g.f;
   f.energy=100;g.step([{super:true},{}]);

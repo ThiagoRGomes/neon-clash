@@ -1,17 +1,28 @@
-const karenSprite=streetSprite("karen",[[2,2,200,294],[319,2,257,290],[636,2,224,296],[953,2,198,221],[2,313,214,296],[319,313,226,294],[636,313,189,296],[953,313,194,279],[2,624,222,292],[319,624,252,244],[636,624,214,293],[953,624,296,218],[2,935,298,78],[319,935,211,307],[636,935,224,294],[953,935,313,299]],[[2,2,208,252],[381,2,201,310],[760,2,240,363],[2,369,375,253],[381,369,252,236],[760,369,301,236]]);
+const karenSprite=streetSprite("karen",{
+  stand:[2,2,200,294],
+  punch:[304,2,257,290],
+  kick:[606,2,224,296],
+  crouch:[908,2,198,221],
+  fall:[2,313,296,218],
+  down:[304,313,298,78],
+  win:[606,313,211,307]
+},[[2,2,208,252],[381,2,201,310],[760,2,240,363],[2,369,375,253],[381,369,252,236],[760,369,301,236]]);
 // Calibra a figura pelo agachamento base; a mão erguida pode passar da cabeça.
 karenSprite.upperSheet.referenceHeight =
   karenSprite.upperSheet.frames[0].rect[3] * karenSprite.stand[3] / karenSprite.crouch[3];
 Object.assign(karenSprite.motion,{
   src:"assets/lutadores/karen/04-pulo.png",
   jump:[[0,0,256,211],[0,0,256,211],[256,0,256,247]],
-  walkSrc:"assets/lutadores/karen/02-caminhada.png",walkReferenceHeight:294,
-  walk:[[0,2,260,294],[260,2,260,294],[520,2,260,294],[780,2,260,294]]
+  walkSrc:"assets/lutadores/karen/02-caminhada.png",walkReferenceHeight:466,stepLength:.88/6,
+  walk:[[0,0,448,480],[448,0,448,480],[896,0,448,480],
+        [0,480,448,480],[448,480,448,480],[896,480,448,480]]
 });
 karenSprite.techniques.crouchScaledPose="lowKick";
 karenSprite.guardSheet={src:"assets/lutadores/karen/07-defesa.png",referenceHeight:1200,
   crouchReferenceHeight:1120,block:[19,10,635,1180],crouchBlock:[651,200,578,832]};
 karenSprite.hideAirShadow=true;
+// A primeira célula preserva a pose original. As três têm a mesma linha de chão.
+karenSprite.hurt={src:"assets/lutadores/karen/08-dor.png",frames:3,referenceHeight:karenSprite.stand[3]};
 character({id:"karen", name:"Karen", type:"Controle de espaço", homeStage:"bar", heightCm:187, width:29, hp:99, speed:3.3, airSpeed:3.6, jump:12.5,
   power:.98, cooldown:155, color:"#d391cf", shade:"#743755",
   sprite:karenSprite,

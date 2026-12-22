@@ -27,6 +27,13 @@ function advanceFall(f){
     f.state="idle"; f.frame=0; f.crouch=false;
   }
 }
+const defaultDashSteps=[0,8,8,8,8,8,8,8];
+function advanceDash(f,speedFactor){
+  const steps=f.cfg.dashSteps??defaultDashSteps;
+  f.x+=f.dashDir*steps[steps.length-f.dash]*speedFactor;
+  f.dash--;
+  f.state="dash";
+}
 function advanceFighter(f,enemy,pad,shots){
   f.strength=Math.max(0,(f.strength??0)-1);
   f.haste=Math.max(0,f.haste-1);
@@ -36,7 +43,7 @@ function advanceFighter(f,enemy,pad,shots){
   const dir=Number(!!pad.right)-Number(!!pad.left), grounded=f.y>=FLOOR;
   f.guard=false;
   if(f.stun>0){ f.guard=grounded && f.blockRecoil && !!pad.guard; f.stun--; f.state="stun"; }
-  else if(f.dash>0){ f.dash--; f.x+=f.dashDir*8*speedFactor; f.state="dash"; }
+  else if(f.dash>0)advanceDash(f,speedFactor);
   else if(!f.move){
     f.face=enemy.x>=f.x?1:-1;
     f.crouch=grounded && !!pad.down;
@@ -79,7 +86,9 @@ function advanceFighter(f,enemy,pad,shots){
       if(action==="super") f.energy=0;
       if(action==="special") f.cd=f.move.cooldown??f.cfg.cooldown;
     }else if(!f.guard && pad.dash && !f.dashCd && grounded){
-      f.dash=7; f.dashDir=dir||f.face; f.dashCd=27; f.guard=false; f.crouch=false; f.state="dash";
+      f.dash=(f.cfg.dashSteps??defaultDashSteps).length;
+      f.dashDir=dir||f.face; f.dashCd=27; f.guard=false; f.crouch=false;
+      advanceDash(f,speedFactor);
     }else{
       if(f.guard){f.state="guard";f.vx=0;}
       else if(!f.crouch) f.x+=dir*speedFactor*((!grounded || pad.up)?f.cfg.airSpeed:f.cfg.speed);

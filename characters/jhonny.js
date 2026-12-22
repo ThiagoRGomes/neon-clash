@@ -12,10 +12,10 @@ character({ id:"jhonny", name:"Jhonny", type:"Longilíneo", color:"#a4c4ab", sha
         crescent0:{"src":"assets/lutadores/jhonny/13-meia-lua-chao-e-ar.png","rect":[2,2,251,414],"height":1.0,"pivot":0.78},
         crescent1:{"src":"assets/lutadores/jhonny/13-meia-lua-chao-e-ar.png","rect":[365,2,310,420],"height":1.014,"pivot":0.3},
         crescent2:{"src":"assets/lutadores/jhonny/13-meia-lua-chao-e-ar.png","rect":[728,2,269,464],"height":1.121,"pivot":0.35},
-        kickChamber:{"src":"assets/lutadores/jhonny/11-meia-lua-rajada.png","rect":[876,2,156,480],"height":1.006,"pivot":0.46},
-        kickMid:{"src":"assets/lutadores/jhonny/11-meia-lua-rajada.png","rect":[1036,2,322,480],"height":1.006,"pivot":0.22},
-        kickHigh:{"src":"assets/lutadores/jhonny/11-meia-lua-rajada.png","rect":[1362,2,318,480],"height":1.006,"pivot":0.22},
-        flying:{"rect":[729,2,483,311],"height":0.65,"pivot":0.29}
+        kickChamber:{"src":"assets/lutadores/jhonny/11-meia-lua-rajada.png","rect":[2,2,156,480],"height":1.006,"pivot":0.46},
+        kickMid:{"src":"assets/lutadores/jhonny/11-meia-lua-rajada.png","rect":[328,2,322,480],"height":1.006,"pivot":0.22},
+        kickHigh:{"src":"assets/lutadores/jhonny/11-meia-lua-rajada.png","rect":[654,2,318,480],"height":1.006,"pivot":0.22},
+        flying:{"rect":[2,2,483,311],"height":0.65,"pivot":0.29}
       }},
     src:"assets/lutadores/jhonny/01-base.png",
     stand:[2,2,150,298],

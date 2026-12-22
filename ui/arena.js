@@ -73,9 +73,26 @@ function drawUppercut(c,f,art){
   c.restore();
   return true;
 }
+function drawRoll(c,f,art){
+  // O recuo inverte os quadros, mantendo a orientação para o adversário.
+  const tick=f.dashDir===f.face?f.cfg.dashSteps.length-1-f.dash:f.dash;
+  const pose=art.roll.frames.find(frame=>tick<frame.until);
+  const img=spriteImage(pose.rect?art.roll.src:art.src);
+  if(!img.complete || !img.naturalWidth)return false;
+  const rect=pose.rect??art.crouch;
+  const scale=f.cfg.height/art.roll.reference;
+  const h=pose.height*scale,w=h*rect[2]/rect[3]*(pose.rect?1.06:1);
+  c.save();
+  c.translate(f.x,f.y);
+  c.scale(f.face,1);
+  c.drawImage(img,...rect,pose.offset*scale-w/2,-h,w,h);
+  c.restore();
+  return true;
+}
 function drawIllustration(c,f,t){
   const art=f.strength && f.cfg.boostedSprite || f.cfg.sprite;
   if(!art) return false;
+  if(f.state==="dash" && art.roll && drawRoll(c,f,art))return true;
   if(f.move?.pose==="uppercut" && drawUppercut(c,f,art))return true;
   const reaction=art.reactions?.[f.state];
   if(reaction){
@@ -131,7 +148,7 @@ function drawIllustration(c,f,t){
   const extra=sheet && spriteImage(sheet.src);
   if(frame && extra.complete && extra.naturalWidth){
     rect=frame; img=extra;
-    reference=sheet.referenceHeight??(sheet===art.guardSheet?sheet.block[3]:sheet===art.techniques?sheet.uppercut[3]:sheet.kick[3]);
+    reference=sheet.referenceHeight??(sheet===art.guardSheet?sheet.block[3]:sheet.kick[3]);
     if(technique==="crouchBlock")reference=sheet.crouchReferenceHeight??reference;
     if(attack && !blocking){
       anchor=({kick:.18,lowKick:.26,flyingKick:.28,airPunch:.36,uppercut:.44})[attack]??.4;
@@ -193,6 +210,7 @@ function drawFighter(f,t,c=ctx){
 let particles=[],shake=0;
 function preloadFighter(character){
   spriteImage(character.sprite.src);
+  if(character.sprite.roll)spriteImage(character.sprite.roll.src);
   if(character.sprite.guardSheet)spriteImage(character.sprite.guardSheet.src);
   if(character.castFrames)spriteImage("assets/lutadores/"+character.id+"/05-conjuracao.png");
   if(character.sprite?.duckSprite)spriteImage(character.sprite.duckSprite.src);

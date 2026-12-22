@@ -18,7 +18,7 @@ character({ id:"andre", name:"André", type:"Corpo a corpo", color:"#e6bd80", sh
         scales1:{"src":"assets/lutadores/andre/11-livro-balanca.png","rect":[1248,2,406,449],"height":1.02,"pivot":0.34},
         scales2:{"src":"assets/lutadores/andre/11-livro-balanca.png","rect":[1658,2,378,489],"height":1.111,"pivot":0.35},
         protest:{"src":"assets/lutadores/andre/12-poderes-aereos-e-protesto.png","rect":[2,794,320,378],"height":1.0,"pivot":0.32},
-        energyDrink:{"rect":[1487,2,348,592],"height":1,"pivot":0.48}
+        energyDrink:{"rect":[2,2,348,592],"height":1,"pivot":0.48}
       }},
     src:"assets/lutadores/andre/01-base.png",
     stand:[2,2,163,293],
