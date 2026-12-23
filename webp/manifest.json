@@ -467,6 +467,34 @@
     "source": "9d249e3f8ee8054de264",
     "url": "webp/lutadores/luca/queda-e-resultado.webp?v=3e8e7ae0c72125c1012e"
   },
+  "assets/lutadores/lya/ataques.png": {
+    "source": "802e06cc281c69c6ed67",
+    "url": "webp/lutadores/lya/ataques.webp?v=2a9bb96882baaab3a728"
+  },
+  "assets/lutadores/lya/base.png": {
+    "source": "2492ae7618c0efefd83c",
+    "url": "webp/lutadores/lya/base.webp?v=d52113cf60c8c2203894"
+  },
+  "assets/lutadores/lya/dor.png": {
+    "source": "586ab3f29ca0926e7bd8",
+    "url": "webp/lutadores/lya/dor.webp?v=bf8710966734655e6bcd"
+  },
+  "assets/lutadores/lya/esquiva.png": {
+    "source": "2c9fd7af0bc1f29d37ad",
+    "url": "webp/lutadores/lya/esquiva.webp?v=b29bc44fb3fb5c96dc12"
+  },
+  "assets/lutadores/lya/movimento.png": {
+    "source": "dd2157e2a67e8d29fec1",
+    "url": "webp/lutadores/lya/movimento.webp?v=729dc2d3b88a1522de4c"
+  },
+  "assets/lutadores/lya/resultado.png": {
+    "source": "92b36172f5f04cec93e5",
+    "url": "webp/lutadores/lya/resultado.webp?v=2ac05a785273d3324e83"
+  },
+  "assets/lutadores/lya/uppercut.png": {
+    "source": "aa889df2963949798601",
+    "url": "webp/lutadores/lya/uppercut.webp?v=c4fc88fab5986655aaad"
+  },
   "assets/lutadores/mattew/01-base.png": {
     "source": "b9480e844bc5e05e3cdd",
     "url": "webp/lutadores/mattew/01-base.webp?v=9f40d12f25ed1e5113cb"

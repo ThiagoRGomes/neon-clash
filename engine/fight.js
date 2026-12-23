@@ -133,8 +133,11 @@ class Fight{
     this.training=training;
     this.arcadePoints=[0,0];
     this.regenDelay=0;
-    if(training)for(const f of this.f)f.energy=100;
+    if(training)this.refillTrainingMeters();
     this.focusMask=0; this.shots=[]; this.time=99*60; this.stop=0; this.impacts=[]; this.tick=0;this.winner=null;this.endTicks=0;
+  }
+  refillTrainingMeters(){
+    for(const f of this.f)f.energy=f.cfg.super?100:0;
   }
   step(pads){
     this.impacts=[]; if(this.stop){if(!--this.stop)this.focusMask=0;return;}
@@ -240,14 +243,14 @@ class Fight{
         if(m.effect==="gust" && !blocked)t.throwEnd=clamp(f.x+d*MAX_FIGHTER_GAP,28,WORLD-28);
       }else if(!blocked && m.launch){t.vy=-m.launch;t.crouch=false;}
       if(blocked) f.vx=-d*4;
-      if(kind!=="super")f.energy=Math.min(100,f.energy+damage+3);
-      t.energy=Math.min(100,t.energy+damage+2);
+      if(f.cfg.super && kind!=="super")f.energy=Math.min(100,f.energy+damage+3);
+      if(t.cfg.super)t.energy=Math.min(100,t.energy+damage+2);
       this.stop=Math.max(this.stop,m.hitstop??(kind==="light"||blocked?2:6));
       this.impacts.push({...contact??{x:t.x-d*t.cfg.width/2,y:t.y-body(t).h*.6},heavy:kind!=="light",blocked,
         strengthHit:!!f.strength && !blocked,bloodDirection:blocked?0:(d||f.face)});
     }
     if(this.training){
-      a.energy=b.energy=100;
+      this.refillTrainingMeters();
       if(!a.hp)a.hp=a.cfg.hp;
       b.hp=Math.max(1,b.hp);
       if(!timeStopped){

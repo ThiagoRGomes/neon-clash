@@ -22,6 +22,7 @@ Meta de 34 poses básicas por forma. O dash pode reutilizar os seis quadros no r
 | [José](assets/lutadores/jose/) | 1 | 1 | 6 | 2 | 0 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 1 | 1 / 1 / 1 / 1 |
 | [José transformado](assets/lutadores/jose/) | 1 | 1 | 6 | 2 | 0 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 1 | 1 / 1 / 1 / 1 |
 | [Karen](assets/lutadores/karen/) | 1 | 1 | 6 | 2 | 0 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
+| [Lya](assets/lutadores/lya/) | 1 | 1 | 6 | 3 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
 
 O dash conta apenas recortes exclusivos da rolagem. Zero indica uso da pose comum. A coluna de dor segue a prioridade de `hurtPose` sobre `hurt.frames`. Cada estado de resultado tem sua própria coluna dentro do grupo, mesmo quando dois deles usam o mesmo desenho.
 
@@ -57,3 +58,4 @@ O dash conta apenas recortes exclusivos da rolagem. Zero indica uso da pose comu
 | Luca | Pato de Borracha | Olha pro Céu! |
 | José | Barra Longa | Sobrecarga |
 | Karen | Neblina | Maré de Fumaça |
+| Lya | A definir | A definir |

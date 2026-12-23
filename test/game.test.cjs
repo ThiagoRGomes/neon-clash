@@ -450,7 +450,7 @@ test("especiais aéreos respeitam o chão da caravela, a corrida e o mergulho",(
 });
 
 test("na torre, o adversário determina a arena de cada andar",()=>{
-  const expected={thiago:"comida",joao:"augusta",felipe:"roda",bruno:"laje",junior:"lounge",mattew:"caravela",nicolas:"street",andre:"uemg",jhonny:"capoeira",luca:"guarulhos",jose:"academia",karen:"bar"};
+  const expected={thiago:"comida",joao:"augusta",felipe:"roda",bruno:"laje",junior:"lounge",mattew:"caravela",nicolas:"street",andre:"uemg",jhonny:"capoeira",luca:"guarulhos",jose:"academia",karen:"bar",lya:"liberdade"};
   for(const player of roster){
     const tower=new Tower(player);
     for(tower.floor=0;tower.floor<tower.opponents.length;tower.floor++)assert.equal(tower.stage,expected[tower.opponent.id]);

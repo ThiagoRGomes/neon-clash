@@ -42,7 +42,7 @@ function sample(cfg,strength){
       show(f);
     }
   }
-  for(const key of ["special","super"])for(const air of [0,90,130])for(const gap of [58,168,400]){
+  for(const key of ["special","super"].filter(k=>cfg[k]))for(const air of [0,90,130])for(const gap of [58,168,400]){
     for(let variant=0;variant<(cfg[key].variants?.length??1);variant++){
       const g=game(),[f,other]=g.f;
       other.x=f.x+gap;

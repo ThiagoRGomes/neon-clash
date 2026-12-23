@@ -23,7 +23,7 @@ const lines=[
 const pending=[],abilities=[];
 const count=frames=>new Set(frames.filter(Boolean).map(r=>JSON.stringify(r))).size;
 for(const c of roster){
-  abilities.push(`| ${c.name} | ${c.specialName} | ${c.superName} |`);
+  abilities.push(`| ${c.name} | ${c.specialName??"A definir"} | ${c.superName??"A definir"} |`);
   if(!c.sprite)pending.push("- **"+c.name+"** — sem sprites configurados.");
   for(const a of [c.sprite,c.boostedSprite].filter(Boolean)){
     const name=c.name+(a===c.boostedSprite?" transformado":"");
@@ -54,7 +54,7 @@ for(const c of roster){
       (a.strikes?.punch?attacks("punch"):poses(a.src,[a.punch],"soco"))+" / "+attacks("kick","lowKick"),upper,attacks("airPunch","flyingKick"),hurt,
       ["fall","down","defeat","win"].map(k=>poses(r?.src,[r?.[k]],k)).join(" / ")];
     lines.push("| "+cells.join(" | ")+" |");
-    if(!a.abilitySheet)missing.push("sem folha de habilidades");
+    if((c.special || c.super) && !a.abilitySheet)missing.push("sem folha de habilidades");
     for(const [action,n,target] of [["dash",dash,6],["dor",hurt,3],["pulo",jump,3],["caminhada",walk,6],["uppercut",upper,3]]){
       if(n!==target)missing.push(action+" "+n+"/"+target);
     }

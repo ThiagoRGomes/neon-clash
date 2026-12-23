@@ -95,7 +95,7 @@ function showScreen(name){
  byId("hud").hidden=!["intro","fight","round","victory","pause"].includes(name);
  byId("message").hidden=!["intro","round","victory","pause"].includes(name);
  byId("status").textContent=({lobby:"SALA ONLINE",ascent:"SUBIDA DA TORRE",summit:"TORRE CONCLUÍDA",title:"AGUARDANDO JOGADORES",modes:"MODO DE JOGO",settings:"CONFIGURAÇÃO DE CONTROLES",select:"SELEÇÃO DE LUTADORES",maps:"SELEÇÃO DE CENÁRIO",intro:"PREPARANDO ROUND",fight:"EM COMBATE",round:"ROUND ENCERRADO",victory:"FIM DE PARTIDA",pause:"PAUSADO"})[name];
- if(name==="fight" && game.training)byId("status").textContent="TREINO · P2 REGENERA VIDA · ESPECIAL INFINITO";
+ if(name==="fight" && game.training)byId("status").textContent="TREINO · P2 REGENERA VIDA"+(game.f[0].cfg.super?" · ESPECIAL INFINITO":"");
 }
 byId("fightSignal").addEventListener("animationend",()=>{byId("fightSignal").hidden=true;});
 function mapMenu(){mapLocked=false;showScreen("maps");showStage(byId("arenaPick").value);updateMode();byId("mapChoices").querySelector('[aria-pressed="true"]').focus();}

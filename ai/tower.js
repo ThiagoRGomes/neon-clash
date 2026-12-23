@@ -9,7 +9,7 @@ class Tower {
     }
     this.floor=0;
   }
-  get stage(){return this.opponent.homeStage;}
+  get stage(){return this.opponent.homeStage??"liberdade";}
   recordWin(wins,arcadePoints=0){
     if(this.floor!==this.results.length || wins[0]!==2)return;
     this.results.push({opponent:this.opponent,rounds:wins.join(" × "),points:arcadePoints+matchPoints(...wins)});

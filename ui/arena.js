@@ -75,17 +75,19 @@ function drawUppercut(c,f,art){
 }
 function drawRoll(c,f,art){
   // O recuo inverte os quadros, mantendo a orientação para o adversário.
-  const tick=f.dashDir===f.face?f.cfg.dashSteps.length-1-f.dash:f.dash;
+  const steps=f.cfg.dashSteps??defaultDashSteps;
+  const tick=f.dashDir===f.face?steps.length-1-f.dash:f.dash;
   const pose=art.roll.frames.find(frame=>tick<frame.until);
   const img=spriteImage(pose.rect?art.roll.src:art.src);
   if(!img.complete || !img.naturalWidth)return false;
   const rect=pose.rect??art.crouch;
   const scale=f.cfg.height/art.roll.reference;
-  const h=pose.height*scale,w=h*rect[2]/rect[3]*(pose.rect?1.06:1);
+  const scaleX=pose.scaleX??art.roll.scaleX??(pose.rect?1.06:1);
+  const h=pose.height*scale,w=h*rect[2]/rect[3]*scaleX;
   c.save();
   c.translate(f.x,f.y);
   c.scale(f.face,1);
-  c.drawImage(img,...rect,pose.offset*scale-w/2,-h,w,h);
+  c.drawImage(img,...rect,pose.offset*scale-w/2,-h-(pose.lift??0)*scale,w,h);
   c.restore();
   return true;
 }
@@ -154,6 +156,7 @@ function drawIllustration(c,f,t){
       anchor=({kick:.18,lowKick:.26,flyingKick:.28,airPunch:.36,uppercut:.44})[attack]??.4;
       stretch=attack!=="uppercut" && !sheet.naturalWidth;
     }
+    anchor=sheet.anchors?.[technique]??anchor;
   }else{
     const motion=motionFrame(f,art.motion);
     const walking=f.y===FLOOR && f.state==="walk";
