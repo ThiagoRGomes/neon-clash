@@ -1,7 +1,14 @@
-function blit(c,src,rect,x,y,w,h,face=1){
+function blit(c,src,rect,x,y,w,h,face=1,trimCorner){
   const image=spriteImage(src);
   if(!image.complete || !image.naturalWidth)return false;
   c.save();c.translate(x,y);c.scale(face,1);
+  if(trimCorner){
+    const cutX=w*trimCorner[0]/rect[2], cutY=h*trimCorner[1]/rect[3];
+    c.beginPath();
+    c.rect(-w/2,-h,cutX,h);
+    c.rect(-w/2,-h+cutY,w,h-cutY);
+    c.clip();
+  }
   c.drawImage(image,...rect,-w/2,-h,w,h);c.restore();return true;
 }
 function abilitySprite(c,cfg,key,x,y,w,h,face=1){
@@ -126,7 +133,7 @@ function drawAbilityFighter(c,f){
   if(f.state!=="super"){
     const g=poseGeometry(f),r=art.power,trim=art.trim??1,w=g.w*trim;
     return blit(c,art.src,[r[0],r[1],Math.round(r[2]*trim),r[3]],
-      f.x+f.face*(w/2-g.w*g.pivot),f.y,w,g.h,f.face);
+      f.x+f.face*(w/2-g.w*g.pivot),f.y,w,g.h,f.face,art.trimCorner);
   }
   if(m.effect==="belly" && f.frame<=m.startup)return false;
   const rect=art.ultimate;

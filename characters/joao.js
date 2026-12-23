@@ -4,7 +4,9 @@ character({ id:"joao", name:"João", type:"Boxeador móvel", color:"#efbc73", sh
     abilitySheet:{
       airPower:{src:"assets/lutadores/joao/09c-poder-aereo.png",rect:[0,0,335,553],height:0.87,pivot:0.52,outlet:[0.78,0.17]},
       airUltimate:{src:"assets/lutadores/joao/10c-especial-aereo.png",rect:[0,0,304,610],height:1.14,pivot:0.49,outlet:[0.5,0.5]},
-      pivot:.34, outlet:[.49,.12], trim:.55, puff:[465,73,130,68], src:"assets/lutadores/joao/09-habilidades.png", power:[253,70,343,640], ultimateReference:580, ultimate:[865,3,422,710], prop:[1540,16,507,687]},
+      // Oculta só a fumaça fixa acima da mão. Medidas relativas ao recorte do poder.
+      trimCorner:[178,88], pivot:.34, outlet:[.49,.12], puff:[465,73,135,90],
+      src:"assets/lutadores/joao/09-habilidades.png", power:[253,70,343,640], ultimateReference:580, ultimate:[865,3,422,710], prop:[1540,16,507,687]},
     upperSheet:{src:"assets/lutadores/joao/06-uppercut.png", frames:[{"rect":[0,0,204,354],"foot":143,"fist":[168,180]},{"rect":[208,0,220,385],"foot":180,"fist":[185,93]},{"rect":[432,0,202,414],"foot":164,"fist":[123,16]}]},
     airSheet:{src:"assets/lutadores/joao/07-soco-aereo.png", airPunch:[0,0,495,493], referenceHeight:616},
     hurt:{src:"assets/lutadores/joao/15-dor.png",frames:3,referenceHeight:300},
