@@ -1,6 +1,17 @@
 character({ id:"mattew", name:"Mattew “Hi”", type:"Equilibrado", color:"#afd5ec", shade:"#5d7888",
   homeStage:"caravela", heightCm:178, width:34, hp:102, speed:3.18, jump:12.55, airSpeed:3.38, power:1, cooldown:138,
   sprite:{src:"assets/lutadores/mattew/01-base.png", stand:[0,0,206,387], punch:[210,0,362,368], crouch:[576,0,186,300],
+    roll:{src:"assets/lutadores/mattew/02b-deslize.png",reference:533,scaleX:1,
+      // Passos de recuo em guarda, sem a passada longa do avanço.
+      retreat:[4,4,4,0,0,0,1,1,1,1,3,3,3,3,4,4,4,4,5,5,5],
+      frames:[
+        {until:3,rect:[85,24,254,434],height:434,offset:17},
+        {until:7,rect:[429,29,408,430],height:430,offset:1},
+        {until:13,rect:[923,86,563,362],height:350,offset:-35},
+        {until:16,rect:[71,528,360,470],height:458,offset:22},
+        {until:19,rect:[593,509,238,488],height:488,offset:19},
+        {until:21,rect:[1035,489,362,516],height:516,offset:12}
+      ]},
     abilitySheet:{
       airUltimate:{src:"assets/lutadores/mattew/10c-especial-aereo.png",rect:[0,0,496,572],height:0.87,pivot:0.4,outlet:[0.98,0.2]},
       airPower:{src:"assets/lutadores/mattew/09c-poder-aereo.png",rect:[0,0,451,526],height:0.84,pivot:0.39,outlet:[0.96,0.44]}, mirrorSrc:"assets/lutadores/mattew/09b-espelho.png", mirror:[0,0,401,709], src:"assets/lutadores/mattew/09-habilidades.png", power:[34,50,654,653], ultimate:[779,50,582,652], prop:[1515,28,626,621]},

@@ -63,6 +63,10 @@
     "source": "d67531c54044f6b8f79b",
     "url": "webp/lutadores/andre/02-movimento.webp?v=405a267cfde776463355"
   },
+  "assets/lutadores/andre/02b-cambalhota.png": {
+    "source": "0990dac74296e4bd9fca",
+    "url": "webp/lutadores/andre/02b-cambalhota.webp?v=b7e80465c094378acaa7"
+  },
   "assets/lutadores/andre/03-golpes.png": {
     "source": "5ede93b02f21d3394cd1",
     "url": "webp/lutadores/andre/03-golpes.webp?v=3a867195ab75e5fc8b80"
@@ -443,6 +447,10 @@
     "source": "6d8f5c8fbb9b145a371b",
     "url": "webp/lutadores/karen/02-caminhada.webp?v=c25a74b20ed12202b94b"
   },
+  "assets/lutadores/karen/02b-giro.png": {
+    "source": "4035dda44e8dc1e2c4cb",
+    "url": "webp/lutadores/karen/02b-giro.webp?v=496701796882ffd23873"
+  },
   "assets/lutadores/karen/03-tecnicas.png": {
     "source": "d0204c447d4696c404e2",
     "url": "webp/lutadores/karen/03-tecnicas.webp?v=3d3a0d5e106a438f53a5"
@@ -547,6 +555,10 @@
     "source": "33632c5e5390bff00a81",
     "url": "webp/lutadores/mattew/02-movimento.webp?v=e2d0592f96967dd7dfd2"
   },
+  "assets/lutadores/mattew/02b-deslize.png": {
+    "source": "8a1beb155d8e147dc3ad",
+    "url": "webp/lutadores/mattew/02b-deslize.webp?v=aae7025f513400cd8262"
+  },
   "assets/lutadores/mattew/03-golpes.png": {
     "source": "35c119ded2b7e328f04c",
     "url": "webp/lutadores/mattew/03-golpes.webp?v=c6bbdb121dbd8791b468"
@@ -598,6 +610,10 @@
   "assets/lutadores/nicolas/02-movimento.png": {
     "source": "204bbaf4e201b1ed11a4",
     "url": "webp/lutadores/nicolas/02-movimento.webp?v=47fba83cab4ef4b601dc"
+  },
+  "assets/lutadores/nicolas/02b-passada.png": {
+    "source": "ca09845a8a1bb6ff4da2",
+    "url": "webp/lutadores/nicolas/02b-passada.webp?v=2f9b6496d95aa7ba2165"
   },
   "assets/lutadores/nicolas/03-golpes.png": {
     "source": "136771f831b307274300",

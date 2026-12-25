@@ -32,13 +32,19 @@ test("todo o elenco segue a curva de dash de Thiago nos dois sentidos e lados",(
 });
 test("os quadros de esquiva cobrem exatamente a duração do dash",()=>{
   for(const cfg of roster)for(const sprite of [cfg.sprite,cfg.boostedSprite]){
-    if(!sprite?.roll)continue;
+    if(!sprite)continue;
+    assert.ok(sprite.roll?.src && fs.existsSync(path.join(root,sprite.roll.src)),cfg.id);
+    assert.equal(sprite.roll.frames.filter(frame=>frame.rect).length,6,cfg.id);
     let previous=0;
     for(const frame of sprite.roll.frames){
       assert.ok(frame.until>previous,cfg.id);
       previous=frame.until;
     }
     assert.equal(previous,21,cfg.id);
+    if(sprite.roll.retreat){
+      assert.equal(sprite.roll.retreat.length,previous,cfg.id);
+      for(const index of sprite.roll.retreat)assert.ok(sprite.roll.frames[index],cfg.id);
+    }
   }
 });
 test("rollback reproduz o dash inteiro após receber o comando remoto atrasado",()=>{

@@ -14,14 +14,14 @@ Meta de 34 poses básicas por forma. O dash pode reutilizar os seis quadros no r
 | [Felipe](assets/lutadores/felipe/) | 1 | 1 | 4 | 3 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
 | [Junior](assets/lutadores/junior/) | 1 | 1 | 3 | 3 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
 | [Bruno](assets/lutadores/bruno/) | 1 | 1 | 3 | 3 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
-| [Mattew “Hi”](assets/lutadores/mattew/) | 1 | 1 | 3 | 3 | 0 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
-| [Nicolas](assets/lutadores/nicolas/) | 1 | 1 | 3 | 3 | 0 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
-| [André](assets/lutadores/andre/) | 1 | 1 | 3 | 3 | 0 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
+| [Mattew “Hi”](assets/lutadores/mattew/) | 1 | 1 | 3 | 3 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
+| [Nicolas](assets/lutadores/nicolas/) | 1 | 1 | 3 | 3 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
+| [André](assets/lutadores/andre/) | 1 | 1 | 3 | 3 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
 | [Jhonny](assets/lutadores/jhonny/) | 1 | 1 | 3 | 3 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
 | [Luca](assets/lutadores/luca/) | 1 | 1 | 5 | 3 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
 | [José](assets/lutadores/jose/) | 1 | 1 | 6 | 2 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 1 | 1 / 1 / 1 / 1 |
 | [José transformado](assets/lutadores/jose/) | 1 | 1 | 6 | 2 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 1 | 1 / 1 / 1 / 1 |
-| [Karen](assets/lutadores/karen/) | 1 | 1 | 6 | 2 | 0 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
+| [Karen](assets/lutadores/karen/) | 1 | 1 | 6 | 2 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
 | [Lya](assets/lutadores/lya/) | 1 | 1 | 6 | 3 | 6 | 1 / 1 | 1 / 1 / 1 | 3 | 1 / 1 | 3 | 1 / 1 / 1 / 1 |
 
 O dash conta apenas recortes exclusivos da rolagem. Zero indica uso da pose comum. A coluna de dor segue a prioridade de `hurtPose` sobre `hurt.frames`. Cada estado de resultado tem sua própria coluna dentro do grupo, mesmo quando dois deles usam o mesmo desenho.
@@ -33,14 +33,14 @@ O dash conta apenas recortes exclusivos da rolagem. Zero indica uso da pose comu
 - **Felipe** — caminhada 4/6.
 - **Junior** — caminhada 3/6.
 - **Bruno** — caminhada 3/6.
-- **Mattew “Hi”** — dash 0/6, caminhada 3/6.
-- **Nicolas** — dash 0/6, caminhada 3/6.
-- **André** — dash 0/6, caminhada 3/6.
+- **Mattew “Hi”** — caminhada 3/6.
+- **Nicolas** — caminhada 3/6.
+- **André** — caminhada 3/6.
 - **Jhonny** — caminhada 3/6.
 - **Luca** — caminhada 5/6.
 - **José** — dor 1/3, pulo 2/3, chão e derrota iguais.
 - **José transformado** — dor 1/3, pulo 2/3, chão e derrota iguais.
-- **Karen** — dash 0/6, pulo 2/3, chão e derrota iguais.
+- **Karen** — pulo 2/3, chão e derrota iguais.
 
 ## Habilidades a conferir em jogo
 

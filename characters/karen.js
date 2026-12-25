@@ -21,6 +21,16 @@ karenSprite.techniques.crouchScaledPose="lowKick";
 karenSprite.guardSheet={src:"assets/lutadores/karen/07-defesa.png",referenceHeight:1200,
   crouchReferenceHeight:1120,block:[19,10,635,1180],crouchBlock:[651,200,578,832]};
 karenSprite.hideAirShadow=true;
+// Ponta do POD em pixels locais de cada recorte, antes do espelhamento.
+karenSprite.roll={src:"assets/lutadores/karen/02b-giro.png",reference:505,scaleX:1,
+  frames:[
+    {until:3, rect:[64,6,347,494],height:494,offset:-8,pod:[240,164]},
+    {until:7, rect:[594,2,336,507],height:507,offset:0,pod:[49,241]},
+    {until:10,rect:[1138,5,242,491],height:491,offset:-12,pod:[166,178]},
+    {until:14,rect:[70,514,349,502],height:502,offset:-7,pod:[338,208]},
+    {until:18,rect:[572,512,373,502],height:502,offset:12,pod:[328,165]},
+    {until:21,rect:[1065,513,427,502],height:502,offset:-5,pod:[194,140]}
+  ]};
 // A primeira célula preserva a pose original. As três têm a mesma linha de chão.
 karenSprite.hurt={src:"assets/lutadores/karen/08-dor.png",frames:3,referenceHeight:karenSprite.stand[3]};
 character({id:"karen", name:"Karen", type:"Controle de espaço", homeStage:"bar", heightCm:187, width:29, hp:99, speed:3.3, airSpeed:3.6, jump:12.5,

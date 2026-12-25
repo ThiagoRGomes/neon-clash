@@ -1,6 +1,16 @@
 character({ id:"nicolas", name:"Nicolas", type:"Longilíneo", color:"#b4d38c", shade:"#556f49",
   homeStage:"street", heightCm:184, width:25, hp:96, speed:3.55, jump:12.75, airSpeed:3.9, power:.94, recoveryOffset:-1, cooldown:138,
   sprite:{src:"assets/lutadores/nicolas/01-base.png", stand:[0,0,197,387], punch:[201,0,371,365], crouch:[576,0,179,284],
+    roll:{src:"assets/lutadores/nicolas/02b-passada.png",reference:524,scaleX:1,
+      lift:[0,0,0,0,15,39,144,160,173,181,184,181,173,60,40,17,0,0,0,0,0],
+      frames:[
+        {until:3,rect:[71,28,275,472],height:472,offset:10},
+        {until:6,rect:[495,24,348,474],height:474,offset:-10},
+        {until:13,rect:[926,7,592,388],height:388,offset:-10},
+        {until:16,rect:[70,518,401,492],height:492,offset:35},
+        {until:19,rect:[604,525,334,479],height:479,offset:12},
+        {until:21,rect:[1109,505,299,506],height:506,offset:2}
+      ]},
     abilitySheet:{
       airUltimate:{src:"assets/lutadores/nicolas/10c-especial-aereo.png",rect:[0,0,413,525],height:0.86,pivot:0.57,outlet:[0.956,0.19]},
       airPower:{src:"assets/lutadores/nicolas/09c-poder-aereo.png",rect:[0,0,417,524],height:0.86,pivot:0.35,outlet:[0.94,0.3]}, pivot:.40, outlet:[.92,.12], powerHeight:.94, src:"assets/lutadores/nicolas/09-habilidades.png", power:[2,2,519,651], prop:[525,2,170,174],

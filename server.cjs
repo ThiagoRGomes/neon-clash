@@ -16,20 +16,28 @@ function publicPngs(directory) {
   }
   return files;
 }
-const publicFiles = new Set(["index.html", "style.css", "mobile.css", ...scripts, ...publicPngs("assets")]);
-const images = {};
-const immutable = new Set();
-for(const [png,{url}] of Object.entries(require("./webp/manifest.json"))){
-  if(!publicFiles.has(png))continue;
-  images[png]=url;
-  publicFiles.add(url.split("?")[0]);
-  immutable.add("/"+url);
+const manifestPath=path.join(root,"webp/manifest.json");
+let assets;
+function refreshAssets(){
+  const stamp=fs.statSync(manifestPath).mtimeMs;
+  if(assets?.stamp===stamp)return;
+  const publicFiles=new Set(["index.html","style.css","mobile.css",...scripts,...publicPngs("assets")]);
+  const images={},immutable=new Set();
+  for(const [png,{url}] of Object.entries(JSON.parse(fs.readFileSync(manifestPath,"utf8")))){
+    if(!publicFiles.has(png))continue;
+    images[png]=url;
+    publicFiles.add(url.split("?")[0]);
+    immutable.add("/"+url);
+  }
+  assets={stamp,publicFiles,images,immutable,urls:JSON.stringify(images).replaceAll("<","\\u003c")};
 }
-// Keep file:// playable from the original PNGs. Only HTTP uses the WebP bundle.
-const urls = JSON.stringify(images).replaceAll("<","\\u003c");
+refreshAssets();
 async function handle(req,res){
   const route=new URL(req.url,"http://localhost").pathname;
   const file=route==="/"?"index.html":route.slice(1);
+  // Ao reabrir o jogo após gerar sprites, atualiza também a lista de arquivos permitidos.
+  if(file==="index.html")refreshAssets();
+  const {publicFiles,images,immutable,urls}=assets;
   if(req.method!=="GET" || !publicFiles.has(file))return res.writeHead(404).end();
   const mime={".png":"image/png",".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8"};
   mime[".webp"]="image/webp";
@@ -114,7 +122,7 @@ signaling.on("connection",ws=>{
         room.picks[side]=p.fighter;
         for(const player of room.players)send(player,{type:"picks",picks:room.picks});
       }
-      if(p.type==="stage" && side===0 && room.picks.every(Boolean) && typeof p.stage==="string" && /^[a-z0-9-]+$/.test(p.stage) && publicFiles.has("assets/cenarios/"+p.stage+".png")){
+      if(p.type==="stage" && side===0 && room.picks.every(Boolean) && typeof p.stage==="string" && /^[a-z0-9-]+$/.test(p.stage) && assets.publicFiles.has("assets/cenarios/"+p.stage+".png")){
         room.started=true;
         for(const player of room.players)send(player,{type:"paired",stage:p.stage,iceServers:iceServers()});
       }

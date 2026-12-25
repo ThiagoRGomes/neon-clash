@@ -44,7 +44,9 @@ function imageUrl(src){return window.imageUrls?.[src]??src;}
 function spriteImage(src){
   if(!sheets.has(src)){
     const img=new Image();
-    img.src=imageUrl(src);
+    const url=imageUrl(src);
+    if(url!==src)img.addEventListener("error",()=>{img.src=src;},{once:true});
+    img.src=url;
     sheets.set(src,img);
   }
   return sheets.get(src);
@@ -73,11 +75,38 @@ function drawUppercut(c,f,art){
   c.restore();
   return true;
 }
+// Rastro visual calculado pelo quadro, inclusive ao rebobinar a luta online.
+function drawPodTrail(c,x,y,direction,elapsed,duration){
+  const phase=elapsed/(duration-1);
+  const strength=Math.sin(Math.PI*phase);
+  if(strength<.01)return;
+  c.save();
+  c.translate(x,y);
+  c.scale(-direction,1);
+  const mist=c.createRadialGradient(0,0,0,0,0,1);
+  mist.addColorStop(0,"#f9eaff");
+  mist.addColorStop(.38,"#d892ff");
+  mist.addColorStop(1,"rgba(153,52,245,0)");
+  c.fillStyle=mist;
+  for(let i=0;i<24;i++){
+    const u=i/23, r=2+8*u;
+    c.save();
+    c.translate(u*(24+42*strength),-u*14+u*5*Math.sin(u*10-phase*8));
+    c.scale(r*1.5,r);
+    c.globalAlpha*=strength*(1-u)*.6;
+    c.fillRect(-1,-1,2,2);
+    c.restore();
+  }
+  c.restore();
+}
 function drawRoll(c,f,art){
-  // O recuo inverte os quadros, mantendo a orientação para o adversário.
-  const steps=defaultDashSteps;
-  const tick=f.dashDir===f.face?steps.length-1-f.dash:f.dash;
-  const pose=art.roll.frames.find(frame=>tick<frame.until);
+  // Sem sequência própria de recuo, inverte os quadros do avanço.
+  const steps=defaultDashSteps, elapsed=steps.length-1-f.dash;
+  const retreat=f.dashDir!==f.face;
+  const tick=retreat?f.dash:elapsed;
+  const pose=retreat && art.roll.retreat
+    ? art.roll.frames[art.roll.retreat[elapsed]]
+    : art.roll.frames.find(frame=>tick<frame.until);
   const img=spriteImage(pose.rect?art.roll.src:art.src);
   if(!img.complete || !img.naturalWidth)return false;
   const rect=pose.rect??art.crouch;
@@ -97,6 +126,8 @@ function drawRoll(c,f,art){
   c.scale(pose.mirror?-f.face:f.face,1);
   if(art.roll.angle)c.rotate(art.roll.angle[tick]*Math.PI/180);
   c.drawImage(img,...rect,-w/2,-h/2,w,h);
+  if(pose.pod)drawPodTrail(c,w*(pose.pod[0]/rect[2]-.5),h*(pose.pod[1]/rect[3]-.5),
+    retreat?-1:1,elapsed,steps.length);
   c.restore();
   return true;
 }
@@ -222,7 +253,12 @@ function drawFighter(f,t,c=ctx){
 let particles=[],shake=0;
 function preloadFighter(character){
   spriteImage(character.sprite.src);
-  if(character.sprite.roll)spriteImage(character.sprite.roll.src);
+  for(const art of [character.sprite,character.boostedSprite]){
+    if(!art?.roll)continue;
+    const dash=spriteImage(art.roll.src);
+    dash.fetchPriority="high";
+    dash.decode?.().catch(()=>{}); // A imagem pode estar mudando de WebP para PNG.
+  }
   if(character.sprite.guardSheet)spriteImage(character.sprite.guardSheet.src);
   if(character.castFrames)spriteImage("assets/lutadores/"+character.id+"/05-conjuracao.png");
   if(character.sprite?.duckSprite)spriteImage(character.sprite.duckSprite.src);
@@ -237,7 +273,7 @@ function preloadFighter(character){
   if(character.sprite?.abilitySheet)spriteImage(character.sprite.abilitySheet.src);
   for(const art of [character.sprite,character.boostedSprite]){
     if(art && art===character.boostedSprite){
-      for(const sheet of [art,art.guardSheet,art.motion,art.upperSheet,art.roll])if(sheet?.src)spriteImage(sheet.src);
+      for(const sheet of [art,art.guardSheet,art.motion,art.upperSheet])if(sheet?.src)spriteImage(sheet.src);
       if(art.motion?.walkSrc)spriteImage(art.motion.walkSrc);
     }
     for(const pose of Object.values(art?.abilitySheet?.poses??{})){

@@ -1,6 +1,15 @@
 character({ id:"andre", name:"André", type:"Corpo a corpo", color:"#e6bd80", shade:"#805e43",
   homeStage:"uemg", heightCm:170, width:39, hp:105, speed:3.02, jump:12.5, airSpeed:3.25, power:1.02, recoveryOffset:1,
   sprite:{
+    // A mão tatuada mantém o chapéu no lugar durante todo o giro.
+    roll:{src:"assets/lutadores/andre/02b-cambalhota.png",reference:640,scaleX:1,frames:[
+      {until:3,rect:[52,129,409,349],height:349,offset:27},
+      {until:6,rect:[492,137,460,336],height:336,offset:18},
+      {until:10,rect:[1099,92,383,390],height:390,offset:4},
+      {until:14,rect:[34,612,451,365],height:365,offset:-10},
+      {until:17,rect:[571,593,442,393],height:393,offset:10},
+      {until:21,rect:[1083,534,363,459],height:459,offset:7}
+    ]},
     abilitySheet:{src:"assets/lutadores/andre/09-habilidades.png",
       poses:{
         air_protest:{"src":"assets/lutadores/andre/12-poderes-aereos-e-protesto.png","rect":[650,794,317,312],"height":0.825,"pivot":0.26},
