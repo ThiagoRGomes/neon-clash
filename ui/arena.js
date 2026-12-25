@@ -75,7 +75,7 @@ function drawUppercut(c,f,art){
 }
 function drawRoll(c,f,art){
   // O recuo inverte os quadros, mantendo a orientação para o adversário.
-  const steps=f.cfg.dashSteps??defaultDashSteps;
+  const steps=defaultDashSteps;
   const tick=f.dashDir===f.face?steps.length-1-f.dash:f.dash;
   const pose=art.roll.frames.find(frame=>tick<frame.until);
   const img=spriteImage(pose.rect?art.roll.src:art.src);
@@ -85,9 +85,18 @@ function drawRoll(c,f,art){
   const scaleX=pose.scaleX??art.roll.scaleX??(pose.rect?1.06:1);
   const h=pose.height*scale,w=h*rect[2]/rect[3]*scaleX;
   c.save();
-  c.translate(f.x,f.y);
-  c.scale(f.face,1);
-  c.drawImage(img,...rect,pose.offset*scale-w/2,-h-(pose.lift??0)*scale,w,h);
+  const lift=art.roll.lift?.[tick]??pose.lift??0;
+  let offset=(pose.offset??0)*scale;
+  if(pose.palmX!==undefined){
+    // A palma permanece no meio do percurso enquanto o corpo gira sobre ela.
+    const remaining=steps.slice(0,f.dash).reduce((sum,d)=>sum+d,0);
+    const halfway=steps.reduce((sum,d)=>sum+d,0)/2;
+    offset=(f.dashDir===f.face?1:-1)*(remaining-halfway)+w*(.5-pose.palmX/rect[2]);
+  }
+  c.translate(f.x+f.face*offset,f.y-lift*scale-h/2);
+  c.scale(pose.mirror?-f.face:f.face,1);
+  if(art.roll.angle)c.rotate(art.roll.angle[tick]*Math.PI/180);
+  c.drawImage(img,...rect,-w/2,-h/2,w,h);
   c.restore();
   return true;
 }
@@ -228,7 +237,7 @@ function preloadFighter(character){
   if(character.sprite?.abilitySheet)spriteImage(character.sprite.abilitySheet.src);
   for(const art of [character.sprite,character.boostedSprite]){
     if(art && art===character.boostedSprite){
-      for(const sheet of [art,art.guardSheet,art.motion,art.upperSheet])if(sheet?.src)spriteImage(sheet.src);
+      for(const sheet of [art,art.guardSheet,art.motion,art.upperSheet,art.roll])if(sheet?.src)spriteImage(sheet.src);
       if(art.motion?.walkSrc)spriteImage(art.motion.walkSrc);
     }
     for(const pose of Object.values(art?.abilitySheet?.poses??{})){

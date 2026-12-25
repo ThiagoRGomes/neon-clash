@@ -1,6 +1,15 @@
 character({ id:"junior", name:"Junior", type:"Potência", color:"#ffe294", shade:"#92763b",
   homeStage:"lounge", heightCm:182, width:40, hp:109, speed:2.90, jump:12.45, airSpeed:3.1, power:1.13, basicDamageBonus:1, startupScale:1.06, recoveryOffset:2, cooldown:128,
   sprite:{src:"assets/lutadores/junior/01-base.png", stand:[0,0,185,406], punch:[189,0,378,387], crouch:[571,0,211,297],
+    roll:{src:"assets/lutadores/junior/02b-cambalhota.png",reference:406,scaleX:1,frames:[
+      {until:2,height:297,offset:7},
+      {until:5,rect:[68,138,397,333],height:216,offset:23},
+      {until:8,rect:[499,135,475,339],height:220,offset:14},
+      {until:11,rect:[1107,94,371,381],height:247,offset:3},
+      {until:15,rect:[34,634,436,335],height:217,offset:-7},
+      {until:18,rect:[531,605,470,373],height:242,offset:-15},
+      {until:21,rect:[1105,562,348,418],height:278,offset:-4}
+    ]},
     abilitySheet:{
       airPower:{src:"assets/lutadores/junior/09c-poder-aereo.png",rect:[0,0,484,517],height:0.82,pivot:0.45,outlet:[0.5,0.025]},
       airUltimate:{src:"assets/lutadores/junior/10c-tragada-aerea.png",rect:[0,0,414,572],height:0.86,pivot:0.52,outlet:[0.735,0.17]},

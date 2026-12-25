@@ -1,6 +1,14 @@
 character({ id:"joao", name:"João", type:"Boxeador móvel", color:"#efbc73", shade:"#936641",
   homeStage:"augusta", heightCm:170, width:30, hp:98, speed:3.40, jump:12.7, airSpeed:3.7, power:.97, recoveryOffset:-2, cooldown:105,
   sprite:{src:"assets/lutadores/joao/01-base.png", stand:[0,0,155,387], punch:[159,0,330,381], crouch:[493,0,180,301],
+    roll:{src:"assets/lutadores/joao/02b-estrelinha.png",reference:530,scaleX:1,frames:[
+      {until:3,rect:[70,108,291,378],height:378,offset:4},
+      {until:7,rect:[467,150,507,327],height:327,palmX:440},
+      {until:10,rect:[1070,0,415,488],height:488,palmX:290},
+      {until:13,rect:[38,514,448,503],height:503,palmX:197},
+      {until:17,rect:[546,586,476,418],height:418,palmX:68},
+      {until:21,rect:[1077,544,426,472],height:472,offset:4}
+    ]},
     abilitySheet:{
       airPower:{src:"assets/lutadores/joao/09c-poder-aereo.png",rect:[0,0,335,553],height:0.87,pivot:0.52,outlet:[0.78,0.17]},
       airUltimate:{src:"assets/lutadores/joao/10c-especial-aereo.png",rect:[0,0,304,610],height:1.14,pivot:0.49,outlet:[0.5,0.5]},

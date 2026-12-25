@@ -1,6 +1,14 @@
 character({ id:"bruno", name:"Bruno", type:"Pressão", color:"#76b7ff", shade:"#385689",
   homeStage:"laje", heightCm:170, width:36, hp:103, speed:3.08, jump:12.55, airSpeed:3.32, power:1.05, basicDamageBonus:2, startupScale:1.06, recoveryOffset:1, cooldown:125,
   sprite:{src:"assets/lutadores/bruno/01-base.png", stand:[210,15,319,694], punch:[767,34,642,674], crouch:[1617,205,335,502],
+    roll:{src:"assets/lutadores/bruno/02b-estrelinha.png",reference:500,scaleX:1,frames:[
+      {until:3,rect:[43,28,423,470],height:476,offset:20},
+      {until:6,rect:[479,197,547,299],height:304,offset:28},
+      {until:9,rect:[1057,5,423,492],height:500,offset:-9},
+      {until:12,rect:[45,526,456,475],height:484,offset:0},
+      {until:16,rect:[552,527,485,475],height:480,offset:-8,mirror:true},
+      {until:21,rect:[1109,553,321,457],height:460,offset:-8}
+    ]},
     abilitySheet:{airPower:{src:"assets/lutadores/bruno/09c-poder-aereo.png",rect:[0,0,434,486],height:0.83,pivot:0.33,outlet:[0.95,0.39]}, actionSrc:"assets/lutadores/bruno/10b-freada.png", brake:{rect:[0,0,677,563],reference:647}, motionSrc:"assets/lutadores/bruno/10a-corrida.png", motion:[[31,58,609,616],[894,57,349,622],[1490,59,636,613]], pivot:.42, outlet:[.82,.16], trim:.85, src:"assets/lutadores/bruno/09-habilidades.png", power:[29,62,681,631], ultimate:[801,61,629,587], prop:[1710,176,261,322]},
     upperSheet:{src:"assets/lutadores/bruno/06-uppercut.png", frames:[{"rect":[0,0,233,395],"foot":183,"fist":[183,124]},{"rect":[237,0,232,449],"foot":182,"fist":[190,75]},{"rect":[473,0,223,500],"foot":171,"fist":[151,22]}]},
     airSheet:{src:"assets/lutadores/bruno/07-soco-aereo.png", airPunch:[0,0,598,585], referenceHeight:731},

@@ -30,6 +30,24 @@ const joseSprite=streetSprite("jose",{
   win:[298,596,186,293]
 },[[2,2,210,250],[349,2,205,308],[696,2,237,360],[2,366,343,256],[349,366,295,234],[696,366,313,234]]);
 configurarCaminhadaJose(joseSprite,"06-caminhada.png");
+joseSprite.roll={src:"assets/lutadores/jose/13-cambalhota.png",reference:400,scaleX:1,frames:[
+  {until:2,height:288,offset:4},
+  {until:5,rect:[10,137,407,327],height:211,offset:12},
+  {until:8,rect:[489,131,549,330],height:213,offset:16},
+  {until:12,rect:[1107,105,376,353],height:228,offset:5},
+  {until:15,rect:[29,644,417,327],height:211,offset:-5},
+  {until:18,rect:[552,604,447,372],height:240,offset:18},
+  {until:21,rect:[1069,553,386,426],height:275,offset:3}
+]};
+joseTransformado.roll={src:"assets/lutadores/jose/14-cambalhota-transformado.png",reference:400,scaleX:1,frames:[
+  {until:2,height:277,offset:4},
+  {until:5,rect:[8,134,409,333],height:215,offset:12},
+  {until:8,rect:[487,128,555,336],height:217,offset:16},
+  {until:12,rect:[1100,104,390,357],height:230,offset:5},
+  {until:15,rect:[28,641,419,330],height:213,offset:-5},
+  {until:18,rect:[537,601,467,378],height:244,offset:18},
+  {until:21,rect:[1066,550,394,432],height:279,offset:3}
+]};
 joseSprite.guardSheet={src:"assets/lutadores/jose/12-defesa.png",referenceHeight:630,
   crouchReferenceHeight:650,block:[150,0,378,615],crouchBlock:[730,76,355,475]};
 joseTransformado.guardSheet={src:joseSprite.guardSheet.src,referenceHeight:630,

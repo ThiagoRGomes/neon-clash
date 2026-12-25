@@ -1,6 +1,18 @@
 character({ id:"jhonny", name:"Jhonny", type:"Longilíneo", color:"#a4c4ab", shade:"#517467",
   homeStage:"capoeira", heightCm:190, width:25, hp:95, speed:3.53, jump:12.7, airSpeed:3.9, power:.93, recoveryOffset:-1,
   sprite:{
+    roll:{src:"assets/lutadores/jhonny/02b-mortal.png",reference:548,scaleX:1,
+      // Altura dos pés relativa ao piso e giro adicional ao redor do centro de cada pose.
+      lift:[0,0,0,0,25,56,184,222,245,261,238,230,212,222,186,144,91,0,0,0,0],
+      angle:[0,0,0,0,0,3,-8,12,34,58,-58,-30,-5,-30,-12,9,26,0,0,0,0],
+      frames:[
+        {until:3,rect:[71,115,342,395],height:395,offset:-24},
+        {until:6,rect:[529,9,478,497],height:490,offset:28},
+        {until:10,rect:[1164,109,301,308],height:308,offset:2},
+        {until:13,rect:[138,576,254,373],height:370,offset:0},
+        {until:17,rect:[497,611,516,301],height:288,offset:0},
+        {until:21,rect:[1115,590,296,405],height:405,offset:5}
+      ]},
     abilitySheet:{src:"assets/lutadores/jhonny/09-habilidades.png",
       poses:{
         airExtend:{"src":"assets/lutadores/jhonny/14-chute-aereo.png","rect":[1304,2,578,508],"height":0.668,"pivot":0.28},

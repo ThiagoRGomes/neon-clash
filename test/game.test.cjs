@@ -6,31 +6,58 @@ const path=require("node:path");
 const root=path.join(__dirname,"..");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(p=>p.startsWith("characters/")||["engine/score.js","engine/stages.js","engine/physics.js","engine/abilities.js","engine/fight.js","engine/rollback.js","ai/bot.js","ai/tower.js","ui/camera.js"].includes(p));
-const {roster,Fight,RollbackFight,unpackPad,Tower,uppercutPose,fightCamera,specialCamera}=vm.runInNewContext(scripts.map(p=>fs.readFileSync(path.join(root,p),"utf8")).join("\n")+"\n;({roster,Fight,RollbackFight,unpackPad,Tower,uppercutPose,fightCamera,specialCamera})");
-test("Thiago rola 108 unidades em 21 quadros nos dois sentidos e lados",()=>{
-  const cfg=roster.find(c=>c.id==="thiago");
-  for(const i of [0,1])for(const dir of [-1,1]){
+const {roster,Fight,RollbackFight,packPad,unpackPad,Tower,uppercutPose,fightCamera,specialCamera}=vm.runInNewContext(scripts.map(p=>fs.readFileSync(path.join(root,p),"utf8")).join("\n")+"\n;({roster,Fight,RollbackFight,packPad,unpackPad,Tower,uppercutPose,fightCamera,specialCamera})");
+test("todo o elenco segue a curva de dash de Thiago nos dois sentidos e lados",()=>{
+  const steps=[2,2,3,3,4,5,6,7,8,9,10,9,8,7,6,5,4,3,3,2,2];
+  for(const cfg of roster)for(const i of [0,1])for(const dir of [-1,1]){
     const g=new Fight(cfg,cfg),f=g.f[i];
     g.f[0].x=360;g.f[1].x=600;
     const start=f.x, face=f.face;
+    if(cfg.id==="andre" && i===1)f.haste=60;
     const pads=[{},{}];
     pads[i]={dash:true,left:dir<0,right:dir>0};
-    for(let n=0;n<21;n++){
+    let x=start;
+    for(let n=0;n<steps.length;n++){
       g.step(n?[{},{}]:pads);
+      x+=dir*steps[n];
+      assert.equal(f.x,x,cfg.id+" quadro "+n);
       assert.equal(f.state,"dash");
       assert.equal(f.face,face);
       assert.equal(f.dash,20-n);
+      assert.equal(f.dashCd,27-n);
     }
     assert.equal(f.x,start+dir*108);
     g.step([{},{}]);assert.equal(f.state,"idle");
   }
 });
-test("demais personagens mantêm o dash de 56 unidades",()=>{
-  for(const cfg of roster.filter(c=>c.id!=="thiago")){
-    const g=new Fight(cfg,cfg),f=g.f[0],start=f.x;
-    g.step([{dash:true},{}]);assert.equal(f.x,start);
-    for(let n=1;n<=7;n++){g.step([{},{}]);assert.equal(f.x,start+n*8);}
-    g.step([{},{}]);assert.equal(f.state,"idle");
+test("os quadros de esquiva cobrem exatamente a duração do dash",()=>{
+  for(const cfg of roster)for(const sprite of [cfg.sprite,cfg.boostedSprite]){
+    if(!sprite?.roll)continue;
+    let previous=0;
+    for(const frame of sprite.roll.frames){
+      assert.ok(frame.until>previous,cfg.id);
+      previous=frame.until;
+    }
+    assert.equal(previous,21,cfg.id);
+  }
+});
+test("rollback reproduz o dash inteiro após receber o comando remoto atrasado",()=>{
+  for(const cfg of roster)for(const side of [0,1])for(const dir of [-1,1]){
+    const game=new Fight(cfg,cfg),peer=new Fight(cfg,cfg);
+    const rb=new RollbackFight(peer,1-side);
+    const batch=[];
+    for(let n=1;n<=28;n++){
+      const pads=[{},{}];
+      if(n===1)pads[side]={dash:true,left:dir<0,right:dir>0};
+      game.step(pads);
+      assert.ok(rb.step(0));
+      batch.push({n,mask:packPad(pads[side])});
+      if(n%7===0){
+        assert.ok(rb.receiveBatch(batch.splice(0)));
+        assert.deepEqual(peer.f,game.f,cfg.id);
+      }
+    }
+    assert.ok(rb.corrected>0);
   }
 });
 test("o pato gigante marca a posição uma vez e pode ser evitado",()=>{

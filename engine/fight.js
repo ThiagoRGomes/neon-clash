@@ -27,10 +27,10 @@ function advanceFall(f){
     f.state="idle"; f.frame=0; f.crouch=false;
   }
 }
-const defaultDashSteps=[0,8,8,8,8,8,8,8];
-function advanceDash(f,speedFactor){
-  const steps=f.cfg.dashSteps??defaultDashSteps;
-  f.x+=f.dashDir*steps[steps.length-f.dash]*speedFactor;
+// Mesmo deslocamento em ambos os sentidos para todo o elenco. 108 unidades em 21 quadros a 60 Hz.
+const defaultDashSteps=[2,2,3,3,4,5,6,7,8,9,10,9,8,7,6,5,4,3,3,2,2];
+function advanceDash(f){
+  f.x+=f.dashDir*defaultDashSteps[defaultDashSteps.length-f.dash];
   f.dash--;
   f.state="dash";
 }
@@ -43,7 +43,7 @@ function advanceFighter(f,enemy,pad,shots){
   const dir=Number(!!pad.right)-Number(!!pad.left), grounded=f.y>=FLOOR;
   f.guard=false;
   if(f.stun>0){ f.guard=grounded && f.blockRecoil && !!pad.guard; f.stun--; f.state="stun"; }
-  else if(f.dash>0)advanceDash(f,speedFactor);
+  else if(f.dash>0)advanceDash(f);
   else if(!f.move){
     f.face=enemy.x>=f.x?1:-1;
     f.crouch=grounded && !!pad.down;
@@ -86,9 +86,9 @@ function advanceFighter(f,enemy,pad,shots){
       if(action==="super") f.energy=0;
       if(action==="special") f.cd=f.move.cooldown??f.cfg.cooldown;
     }else if(!f.guard && pad.dash && !f.dashCd && grounded){
-      f.dash=(f.cfg.dashSteps??defaultDashSteps).length;
+      f.dash=defaultDashSteps.length;
       f.dashDir=dir||f.face; f.dashCd=27; f.guard=false; f.crouch=false;
-      advanceDash(f,speedFactor);
+      advanceDash(f);
     }else{
       if(f.guard){f.state="guard";f.vx=0;}
       else if(!f.crouch) f.x+=dir*speedFactor*((!grounded || pad.up)?f.cfg.airSpeed:f.cfg.speed);

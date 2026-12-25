@@ -31,7 +31,7 @@ Cada lutador deve ter um gesto reconhecível, mesmo quando vários usam a mesma 
 
 Verificar avanço e recuo olhando para o adversário. A inversão dos quadros é válida quando entrada, apoios e saída continuam naturais. Caso contrário, planejar a variante de recuo. Comparar a distância percorrida com o contato no solo e conferir as transições para defesa, ataque e repouso.
 
-Referência implementada em [Thiago](characters/thiago.js) e [sua folha de cambalhota](assets/lutadores/thiago/02b-cambalhota.png). O deslocamento vem de `dashSteps`. A sequência visual de `sprite.roll.frames` usa limite de tempo `until`, recorte `rect`, altura `height` e ajuste `offset`. A entrada e a saída podem usar o agachamento. A Engenharia valida separadamente distância, colisões e invulnerabilidade.
+Referência implementada em [Thiago](characters/thiago.js) e [sua folha de cambalhota](assets/lutadores/thiago/02b-cambalhota.png). Todo o elenco segue `defaultDashSteps` em `engine/fight.js`, com 108 unidades em 21 quadros (350 ms) em espaço livre. A sequência visual de `sprite.roll.frames` usa limite de tempo `until`, recorte `rect`, altura `height` e ajuste `offset`. Use `lift` para elevar o desenho e `mirror` para inverter um quadro em relação ao sentido do lutador. A entrada e a saída podem usar o agachamento. A Engenharia valida separadamente distância, colisões e invulnerabilidade.
 
 ## 3. Ataques comuns
 

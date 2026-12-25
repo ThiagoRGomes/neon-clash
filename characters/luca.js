@@ -14,6 +14,16 @@ character({id:"luca", name:"Luca", type:"Ágil", homeStage:"guarulhos", heightCm
   power:.94, recoveryOffset:-2, cooldown:110, color:"#ffdc55", shade:"#b47423",
   sprite:{
     src:folhaLuca, stand:baseLuca, punch:baseLuca, crouch:[2,487,246,347], crouchSrc:posesLuca,
+    roll:{src:"assets/lutadores/luca/pulinho.png",reference:505,scaleX:1,
+      lift:[0,0,0,0,10,24,39,52,62,68,70,64,53,37,18,0,0,0,0,0,0],
+      frames:[
+        {until:3,rect:[162,100,234,401],height:401,offset:8},
+        {until:6,rect:[650,17,209,488],height:488,offset:4},
+        {until:11,rect:[1150,3,211,495],height:495,offset:2},
+        {until:15,rect:[172,515,213,499],height:499,offset:9},
+        {until:18,rect:[614,582,252,427],height:427,offset:5},
+        {until:21,rect:[1102,532,255,484],height:484,offset:0}
+      ]},
     hurt:{src:"assets/lutadores/luca/dor.png",frames:3,referenceHeight:baseLuca[3]},
     reactions:{src:"assets/lutadores/luca/queda-e-resultado.png",referenceHeight:baseLuca[3],
       fall:[4,4,437,261],down:[504,4,448,193],defeat:[4,509,476,126],win:[504,509,305,493]},

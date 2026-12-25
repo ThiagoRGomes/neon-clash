@@ -107,6 +107,10 @@
     "source": "98a7b3e0f7fd86953819",
     "url": "webp/lutadores/bruno/02-movimento.webp?v=28468367293d2f3a5079"
   },
+  "assets/lutadores/bruno/02b-estrelinha.png": {
+    "source": "fd27f04c9a4e3be06009",
+    "url": "webp/lutadores/bruno/02b-estrelinha.webp?v=6ab508cc09dfa75ea585"
+  },
   "assets/lutadores/bruno/03-golpes.png": {
     "source": "41dd7e28c685e72e8f01",
     "url": "webp/lutadores/bruno/03-golpes.webp?v=597119377306aca1d695"
@@ -163,6 +167,10 @@
     "source": "ecf5937baed77537f7db",
     "url": "webp/lutadores/felipe/02b-caminhada.webp?v=59eadea528b7dcd87dd2"
   },
+  "assets/lutadores/felipe/02c-pulinho.png": {
+    "source": "a84cd1cdd56fa79798c3",
+    "url": "webp/lutadores/felipe/02c-pulinho.webp?v=45238d5741250c35152d"
+  },
   "assets/lutadores/felipe/03-golpes.png": {
     "source": "87cb1005c4be6226a820",
     "url": "webp/lutadores/felipe/03-golpes.webp?v=d8bfe59b64961f9470d1"
@@ -215,6 +223,10 @@
     "source": "3a2ec96f6970447ce0b7",
     "url": "webp/lutadores/jhonny/02-movimento.webp?v=104e0966b6604c4c51f3"
   },
+  "assets/lutadores/jhonny/02b-mortal.png": {
+    "source": "98889edaf8ff48b5ac09",
+    "url": "webp/lutadores/jhonny/02b-mortal.webp?v=609f28b931a668814c53"
+  },
   "assets/lutadores/jhonny/03-golpes.png": {
     "source": "e36427aacc14e3955881",
     "url": "webp/lutadores/jhonny/03-golpes.webp?v=1af43e7eaa3bcba34d69"
@@ -262,6 +274,10 @@
   "assets/lutadores/joao/02-movimento.png": {
     "source": "a5bb0c2067bd0cc91d9c",
     "url": "webp/lutadores/joao/02-movimento.webp?v=9408d01a9d5aa8127a25"
+  },
+  "assets/lutadores/joao/02b-estrelinha.png": {
+    "source": "47a5e11ca1c120607d95",
+    "url": "webp/lutadores/joao/02b-estrelinha.webp?v=2231a17337f31d1cf7ad"
   },
   "assets/lutadores/joao/03-golpes.png": {
     "source": "8a05dfc38ede728a4a05",
@@ -351,6 +367,14 @@
     "source": "bc3379f4aeeb7ef9d9e2",
     "url": "webp/lutadores/jose/12-defesa.webp?v=8a34484fb1b7bb348586"
   },
+  "assets/lutadores/jose/13-cambalhota.png": {
+    "source": "6460bb7cec46816503b3",
+    "url": "webp/lutadores/jose/13-cambalhota.webp?v=28058ad103e7a6e28527"
+  },
+  "assets/lutadores/jose/14-cambalhota-transformado.png": {
+    "source": "a419256bbabe0fb8a612",
+    "url": "webp/lutadores/jose/14-cambalhota-transformado.webp?v=0837e82a714d1e99a568"
+  },
   "assets/lutadores/junior/01-base.png": {
     "source": "aaa1f6e8ad3feabd08d4",
     "url": "webp/lutadores/junior/01-base.webp?v=1efad5d3ec7740d5f3d3"
@@ -358,6 +382,10 @@
   "assets/lutadores/junior/02-movimento.png": {
     "source": "ebe42047e13219084bca",
     "url": "webp/lutadores/junior/02-movimento.webp?v=49c4526eb1cb4b9992fc"
+  },
+  "assets/lutadores/junior/02b-cambalhota.png": {
+    "source": "04307a7d2db08bfaa4f9",
+    "url": "webp/lutadores/junior/02b-cambalhota.webp?v=ceff2899ca8606675f67"
   },
   "assets/lutadores/junior/03-golpes.png": {
     "source": "8a05bd6d3baaeb7aabca",
@@ -462,6 +490,10 @@
   "assets/lutadores/luca/patinho.png": {
     "source": "14ac1076030d7f1cf095",
     "url": "webp/lutadores/luca/patinho.webp?v=f0c31d12019534c7bad0"
+  },
+  "assets/lutadores/luca/pulinho.png": {
+    "source": "441732833d5408b53092",
+    "url": "webp/lutadores/luca/pulinho.webp?v=542a9db2ad57dc6bec71"
   },
   "assets/lutadores/luca/pulo-agachado-defesa.png": {
     "source": "d998b8ad44bf582d2087",

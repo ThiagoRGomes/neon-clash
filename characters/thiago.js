@@ -1,6 +1,4 @@
 character({ id:"thiago", name:"Thiago", type:"Resistente", color:"#61efed", shade:"#2488ac",
-  // Deslocamento por quadro a 60 Hz. Acelera no giro e freia ao levantar.
-  dashSteps:[2,2,3,3,4,5,6,7,8,9,10,9,8,7,6,5,4,3,3,2,2],
   homeStage:"comida", heightCm:183, width:47, hp:114, speed:2.75, jump:12.4, airSpeed:2.95, power:1.09, basicDamageBonus:2, startupScale:1.06, recoveryOffset:3,
   sprite: {src:"assets/lutadores/thiago/01-base.png", widthScale:1.13, stand:[197,13,325,700], punch:[718,32,676,679], crouch:[1609,172,380,541],
     roll:{src:"assets/lutadores/thiago/02b-cambalhota.png",reference:394,frames:[
