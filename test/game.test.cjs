@@ -223,7 +223,7 @@ test("uppercut acerta de perto nos dois sentidos sem acertar de longe",()=>{
 });
 
 test("poderes e especiais disponíveis resolvem as etapas dos dois lados",()=>{
-  const contacts={bellyDash:1,belly:2,cone:1,crowd:4,guitar:2,cat:6,diaper:1,rush:1,
+  const contacts={tarot:3,exu:1,bellyDash:1,belly:2,cone:1,crowd:4,guitar:2,cat:6,diaper:1,rush:1,
     shine:1,hookah:3,basket:1,gust:1,mirror:1,cannon:3,scales:1,protest:1,lawBook:1,energyDrink:0,crescent:1,kickChain:10,duck:1,duckDrop:1,barbell:1,transform:0,podCloud:1,podWaves:3};
   for(const cfg of roster)for(const side of [-1,1])for(const key of ["special","super"]){
     const g=new Fight(cfg,cfg),[f,t]=g.f;
@@ -450,11 +450,30 @@ test("especiais aéreos respeitam o chão da caravela, a corrida e o mergulho",(
 });
 
 test("na torre, o adversário determina a arena de cada andar",()=>{
-  const expected={thiago:"comida",joao:"augusta",felipe:"roda",bruno:"laje",junior:"lounge",mattew:"caravela",nicolas:"street",andre:"uemg",jhonny:"capoeira",luca:"guarulhos",jose:"academia",karen:"bar",lya:"liberdade"};
+  const expected={thiago:"comida",joao:"augusta",felipe:"roda",bruno:"laje",junior:"lounge",mattew:"caravela",nicolas:"street",andre:"uemg",jhonny:"capoeira",luca:"guarulhos",jose:"academia",karen:"bar",lya:"beco"};
   for(const player of roster){
     const tower=new Tower(player);
     for(tower.floor=0;tower.floor<tower.opponents.length;tower.floor++)assert.equal(tower.stage,expected[tower.opponent.id]);
   }
+});
+test("o Beco da Meia-Noite aparece na seleção e mantém o piso fixo na arena",()=>{
+  const {stages,drawFightBackdrop,WORLD,FLOOR}=vm.runInNewContext(
+    ["engine/stages.js","engine/physics.js","ui/camera.js"].map(p=>fs.readFileSync(path.join(root,p),"utf8")).join("\n")+
+    "\n;({stages,drawFightBackdrop,WORLD,FLOOR})",
+    {document:{createElement:()=>({getContext:()=>({drawImage(){}})})}});
+  const stage=roster.find(c=>c.id==="lya").homeStage;
+  assert.equal(stages.find(s=>s.id===stage).name,"Beco da Meia-Noite");
+  const image={naturalWidth:2048,naturalHeight:768};
+  const draws=[];
+  const context={drawImage:(_,x,y,w,h)=>draws.push([x,y,w,h])};
+  for(const zoom of [1.7,1.7*1.26])for(const x of [0,WORLD-WORLD/zoom]){
+    drawFightBackdrop(context,image,{x,zoom,floorY:342},456,stage);
+  }
+  const [x,y,w,h]=draws[0];
+  assert.ok(x<=0 && x+w>=WORLD);
+  assert.equal(y+.93*h,FLOOR);
+  assert.equal(w/h,image.naturalWidth/image.naturalHeight);
+  for(const draw of draws)assert.deepEqual(draw,draws[0]);
 });
 test("as três variações de André têm efeitos e recargas próprios",()=>{
   const cfg=roster.find(c=>c.id==="andre");

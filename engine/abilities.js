@@ -88,6 +88,35 @@ function abilityTouches(f,t){
   }
   return true;
 }
+function exuOrigin(f){
+  const h=f.cfg.height;
+  return {x:clamp(f.x-f.face*h*.52,18,WORLD-18),y:Math.max(FLOOR-235,f.y-h*1.72)};
+}
+function launchLyaShots(f,shots,enemy){
+  const m=f.move,[w,h]=m.size;
+  const launch=(origin,v,vy,index=0)=>shots.push({
+    owner:f,x:origin.x-w/2,y:origin.y-h/2,w,h,v,vy,index,age:0,art:m.effect,kind:f.state,
+    m:{...m,swingId:f.swingId}
+  });
+  if(m.effect==="exu"){
+    // A mira só considera a posição no instante do lançamento.
+    const origin=exuOrigin(f),target=body(enemy);
+    const dx=enemy.x-origin.x,dy=target.y+target.h/2-origin.y;
+    if(dx===0 && dy===0)return launch(origin,0,m.projectile);
+    const speed=m.projectile/Math.sqrt(dx*dx+dy*dy);
+    launch(origin,dx*speed,dy*speed);
+    return;
+  }
+  const origin=f.cfg.sprite.abilitySheet?.power?poseGeometry(f):
+    {x:f.x+f.face*f.cfg.height*.34,y:f.y-f.cfg.height*.65};
+  // Variações simétricas com a mesma velocidade total. No ar, gire o leque em 45°.
+  for(let i=0;i<m.count;i++){
+    const slope=(i-1)*.22;
+    const speed=m.projectile/Math.sqrt(1+slope*slope);
+    if(f.airCast)launch(origin,f.face*speed*(1-slope)*Math.SQRT1_2,speed*(1+slope)*Math.SQRT1_2,i);
+    else launch(origin,f.face*speed,speed*slope,i);
+  }
+}
 function advanceAbility(f,shots,enemy){
   if(f.airCast && f.move.effect==="belly" && f.frame===2)f.frame=f.move.startup+1;
   const m=f.move, age=f.frame-m.startup;
@@ -117,6 +146,10 @@ function advanceAbility(f,shots,enemy){
     if(f.hit && f.vy>=0 && f.y<FLOOR)f.vy=Math.max(5,f.vy+.7);
   }
   if(!m.projectile || age<1)return;
+  if(m.effect==="tarot" || m.effect==="exu"){
+    if(age===1)launchLyaShots(f,shots,enemy);
+    return;
+  }
   const first=m.effect==="guitar"?6:1, since=age-first;
   if(since<0 || (m.interval?since%m.interval!==0:since!==0))return;
   const index=m.interval?since/m.interval:0;

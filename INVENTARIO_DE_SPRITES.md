@@ -58,4 +58,4 @@ O dash conta apenas recortes exclusivos da rolagem. Zero indica uso da pose comu
 | Luca | Pato de Borracha | Olha pro Céu! |
 | José | Barra Longa | Sobrecarga |
 | Karen | Neblina | Maré de Fumaça |
-| Lya | A definir | A definir |
+| Lya | Leque de Tarô | Tridente de Exu |

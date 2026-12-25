@@ -11,6 +11,10 @@
     "source": "9393607d1a6071255521",
     "url": "webp/cenarios/bar.webp?v=d659091591f8dfe21225"
   },
+  "assets/cenarios/beco.png": {
+    "source": "69ec90895cc69d17f6ed",
+    "url": "webp/cenarios/beco.webp?v=ebcea9af5b5597f1037b"
+  },
   "assets/cenarios/capoeira.png": {
     "source": "f586089fddac4f30daf5",
     "url": "webp/cenarios/capoeira.webp?v=a537ad8660a03d6a8564"
@@ -482,6 +486,14 @@
   "assets/lutadores/lya/esquiva.png": {
     "source": "2c9fd7af0bc1f29d37ad",
     "url": "webp/lutadores/lya/esquiva.webp?v=b29bc44fb3fb5c96dc12"
+  },
+  "assets/lutadores/lya/exu.png": {
+    "source": "e727318f66aba04a6846",
+    "url": "webp/lutadores/lya/exu.webp?v=5f0289f2951553398033"
+  },
+  "assets/lutadores/lya/invocacao.png": {
+    "source": "bb1a6c04e15590e4de2b",
+    "url": "webp/lutadores/lya/invocacao.webp?v=41e2f24d74b63148b237"
   },
   "assets/lutadores/lya/movimento.png": {
     "source": "dd2157e2a67e8d29fec1",

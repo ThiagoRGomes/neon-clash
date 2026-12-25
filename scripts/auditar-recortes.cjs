@@ -14,8 +14,8 @@ function spriteImage(src){
   return images.get(src);
 }
 const code=files.map(read).join("\n")+"\n"+arena.slice(arena.indexOf("function motionFrame"),arena.indexOf("function drawFighter"));
-const {roster,Fight,drawIllustration,drawAbilityFighter,drawShotArtwork,abilitySprite,FLOOR}=vm.runInNewContext(code+
-  "\n;({roster,Fight,drawIllustration,drawAbilityFighter,drawShotArtwork,abilitySprite,FLOOR})",{spriteImage});
+const {roster,Fight,drawIllustration,drawAbilityFighter,drawShotArtwork,drawExu,abilitySprite,FLOOR}=vm.runInNewContext(code+
+  "\n;({roster,Fight,drawIllustration,drawAbilityFighter,drawShotArtwork,drawExu,abilitySprite,FLOOR})",{spriteImage});
 const used=new Map();
 const props=new Map();
 let tracking=used;
@@ -53,6 +53,7 @@ function sample(cfg,strength){
         g.step([i?{}:{[key]:true},{}]);
         show(f);
         tracking=props;
+        if(f.move?.effect==="exu")drawExu(canvas,f,{x:0,zoom:1});
         if(f.move?.effect==="cannon")abilitySprite(canvas,cfg,"prop",0,0,1,1);
         for(const shot of g.shots)drawShotArtwork(canvas,shot,i);
         tracking=used;

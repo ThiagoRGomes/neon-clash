@@ -346,6 +346,7 @@ function drawArena(fight,debug,t){
   drawFightBackdrop(ctx,loaded?background:scenery,camera,viewHeight,fight.stage,portrait);
   if(fight.f.some(stoppingTime)){ctx.fillStyle="#39446e88";ctx.fillRect(0,0,WORLD,360);}
   superFocus(ctx,fight,camera);
+  for(const f of fight.f)if(f.move?.effect==="exu")drawExu(ctx,f,camera);
   for(const f of fight.f)groundCracks(ctx,f,fight.tick);
   for(const f of fight.f){
     if(f.y>=FLOOR || !f.cfg.sprite?.hideAirShadow){

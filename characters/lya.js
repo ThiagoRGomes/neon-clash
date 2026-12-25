@@ -1,7 +1,27 @@
-// Recortes em escala comum de 480 px. A esquiva usa os mesmos quadros em ordem inversa no recuo.
-character({id:"lya", name:"Lya", type:"Equilibrada", heightCm:160, speed:3.3,
+const lyaCastSrc="assets/lutadores/lya/invocacao.png";
+function lyaPose(rect,pivot,reference=436){
+  return {src:lyaCastSrc,rect,pivot,height:rect[3]/reference};
+}
+const lyaThrow=lyaPose([492,7,384,438],.44);
+const lyaAirThrow=lyaPose([517,451,355,400],.34,461);
+// Recortes básicos em escala comum de 480 px. A esquiva usa os mesmos quadros em ordem inversa no recuo.
+character({id:"lya", name:"Lya", type:"Equilibrada", homeStage:"beco", heightCm:160, speed:3.3,
   color:"#69e2d5", shade:"#24505c", quote:"No meu ritmo.",
+  specialName:"Leque de Tarô",superName:"Tridente de Exu",cooldown:140,
+  special:{effect:"tarot",startup:12,active:5,recovery:18,projectile:6,size:[18,20],count:3,
+    damage:5,push:3,stagger:9,hitstop:3},
+  super:{effect:"exu",startup:26,active:7,recovery:22,projectile:11,size:[34,34],count:1,
+    damage:29,push:6,knockdown:true,launch:8,hitstop:8},
   sprite:{
+    abilitySheet:{src:lyaCastSrc,propSrc:"assets/lutadores/lya/exu.png",
+      power:lyaThrow.rect,powerHeight:lyaThrow.height,pivot:lyaThrow.pivot,outlet:[.99,.20],
+      airPower:{...lyaAirThrow,outlet:[.99,.49]},
+      poses:{
+        tarotPrep:lyaPose([74,6,333,439],.49),tarotRelease:lyaThrow,
+        exuPrep:lyaPose([952,9,339,436],.49),exuRelease:lyaPose([1352,7,376,438],.55),
+        air_tarotPrep:lyaPose([98,449,230,408],.54,461),air_tarotRelease:lyaAirThrow,
+        air_exuPrep:lyaPose([976,449,233,400],.54,461),air_exuRelease:lyaPose([1359,453,357,403],.55,461)
+      }},
     src:"assets/lutadores/lya/base.png",
     stand:[0,0,350,480],
     crouch:[354,0,306,335],

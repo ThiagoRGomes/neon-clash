@@ -20,6 +20,10 @@ function abilitySprite(c,cfg,key,x,y,w,h,face=1){
 function actionPose(f){
   const m=f.move,age=f.frame-m.startup,windup=f.frame/m.startup;
   switch(m.effect){
+    case "tarot":
+    case "exu":
+      if(age>m.active+7)return null;
+      return (f.airCast?"air_":"")+m.effect+(age<=0?"Prep":"Release");
     case "duck":
     case "duckDrop":
       if(age>m.active+4)return null;
@@ -321,11 +325,56 @@ function drawAbilityEffects(c,f,camera,tick){
   }
   c.restore();
 }
+// A ponta do tridente acompanha a caixa de dano. O cabo é apenas visual.
+function drawTrident(c,src,x,y,angle){
+  c.save();c.translate(x,y);c.rotate(angle+Math.PI/2);
+  c.shadowColor="#ff3424";c.shadowBlur=12;
+  blit(c,src,[1944,0,164,724],0,115,164*135/724,135);
+  c.restore();
+}
+function drawExu(c,f,camera){
+  const age=f.frame-f.move.startup;
+  const alpha=clamp(Math.min(f.frame/9,(21-age)/13),0,1);
+  if(!alpha)return;
+  const src=f.cfg.sprite.abilitySheet.propSrc;
+  const origin=exuOrigin(f),left=camera.x,right=left+WORLD/camera.zoom;
+  // Mantém o rosto visível quando a invocação acontece no canto.
+  const x=clamp(origin.x-f.face*35,left+62,right-62);
+  const y=Math.max(FLOOR-219,origin.y-47)+26*(1-alpha);
+  c.save();c.globalAlpha*=alpha;c.translate(x,y);c.scale(f.face,1);
+  const aura=c.createRadialGradient(0,97,5,0,97,160);
+  aura.addColorStop(0,"#ff5a2dbb");aura.addColorStop(.6,"#a9002399");aura.addColorStop(1,"#82001900");
+  c.fillStyle=aura;c.fillRect(-160,-63,320,320);
+  const k=.29;
+  const rect=age<=-3?[0,0,778,724]:[810,0,1000,724];
+  blit(c,src,rect,rect[2]*k/2-126,724*k,rect[2]*k,724*k);
+  if(age<=0){
+    // Conduz a ponta até a origem física do disparo, inclusive no canto.
+    const swing=clamp((age+4)/4,0,1);
+    const tipX=29+((origin.x-x)*f.face-29)*swing;
+    const tipY=-2+(origin.y-y+2)*swing;
+    drawTrident(c,src,tipX,tipY,-.34*(1-swing));
+    if(!swing)blit(c,src,[204,56,77,52],-56,108*k,77*k,52*k);
+  }
+  c.restore();
+}
+function drawTarot(c,s){
+  const colors=["#52ffe5","#db99ff","#ffd66c"];
+  c.save();c.translate(s.x+s.w/2,s.y+s.h/2);
+  c.rotate(s.age*.17*Math.sign(s.v)+s.index*2);
+  c.shadowColor=colors[s.index];c.shadowBlur=12;
+  c.fillStyle="#251536";c.strokeStyle="#ffe199";c.lineWidth=1;
+  c.fillRect(-6.5,-10,13,20);c.strokeRect(-6.5,-10,13,20);
+  c.shadowBlur=0;c.strokeStyle=colors[s.index];c.lineWidth=.6;c.strokeRect(-5,-8.5,10,17);
+  c.fillStyle=colors[s.index];c.font="bold 10px serif";c.textAlign="center";c.textBaseline="middle";
+  c.fillText(["☾","✦","☀"][s.index],0,0);
+  c.restore();
+}
 function drawAbilityShot(c,s,t){
   c.save();
   // The glow follows the painted silhouette, even for transparent smoke and flags.
   const dx=Math.sign(s.v),cx=s.x+s.w/2,cy=s.y+s.h/2;
-  if(!["crowd","hookah","duckDrop","podCloud"].includes(s.art)){
+  if(!["crowd","hookah","duckDrop","podCloud","exu","tarot"].includes(s.art)){
     const tail=cx-dx*s.w*1.2;
     const streak=c.createLinearGradient(tail,cy,cx,cy);
     streak.addColorStop(0,"#ffd56b00");streak.addColorStop(1,"#fff7bb");
@@ -337,6 +386,11 @@ function drawAbilityShot(c,s,t){
 }
 function drawShotArtwork(c,s,t){
   const cfg=s.owner.cfg,face=Math.sign(s.v),x=s.x+s.w/2,y=s.y+s.h;
+  if(s.art==="tarot")return drawTarot(c,s);
+  if(s.art==="exu"){
+    const angle=Math.atan2(s.vy,Math.abs(s.v))*Math.min(1,s.age/5);
+    return drawTrident(c,cfg.sprite.abilitySheet.propSrc,x,y-s.h/2,s.v<0?Math.PI-angle:angle);
+  }
   if(s.art==="duck" || s.art==="duckDrop"){
     const duck=cfg.sprite.duckSprite;
     if(duck){

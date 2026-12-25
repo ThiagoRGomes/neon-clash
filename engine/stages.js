@@ -11,5 +11,6 @@ const stages = [
   {id:"uemg", name:"UEMG · Frutal"},
   {id:"capoeira", name:"Roda de Capoeira"},
   {id:"guarulhos", name:"Aeroporto de Guarulhos"},
-  {id:"academia", name:"Academia de José"}
+  {id:"academia", name:"Academia de José"},
+  {id:"beco", name:"Beco da Meia-Noite"}
 ];

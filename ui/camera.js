@@ -33,6 +33,7 @@ function drawFightBackdrop(context,image,camera,viewHeight,stage,portrait=false)
   // Frame the background separately so distant furniture stays in scale with the fighters.
   const viewW=WORLD/camera.zoom,viewH=viewHeight/camera.zoom;
   const top=FLOOR-(camera.floorY+viewHeight-360)/camera.zoom;
+  const ground=stage==="beco"?.93:.84;
   if(portrait){
     // Anchor the ground to the feet. Keep the horizon stable as the fighters approach.
     const aspect=muted.width/muted.height;
@@ -40,14 +41,14 @@ function drawFightBackdrop(context,image,camera,viewHeight,stage,portrait=false)
     const w=h*aspect;
     const mid=camera.x+viewW/2;
     const offset=clamp((WORLD/2-mid)*.45,(viewW-w)/2+4,(w-viewW)/2-4);
-    context.drawImage(muted,mid-w/2+offset,FLOOR-h*.84,w,h);
+    context.drawImage(muted,mid-w/2+offset,FLOOR-h*ground,w,h);
     return;
   }
-  if(stage==="academia" || stage==="guarulhos"){
+  if(stage==="academia" || stage==="guarulhos" || stage==="beco"){
     // O piso acompanha os lutadores no espaço da arena, inclusive durante o zoom.
     const aspect=muted.width/muted.height;
     const height=Math.max(320,(WORLD+8)/aspect);
-    context.drawImage(muted,(WORLD-height*aspect)/2,FLOOR-.84*height,height*aspect,height);
+    context.drawImage(muted,(WORLD-height*aspect)/2,FLOOR-ground*height,height*aspect,height);
     return;
   }
   const depth=stage==="laje"?1:stage==="bar"?1.03:1.10;
